@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barber Shop - cloud Analytics Report</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background-color: #061623; color: white; }
+        .container { max-width: 900px; margin: auto; background: #0a1118; padding: 20px; border-radius: 12px; box-shadow: 0 0 20px #00f2fe; border: 1px solid #00f2fe; }
+        h2, h3 { color: #00f2fe; }
+        .header-tools { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .filter-box { background: rgba(0, 242, 254, 0.05); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #44535e; }
+        .filter-box select { padding: 8px; border-radius: 5px; background: #061623; color: white; border: 1px solid #44535e; margin-right: 15px; outline: none; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; background: rgba(255,255,255,0.02); }
+        th, td { border: 1px solid #44535e; padding: 12px; text-align: center; font-size: 14px; }
+        th { background: #0072ff; color: white; }
+        tr:nth-child(even) { background-color: rgba(255,255,255,0.02); }
+        .summary-box { padding: 20px; background: rgba(0, 114, 255, 0.1); border-left: 5px solid #00f2fe; border-radius: 0 8px 8px 0; margin-bottom: 15px; }
+        .btn { padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; text-decoration: none; }
+        .btn-csv { background: #27ae60; }
+        .btn-dash { background: #7f8c8d; }
+        #loading { color: #00f2fe; font-weight: bold; text-align: center; padding: 20px; }
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container { width: 100%; overflow: hidden; background: #4f46e5; color: white; padding: 12px 0; position: fixed; top: 0; left:0; z-index: 50; white-space: nowrap; }
+        .scrolling-text { display: inline-block; animation: scrollText 15s linear infinite; font-weight: 800; text-transform: uppercase; }
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section { display: flex; justify-content: center; margin-top: 3rem; margin-bottom: 2rem; }
+        .rotating-text { display: inline-block; animation: rotateTitle 15s linear infinite; transform-origin: center; }
+        .selected { border-color: #4f46e5 !important; background-color: #f5f3ff !important; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .print-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; border-radius: 0 !important; }
+            .scrolling-container, .rotating-section { display: none !important; }
+        }
+
+
+    </style>
+</head>
+<body>
+
+<div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ BARBER SHOP • Cell: 0573 999 200 • Designed and Created By Mr. Katongo</div>
+    </div>
+<br>
+
+
+<div class="container">
+    <div class="header-tools">
+        <h2>📊 Live Data from Database</h2>
+        <a href="index.html" class="btn btn-dash">⬅️ Dashboard</a>
+    </div>
+
+    <h3 id="workerTitle" style="margin-bottom: 15px;">Worker Profile Analytics</h3>
+
+    <div class="filter-box">
+        <label>Select View Interval: </label>
+        <select id="monthFilter" onchange="processReportData()">
+            <option value="ALL">Show Full History</option>
+            <option value="01">January</option>
+            <option value="02">February</option>
+            <option value="03">March</option>
+            <option value="04">April</option>
+            <option value="05">May</option>
+            <option value="06">June</option>
+            <option value="07">July</option>
+            <option value="08">August</option>
+            <option value="09">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+        </select>
+        <button class="btn btn-csv" onclick="exportToCSV()">📥 Save Excel CSV</button>
+    </div>
+
+    <div id="loading">Connecting to remote Server or Database...</div>
+    
+    <div id="reportContent" style="display:none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date Index</th>
+                    <th>Shift Slot</th>
+                    <th>Gross Sale</th>
+                    <th>Transaction Memo</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+
+        <div class="summary-box">
+            <h3>Calculated Income Matrix</h3>
+            <p style="margin-top: 10px; font-size: 16px;">Filtered Gross Operations Revenue: <strong style="color:#00f2fe;">K<span id="gross">0.00</span></strong></p>
+            <p style="font-size: 16px;">Contracted Barber Commission Share (30% Split): <strong style="color:#27ae60;">K<span id="wage">0.00</span></strong></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+    
+    const workerKey = sessionStorage.getItem('current_worker_key');
+    const workerName = sessionStorage.getItem('current_worker_name') || "Barber";
+    
+    let cacheDataArray = [];
+
+    if (!workerKey) {
+        alert("Session validation expired. Please re-authenticate.");
+        window.location.href = 'index.html';
+    } else {
+        document.getElementById('workerTitle').innerText = `Check Perfermance and Accounts for: ${workerName}`;
+    }
+
+    async function downloadLiveTransactions() {
+        try {
+            let response = await fetch(`${SCRIPT_API_URL}?action=fetch_transactions&workerKey=${workerKey}`);
+            let res = await response.json();
+            if (res.status === "success") {
+                cacheDataArray = res.data;
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('reportContent').style.display = 'block';
+                processReportData();
+            } else {
+                document.getElementById('loading').innerText = "Database reported access anomaly.";
+            }
+        } catch (err) {
+            document.getElementById('loading').innerText = "Network sync fault while downloading logs.";
+            console.error(err);
+        }
+    }
+
+    function processReportData() {
+        const filter = document.getElementById('monthFilter').value;
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = "";
+        
+        let grandTotal = 0;
+        let visibleCount = 0;
+
+        cacheDataArray.forEach(item => {
+            const itemMonth = item.date.split('-')[1]; // Derived from structured 'yyyy-mm-dd' index
+            
+            if (filter === "ALL" || itemMonth === filter) {
+                grandTotal += item.amount;
+                visibleCount++;
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.session}</td>
+                        <td style="color: #00f2fe; font-weight: bold;">K${item.amount.toFixed(2)}</td>
+                        <td>${item.note}</td>
+                    </tr>
+                `;
+            }
+        });
+
+        if (visibleCount === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="color: #8c9fae; padding: 20px;">No operational receipts recorded for the selected timeline.</td></tr>`;
+        }
+
+        document.getElementById('gross').innerText = grandTotal.toFixed(2);
+        document.getElementById('wage').innerText = (grandTotal * 0.3).toFixed(2);
+    }
+
+    function exportToCSV() {
+        if(cacheDataArray.length === 0) return alert("No active data elements to download.");
+        
+        let csv = `Report For: ${workerName}\n`;
+        csv += "Date,Session,Amount,Note\n";
+        
+        cacheDataArray.forEach(i => csv += `${i.date},${i.session},${i.amount},${i.note}\n`);
+        
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${workerName.replace(/\s+/g, '_')}_Sheets_Report.csv`;
+        a.click();
+    }
+
+    // Initialize core lifecycle processing setup
+    window.onload = downloadLiveTransactions;
+</script>
+</body>
+</html>

@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly &amp; Monthly Worker Payroll System - SMART-KATZ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #061623;
+            color: #fff;
+            padding: 16px;
+            padding-top: 64px;
+            padding-bottom: 66px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes scrollText {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: linear-gradient(90deg, #4f46e5, #0ea5e9, #4f46e5);
+            color: #fff;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 60;
+            white-space: nowrap;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+        }
+        .scrolling-text {
+            display: inline-block;
+            animation: scrollText 18s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scrolling-footer {
+            width: 100%;
+            overflow: hidden;
+            background: #0a1118;
+            border-top: 1.5px solid #00f2fe;
+            color: #00f2fe;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 60;
+            white-space: nowrap;
+        }
+        .scrolling-footer .scrolling-text {
+            animation-duration: 20s;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        @keyframes spinBadge {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinning-badge {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            border: 2px dashed #00f2fe;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.16) 0%, rgba(10, 17, 24, 0.96) 72%);
+            box-shadow: 0 0 18px rgba(0, 242, 254, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6px;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .spinning-badge::before {
+            content: "";
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #f59e0b;
+            border-bottom-color: #00f2fe;
+            animation: spinBadge 8s linear infinite;
+            pointer-events: none;
+        }
+        .badge-sub {
+            font-size: 0.52rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #fbbf24;
+            font-weight: 700;
+        }
+        .badge-main {
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.15;
+            margin-top: 2px;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1320px;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 28px rgba(0, 242, 254, 0.3);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+        .header-left h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #00f2fe;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-left p {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            margin-top: 3px;
+        }
+
+        .admin-strip {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 0.76rem;
+        }
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(16, 185, 129, 0.24);
+            border: 1px solid #10b981;
+            color: #6ee7b7;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+        .role-pill.delegated {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: #f59e0b;
+            color: #fde68a;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.77rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .btn-action:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-cyan {
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-dark {
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid #334155;
+        }
+        .btn-amber {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-green {
+            background: linear-gradient(90deg, #10b981, #059669);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-action:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+
+        #statusBanner {
+            display: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-weight: 600;
+            text-align: center;
+            font-size: 0.82rem;
+        }
+        .banner-success { background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981; color: #6ee7b7; }
+        .banner-error { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
+        .banner-info { background: rgba(0, 242, 254, 0.14); border: 1px solid #00f2fe; color: #00f2fe; }
+
+        .status-bar {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+        }
+        .status-pills, .control-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .status-chip {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 4px 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+        .chip-ok { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; }
+        .chip-warn { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+
+        .date-input, .select-input {
+            background: #061623;
+            color: #00f2fe;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .kpi-card {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        .kpi-card.c-cyan { border-top: 4px solid #00f2fe; }
+        .kpi-card.c-green { border-top: 4px solid #10b981; }
+        .kpi-card.c-purple { border-top: 4px solid #8b5cf6; }
+        .kpi-card.c-amber { border-top: 4px solid #f59e0b; }
+
+        .kpi-label {
+            font-size: 0.71rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .kpi-val {
+            font-size: 1.6rem;
+            font-weight: 900;
+            margin: 6px 0 4px;
+            color: #fff;
+        }
+        .kpi-sub { font-size: 0.74rem; color: #cbd5e1; }
+
+        .section-panel {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .section-header h2 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #00f2fe;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-note { font-size: 0.76rem; color: #94a3b8; }
+
+        .payroll-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 14px;
+        }
+        .pay-card {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .pay-card.weekly-card { border-top: 4px solid #00f2fe; }
+        .pay-card.monthly-card { border-top: 4px solid #8b5cf6; }
+        .pay-card.target-hit { border-color: #10b981; box-shadow: 0 0 16px rgba(16, 185, 129, 0.16); }
+
+        .pay-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .cycle-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.69rem;
+            font-weight: 800;
+        }
+        .pill-weekly { background: rgba(0, 242, 254, 0.15); border: 1px solid #00f2fe; color: #00f2fe; }
+        .pill-monthly { background: rgba(139, 92, 246, 0.2); border: 1px solid #8b5cf6; color: #c4b5fd; }
+
+        .payday-tag {
+            font-size: 0.7rem;
+            color: #fbbf24;
+            font-weight: 700;
+            text-align: right;
+        }
+        .pay-worker-name {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+        .pay-window-text {
+            font-size: 0.73rem;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        .pay-figure-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+        .pay-net-big {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #34d399;
+        }
+        .pay-gross-sub {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #0f172a;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            margin-bottom: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+        }
+        .progress-fill.hit {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .pay-breakdown {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 0.73rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .pay-breakdown div span {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.64rem;
+        }
+        .pay-breakdown div strong {
+            color: #e2e8f0;
+            font-size: 0.79rem;
+        }
+
+        .pay-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 7px;
+        }
+        .btn-card {
+            border: none;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn-card-pay { background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981; color: #34d399; }
+        .btn-card-pay.paid { background: #10b981; color: #061623; }
+        .btn-card-adj { background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fbbf24; }
+        .btn-card-slip { background: #1e293b; border: 1px solid #475569; color: #e2e8f0; }
+
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+        }
+        th, td {
+            padding: 9px 8px;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+        }
+        th {
+            background: rgba(0, 242, 254, 0.08);
+            color: #00f2fe;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .st-paid { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+        .st-partial { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+        .st-due { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+        .st-urgent { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+        .st-hit { background: rgba(0, 242, 254, 0.16); color: #00f2fe; border: 1px solid rgba(0, 242, 254, 0.45); }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+        }
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .form-group { margin-bottom: 10px; }
+        .form-group label {
+            display: block;
+            font-size: 0.73rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            background: #061623;
+            border: 1px solid #44535e;
+            color: #fff;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            outline: none;
+        }
+        .history-feed {
+            max-height: 280px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .history-item {
+            background: #061623;
+            border: 1px solid #1e293b;
+            border-left: 3px solid #10b981;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 0.77rem;
+        }
+        .history-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            margin-bottom: 3px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 8, 15, 0.84);
+            z-index: 95;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            width: 100%;
+            max-width: 560px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 0 32px rgba(0, 242, 254, 0.35);
+        }
+        .payslip-sheet {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        .payslip-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #1e293b;
+        }
+
+        @media print {
+            .no-print, .scrolling-container, .scrolling-footer { display: none !important; }
+            body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+            .app-shell { border: none; box-shadow: none; background: #fff; color: #000; }
+            th { background: #eee !important; color: #000 !important; }
+            td, th { border: 1px solid #ccc !important; color: #000 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ WEEKLY &amp; MONTHLY PAYROLL SYSTEM • CHANDA CEPHAS (FRI–THU) • CHONGO JAMES (MON–SUN) • KABANGE GEORGE &amp; MWANSA ROYD (1ST OF MONTH) • Cell: 0573 999 200</div>
+    </div>
+
+    <div class="app-shell">
+        <div class="top-header">
+            <div class="header-left">
+                <h1><i class="fa-solid fa-money-check-dollar"></i> Weekly &amp; Monthly Worker Payroll</h1>
+                <p>Commission Rate: <strong>30% Worker / 70% Employer</strong> • Weekly Target: <strong>K500.00 (K150.00 Payout)</strong> • Monthly Payday: <strong>1st of Next Month</strong></p>
+                <div class="admin-strip">
+                    <span class="role-pill" id="payrollRoleBadge">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span id="payrollRoleLabel">PRIMARY OWNER PAYROLL</span>
+                    </span>
+                    <span id="payrollActiveActor">Active Controller: Mr. Katongo</span>
+                </div>
+            </div>
+
+            <div class="header-right no-print">
+                <div class="spinning-badge" title="Payroll Controller">
+                    <span class="badge-sub">Payroll</span>
+                    <span class="badge-main">Mr. Katongo</span>
+                </div>
+                <button type="button" class="btn-action btn-cyan" id="syncBtn" onclick="syncPayrollData(false)">
+                    <i class="fa-solid fa-rotate"></i> Sync Live Data
+                </button>
+                <button type="button" class="btn-action btn-amber" id="checkAlertsBtn" onclick="triggerPaydayAlerts()">
+                    <i class="fa-solid fa-bell"></i> Run Payday Alerts
+                </button>
+                <button type="button" class="btn-action btn-dark" onclick="exportPayrollCsv()">
+                    <i class="fa-solid fa-file-csv"></i> Export CSV
+                </button>
+                <button type="button" class="btn-action btn-dark" onclick="window.print()">
+                    <i class="fa-solid fa-print"></i> Print Payroll
+                </button>
+                <a href="admin_3.html" class="btn-action btn-dark">
+                    <i class="fa-solid fa-shield-halved"></i> Admin 3
+                </a>
+                <a href="admin.html" class="btn-action btn-amber">
+                    <i class="fa-solid fa-house"></i> Portal Menu
+                </a>
+            </div>
+        </div>
+
+        <div id="statusBanner"></div>
+
+        <div class="status-bar no-print">
+            <div class="status-pills">
+                <span class="status-chip chip-warn" id="sheetChip">
+                    <i class="fa-solid fa-table"></i> <span id="sheetStatusText">Syncing payroll &amp; transactions from Database...</span>
+                </span>
+                <span class="status-chip">
+                    <i class="fa-solid fa-calendar-day" style="color:#00f2fe;"></i> <span id="activeWindowBadge">Pay Period Active</span>
+                </span>
+            </div>
+
+            <div class="control-bar">
+                <label style="color:#94a3b8; font-weight:600;">Reference Date:</label>
+                <input type="date" id="payrollRefDate" class="date-input" onchange="syncPayrollData(true)">
+                <select id="payrollFreqFilter" class="select-input" onchange="applyDisplayFilters()">
+                    <option value="ALL">All Cycles (Weekly &amp; Monthly)</option>
+                    <option value="WEEKLY">Weekly Only (Chanda &amp; Chongo)</option>
+                    <option value="MONTHLY">Monthly Only (Kabange &amp; Mwansa)</option>
+                </select>
+                <select id="payrollPayStatusFilter" class="select-input" onchange="applyDisplayFilters()">
+                    <option value="ALL">All Payout Statuses</option>
+                    <option value="UNPAID">Unpaid</option>
+                    <option value="PARTIAL">Partial</option>
+                    <option value="PAID">Paid</option>
+                </select>
+                <select id="approvalFilterSelect" class="select-input" onchange="syncPayrollData(true)">
+                    <option value="ALL">Include: All Recorded Entries</option>
+                    <option value="APPROVED_ONLY">Include: Approved Entries Only</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card c-cyan">
+                <div class="kpi-label"><span>Weekly Staff Payouts</span><i class="fa-solid fa-calendar-week" style="color:#00f2fe;"></i></div>
+                <div class="kpi-val">K<span id="kpiWeeklyNet">0.00</span></div>
+                <div class="kpi-sub" id="kpiWeeklySub">Chanda Cephas (Thu) &amp; Chongo James (Sun)</div>
+            </div>
+            <div class="kpi-card c-purple">
+                <div class="kpi-label"><span>Monthly Staff Payouts</span><i class="fa-solid fa-calendar-days" style="color:#a78bfa;"></i></div>
+                <div class="kpi-val">K<span id="kpiMonthlyNet">0.00</span></div>
+                <div class="kpi-sub" id="kpiMonthlySub">Kabange George &amp; Mwansa Royd (1st of Month)</div>
+            </div>
+            <div class="kpi-card c-green">
+                <div class="kpi-label"><span>Total Combined Payroll</span><i class="fa-solid fa-wallet" style="color:#10b981;"></i></div>
+                <div class="kpi-val">K<span id="kpiTotalPayroll">0.00</span></div>
+                <div class="kpi-sub" id="kpiTotalGrossSub">Combined Gross: K0.00 • Balance Due: K0.00</div>
+            </div>
+            <div class="kpi-card c-amber">
+                <div class="kpi-label"><span>Employer Net Share (70%)</span><i class="fa-solid fa-building-columns" style="color:#f59e0b;"></i></div>
+                <div class="kpi-val">K<span id="kpiEmployerNet">0.00</span></div>
+                <div class="kpi-sub" id="kpiPaidSoFarSub">Paid So Far: K0.00</div>
+            </div>
+        </div>
+
+        <div class="section-panel">
+            <div class="section-header">
+                <div>
+                    <h2><i class="fa-solid fa-id-card-clip"></i> Worker Pay Cycle Cards (Weekly &amp; Monthly Schedules)</h2>
+                    <div class="section-note">Each worker is calculated using their exact schedule: Chanda Cephas (Fri–Thu), Chongo James (Mon–Sun), Kabange George &amp; Mwansa Royd (Monthly, paid on the 1st).</div>
+                </div>
+            </div>
+
+            <div class="payroll-cards-grid" id="payrollCardsContainer"></div>
+        </div>
+
+        <div class="section-panel">
+            <div class="section-header">
+                <div>
+                    <h2><i class="fa-solid fa-table-list"></i> Complete Payroll Ledger, Paid/Balance &amp; Target Qualification</h2>
+                    <div class="section-note">Weekly target of K500.00 yields K150.00 (30%). Monthly staff earn 30% of monthly gross on the 1st of the next month.</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Worker</th>
+                            <th>Pay Frequency</th>
+                            <th>Pay Window</th>
+                            <th>Payday &amp; Due</th>
+                            <th>Gross Sales</th>
+                            <th>Target Check</th>
+                            <th>30% Comm.</th>
+                            <th>Bonus / Ded.</th>
+                            <th>Net Pay</th>
+                            <th>Paid</th>
+                            <th>Balance</th>
+                            <th>Shop 70%</th>
+                            <th>Status</th>
+                            <th class="no-print">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payrollTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div class="section-panel no-print">
+                <div class="section-header">
+                    <div>
+                        <h2><i class="fa-solid fa-hand-holding-dollar"></i> Record Payment &amp; Payroll Adjustments</h2>
+                        <div class="section-note">Record a full/partial payout in Database or apply a bonus/advance deduction.</div>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Select Worker</label>
+                        <select id="adjWorkerSelect" onchange="autofillPaymentAmount()">
+                            <option value="Chanda Cephas">Chanda Cephas (Weekly: Fri–Thu)</option>
+                            <option value="Chongo James">Chongo James (Weekly: Mon–Sun)</option>
+                            <option value="Kabange George">Kabange George (Monthly: 1st)</option>
+                            <option value="Mwansa Royd">Mwansa Royd (Monthly: 1st)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Payout / Settlement Type</label>
+                        <select id="paySettlementType">
+                            <option value="FULL">FULL Settlement</option>
+                            <option value="PARTIAL">PARTIAL Payout</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <input type="text" id="payMethodInput" placeholder="Cash / Airtel Money / MTN MoMo">
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Amount (ZMW / K)</label>
+                        <input type="number" step="0.01" min="0" id="payAmountInput" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                    <button type="button" class="btn-action btn-green" id="recordSheetsPayBtn" onclick="submitSheetsPayrollPayment()">
+                        <i class="fa-solid fa-check-circle"></i> Record Payment in Sheets
+                    </button>
+                </div>
+
+                <hr style="border:none; border-top:1px solid #1e293b; margin:12px 0;">
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Adjustment Type</label>
+                        <select id="adjTypeSelect">
+                            <option value="BONUS">Bonus / Extra (+K)</option>
+                            <option value="DEDUCTION">Advance / Deduction (-K)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Adjustment Amount (ZMW / K)</label>
+                        <input type="number" step="0.01" min="0" id="adjAmountInput" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Reason / Note</label>
+                    <input type="text" id="adjReasonInput" placeholder="e.g. Target bonus or mid-week advance">
+                </div>
+
+                <button type="button" class="btn-action btn-amber" onclick="applyPayrollAdjustment()">
+                    <i class="fa-solid fa-plus-circle"></i> Save Adjustment
+                </button>
+            </div>
+
+            <div class="section-panel">
+                <div class="section-header">
+                    <div>
+                        <h2><i class="fa-solid fa-receipt"></i> Paid Salary &amp; Commission Receipts</h2>
+                        <div class="section-note">Verified receipts from Database and local payout records.</div>
+                    </div>
+                </div>
+                <div class="history-feed" id="payoutReceiptsFeed">
+                    <div class="history-item">No payouts marked as Paid yet.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="payslipModal" onclick="if(event.target===this) closePayslipModal()">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid #1e293b; padding-bottom:10px;">
+                <h3 style="color:#00f2fe; font-size:1.08rem;"><i class="fa-solid fa-file-invoice-dollar"></i> Official Worker Payslip</h3>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-action btn-cyan" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+                    <button type="button" class="btn-action btn-dark" onclick="closePayslipModal()"><i class="fa-solid fa-xmark"></i> Close</button>
+                </div>
+            </div>
+            <div id="payslipBody"></div>
+        </div>
+    </div>
+
+    <div class="scrolling-footer no-print">
+        <div class="scrolling-text">Prepared by Mr. Katongo • SMART-KATZ BARBER SHOP &amp; COMPUTER SERVICES • Weekly &amp; Monthly Worker Payroll Management • Prepared by Mr. Katongo</div>
+    </div>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+        const TX_CACHE_KEY = "worker_sheet_transactions_cache_v1";
+        const PAYROLL_STATE_KEY = "smart_katz_payroll_state_v1";
+
+        const WORKER_PROFILES = [
+            {
+                id: "chanda-cephas",
+                name: "Chanda Cephas",
+                aliases: ["chanda cephas", "chanda", "cephas"],
+                role: "Weekly Staff",
+                frequency: "WEEKLY",
+                cycleLabel: "Friday → Thursday",
+                paydayLabel: "Thursday",
+                weeklyTarget: 500.00,
+                targetCommissionAt500: 150.00,
+                rate: 0.30
+            },
+            {
+                id: "chongo-james",
+                name: "Chongo James",
+                aliases: ["chongo james", "chongo", "james"],
+                role: "Weekly Staff",
+                frequency: "WEEKLY",
+                cycleLabel: "Monday → Sunday",
+                paydayLabel: "Sunday",
+                weeklyTarget: 500.00,
+                targetCommissionAt500: 150.00,
+                rate: 0.30
+            },
+            {
+                id: "kabange-george",
+                name: "Kabange George",
+                aliases: ["kabange george", "george kabange", "kabange", "george"],
+                role: "Computer Services (Monthly)",
+                frequency: "MONTHLY",
+                cycleLabel: "1st → End of Month",
+                paydayLabel: "1st of Next Month",
+                weeklyTarget: 0,
+                targetCommissionAt500: 0,
+                rate: 0.30
+            },
+            {
+                id: "mwansa-royd",
+                name: "Mwansa Royd",
+                aliases: ["mwansa royd", "royd mwansa", "mwansa", "royd"],
+                role: "Barber Shop (Monthly)",
+                frequency: "MONTHLY",
+                cycleLabel: "1st → End of Month",
+                paydayLabel: "1st of Next Month",
+                weeklyTarget: 0,
+                targetCommissionAt500: 0,
+                rate: 0.30
+            }
+        ];
+
+        let allTransactions = [];
+        let backendOverviewById = {};
+        let backendReceipts = [];
+        let computedRows = [];
+        let payrollStore = {
+            adjustments: {},
+            paidPeriods: {},
+            receipts: []
+        };
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getActiveControllerName() {
+            return sessionStorage.getItem('barber_admin_name') || 'Mr. Katongo';
+        }
+
+        function initRoleStrip() {
+            const actor = getActiveControllerName();
+            const isOwner = actor.toLowerCase().includes('katongo') || actor.toLowerCase() === 'admin';
+            const badge = document.getElementById('payrollRoleBadge');
+            const label = document.getElementById('payrollRoleLabel');
+            const actorEl = document.getElementById('payrollActiveActor');
+            if (actorEl) actorEl.innerText = `Active Controller: ${actor}`;
+            if (badge && label) {
+                if (isOwner) {
+                    badge.classList.remove('delegated');
+                    label.innerText = "PRIMARY OWNER PAYROLL";
+                } else {
+                    badge.classList.add('delegated');
+                    label.innerText = "DELEGATED ADMIN • SUPERVISED BY MR. KATONGO";
+                }
+            }
+        }
+
+        function showBanner(msg, type) {
+            const b = document.getElementById('statusBanner');
+            if (!b) return;
+            b.className = "";
+            b.classList.add(type === "success" ? "banner-success" : type === "error" ? "banner-error" : "banner-info");
+            b.innerText = msg;
+            b.style.display = "block";
+            if (type === "success") {
+                setTimeout(() => { b.style.display = "none"; }, 4200);
+            }
+        }
+
+        function formatIso(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function parseLocalDate(isoStr) {
+            const parts = String(isoStr || '').slice(0, 10).split('-').map(Number);
+            if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+                return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+            }
+            return new Date();
+        }
+
+        function normalizeDateIso(raw) {
+            if (!raw) return '';
+            if (raw instanceof Date && !isNaN(raw.getTime())) return formatIso(raw);
+            const s = String(raw).trim();
+            const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (m) return m[1];
+            const parsed = new Date(s);
+            return !isNaN(parsed.getTime()) ? formatIso(parsed) : s.slice(0, 10);
+        }
+
+        function loadPayrollStore() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(PAYROLL_STATE_KEY) || "null");
+                if (saved && typeof saved === 'object') {
+                    payrollStore = {
+                        adjustments: saved.adjustments || {},
+                        paidPeriods: saved.paidPeriods || {},
+                        receipts: Array.isArray(saved.receipts) ? saved.receipts : []
+                    };
+                }
+            } catch (_) {}
+        }
+
+        function savePayrollStore() {
+            try {
+                localStorage.setItem(PAYROLL_STATE_KEY, JSON.stringify(payrollStore));
+            } catch (_) {}
+        }
+
+        function getFridayToThursdayWindow(anchorIso) {
+            const d = parseLocalDate(anchorIso);
+            const dow = d.getDay();
+            const diffToFriday = dow >= 5 ? (5 - dow) : -(dow + 2);
+            const fri = new Date(d);
+            fri.setDate(d.getDate() + diffToFriday);
+            const thu = new Date(fri);
+            thu.setDate(fri.getDate() + 6);
+            return {
+                startIso: formatIso(fri),
+                endIso: formatIso(thu),
+                paydayIso: formatIso(thu)
+            };
+        }
+
+        function getMondayToSundayWindow(anchorIso) {
+            const d = parseLocalDate(anchorIso);
+            const dow = d.getDay();
+            const diffToMon = dow === 0 ? -6 : (1 - dow);
+            const mon = new Date(d);
+            mon.setDate(d.getDate() + diffToMon);
+            const sun = new Date(mon);
+            sun.setDate(mon.getDate() + 6);
+            return {
+                startIso: formatIso(mon),
+                endIso: formatIso(sun),
+                paydayIso: formatIso(sun)
+            };
+        }
+
+        function getMonthlyWindow(anchorIso) {
+            const d = parseLocalDate(anchorIso);
+            const year = d.getFullYear();
+            const month = d.getMonth();
+            const firstDay = new Date(year, month, 1, 12, 0, 0);
+            const lastDay = new Date(year, month + 1, 0, 12, 0, 0);
+            const nextMonthFirst = new Date(year, month + 1, 1, 12, 0, 0);
+            return {
+                startIso: formatIso(firstDay),
+                endIso: formatIso(lastDay),
+                paydayIso: formatIso(nextMonthFirst),
+                monthLabel: firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+            };
+        }
+
+        function matchesWorker(tx, profile) {
+            const raw = String(tx.workerName || tx.worker || tx.workerKey || tx.username || '')
+                .replace(/^barber_|^admin_/i, '')
+                .replace(/_/g, ' ')
+                .trim()
+                .toLowerCase();
+            if (!raw) return false;
+            return profile.aliases.some(alias => raw === alias || raw.includes(alias));
+        }
+
+        function recomputePayroll() {
+            const refIso = document.getElementById('payrollRefDate').value || formatIso(new Date());
+            const approvalMode = document.getElementById('approvalFilterSelect').value;
+
+            const friThu = getFridayToThursdayWindow(refIso);
+            const monSun = getMondayToSundayWindow(refIso);
+            const monthWin = getMonthlyWindow(refIso);
+
+            document.getElementById('activeWindowBadge').innerText =
+                `Chanda: ${friThu.startIso}..${friThu.endIso} | Chongo: ${monSun.startIso}..${monSun.endIso} | Monthly: ${monthWin.monthLabel}`;
+
+            computedRows = WORKER_PROFILES.map(profile => {
+                let win = profile.id === "chanda-cephas"
+                    ? friThu
+                    : (profile.id === "chongo-james" ? monSun : monthWin);
+
+                const periodKey = `${profile.id}__${win.startIso}_${win.endIso}`;
+                const matchingTx = allTransactions.filter(tx => {
+                    if (!matchesWorker(tx, profile)) return false;
+                    const txDate = normalizeDateIso(tx.date || tx.entryDate || tx.timestamp);
+                    if (!txDate || txDate < win.startIso || txDate > win.endIso) return false;
+                    if (approvalMode === 'APPROVED_ONLY') {
+                        const st = String(tx.status || '').toLowerCase();
+                        if (st !== 'approved') return false;
+                    }
+                    return true;
+                });
+
+                const localGross = matchingTx.reduce((sum, tx) => {
+                    const n = parseFloat(String(tx.amount || tx.gross || 0).replace(/[^0-9.-]/g, ''));
+                    return sum + (isNaN(n) ? 0 : n);
+                }, 0);
+
+                const srv = backendOverviewById[profile.id] || null;
+                const gross = (srv && typeof srv.grossSales !== 'undefined') ? Number(srv.grossSales) || 0 : localGross;
+                const txCount = (srv && typeof srv.txCount !== 'undefined') ? Number(srv.txCount) || 0 : matchingTx.length;
+
+                const baseCommission = Number((gross * profile.rate).toFixed(2));
+                const hitTarget = profile.frequency === "WEEKLY"
+                    ? (gross >= profile.weeklyTarget - 0.005)
+                    : (gross > 0);
+
+                const adjRecord = payrollStore.adjustments[periodKey] || { bonus: 0, deduction: 0, note: "" };
+                const netAdj = Number((Number(adjRecord.bonus || 0) - Number(adjRecord.deduction || 0)).toFixed(2));
+                const netPay = Math.max(0, Number((baseCommission + netAdj).toFixed(2)));
+                const employerShare = Math.max(0, Number((gross - baseCommission).toFixed(2)));
+
+                const srvPaid = (srv && typeof srv.paidSoFar !== 'undefined') ? Number(srv.paidSoFar) || 0 : 0;
+                const localPaidFlag = Boolean(payrollStore.paidPeriods[periodKey]);
+                const paidSoFar = srvPaid > 0 ? srvPaid : (localPaidFlag ? netPay : 0);
+                const remainingBalance = Math.max(0, Number((netPay - paidSoFar).toFixed(2)));
+
+                let paymentStatus = "UNPAID";
+                if (netPay > 0 && remainingBalance <= 0.005) paymentStatus = "PAID";
+                else if (paidSoFar > 0 && remainingBalance > 0.005) paymentStatus = "PARTIAL";
+
+                const dueStatus = srv && srv.dueStatus ? srv.dueStatus : "ACTIVE";
+                const dueLabel = srv && srv.dueLabel ? srv.dueLabel : `Payday: ${profile.paydayLabel}`;
+
+                return {
+                    profile,
+                    win: {
+                        startIso: srv && srv.periodStart ? srv.periodStart : win.startIso,
+                        endIso: srv && srv.periodEnd ? srv.periodEnd : win.endIso,
+                        paydayIso: srv && srv.payday ? srv.payday : win.paydayIso
+                    },
+                    periodKey,
+                    txCount,
+                    transactions: matchingTx,
+                    gross,
+                    baseCommission,
+                    hitTarget,
+                    adjRecord,
+                    netAdj,
+                    netPay,
+                    employerShare,
+                    paidSoFar,
+                    remainingBalance,
+                    paymentStatus,
+                    dueStatus,
+                    dueLabel,
+                    isPaid: paymentStatus === "PAID"
+                };
+            });
+
+            const weeklyNetTotal = computedRows
+                .filter(r => r.profile.frequency === "WEEKLY")
+                .reduce((s, r) => s + r.netPay, 0);
+            const monthlyNetTotal = computedRows
+                .filter(r => r.profile.frequency === "MONTHLY")
+                .reduce((s, r) => s + r.netPay, 0);
+            const totalGross = computedRows.reduce((s, r) => s + r.gross, 0);
+            const totalEmployer = computedRows.reduce((s, r) => s + r.employerShare, 0);
+            const totalPaid = computedRows.reduce((s, r) => s + r.paidSoFar, 0);
+            const totalRemaining = computedRows.reduce((s, r) => s + r.remainingBalance, 0);
+
+            document.getElementById('kpiWeeklyNet').innerText = weeklyNetTotal.toFixed(2);
+            document.getElementById('kpiMonthlyNet').innerText = monthlyNetTotal.toFixed(2);
+            document.getElementById('kpiTotalPayroll').innerText = (weeklyNetTotal + monthlyNetTotal).toFixed(2);
+            document.getElementById('kpiTotalGrossSub').innerText = `Gross: K${totalGross.toFixed(2)} • Balance Due: K${totalRemaining.toFixed(2)}`;
+            document.getElementById('kpiEmployerNet').innerText = totalEmployer.toFixed(2);
+            document.getElementById('kpiPaidSoFarSub').innerText = `Paid So Far: K${totalPaid.toFixed(2)}`;
+
+            autofillPaymentAmount();
+            applyDisplayFilters();
+            renderReceiptsFeed();
+        }
+
+        function getFilteredDisplayRows() {
+            const freq = document.getElementById('payrollFreqFilter')?.value || 'ALL';
+            const pStatus = document.getElementById('payrollPayStatusFilter')?.value || 'ALL';
+            return computedRows.filter(r => {
+                if (freq !== 'ALL' && r.profile.frequency !== freq) return false;
+                if (pStatus !== 'ALL' && r.paymentStatus !== pStatus) return false;
+                return true;
+            });
+        }
+
+        function applyDisplayFilters() {
+            const visible = getFilteredDisplayRows();
+            renderPayrollCards(visible);
+            renderPayrollTable(visible);
+        }
+
+        function renderPayrollCards(rows) {
+            const container = document.getElementById('payrollCardsContainer');
+            if (!rows.length) {
+                container.innerHTML = `<div class="pay-card"><div style="color:#94a3b8; font-size:0.8rem;">No worker pay cards match the current filter.</div></div>`;
+                return;
+            }
+            container.innerHTML = rows.map(r => {
+                const isWeekly = r.profile.frequency === "WEEKLY";
+                const pct = isWeekly ? Math.min(100, (r.gross / r.profile.weeklyTarget) * 100) : (r.gross > 0 ? 100 : 0);
+                const targetLine = isWeekly
+                    ? (r.hitTarget
+                        ? `<span style="color:#34d399; font-weight:700;">✓ K500 Target Hit (K150+ Earned)</span>`
+                        : `<span style="color:#fbbf24; font-weight:700;">K${Math.max(0, r.profile.weeklyTarget - r.gross).toFixed(2)} left to K500 (K150)</span>`)
+                    : `<span style="color:#c4b5fd; font-weight:700;">Monthly 30% Commission</span>`;
+
+                return `
+                    <div class="pay-card ${isWeekly ? 'weekly-card' : 'monthly-card'} ${r.hitTarget && isWeekly ? 'target-hit' : ''}">
+                        <div>
+                            <div class="pay-top">
+                                <span class="cycle-pill ${isWeekly ? 'pill-weekly' : 'pill-monthly'}">
+                                    <i class="fa-solid ${isWeekly ? 'fa-calendar-week' : 'fa-calendar-days'}"></i>
+                                    ${r.profile.frequency} (${r.profile.cycleLabel})
+                                </span>
+                                <div class="payday-tag">
+                                    Payday: ${escapeHtml(r.profile.paydayLabel)}<br>
+                                    <span style="color:#94a3b8; font-weight:600;">${escapeHtml(r.win.paydayIso)}</span>
+                                </div>
+                            </div>
+
+                            <div class="pay-worker-name">${escapeHtml(r.profile.name)}</div>
+                            <div class="pay-window-text">Period: <strong>${r.win.startIso}</strong> to <strong>${r.win.endIso}</strong> (${r.txCount} entr${r.txCount === 1 ? 'y' : 'ies'})</div>
+
+                            <div class="pay-figure-row">
+                                <div class="pay-net-big">K${r.netPay.toFixed(2)}</div>
+                                <div class="pay-gross-sub">Gross: K${r.gross.toFixed(2)}</div>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-fill ${r.hitTarget ? 'hit' : ''}" style="width:${pct.toFixed(1)}%;"></div>
+                            </div>
+                            <div style="font-size:0.72rem; margin-bottom:10px;">${targetLine}</div>
+                        </div>
+
+                        <div>
+                            <div class="pay-breakdown">
+                                <div><span>30% Commission</span><strong>K${r.baseCommission.toFixed(2)}</strong></div>
+                                <div><span>Employer 70%</span><strong style="color:#00f2fe;">K${r.employerShare.toFixed(2)}</strong></div>
+                                <div><span>Paid / Balance</span><strong style="color:#a78bfa;">K${r.paidSoFar.toFixed(2)} / K${r.remainingBalance.toFixed(2)}</strong></div>
+                                <div><span>Payout Status</span><strong style="color:${r.paymentStatus === 'PAID' ? '#34d399' : '#fbbf24'};">${r.paymentStatus}</strong></div>
+                            </div>
+
+                            <div class="pay-actions no-print">
+                                <button type="button" class="btn-card btn-card-pay ${r.isPaid ? 'paid' : ''}" onclick="toggleMarkPaid('${escapeHtml(r.profile.id)}')">
+                                    <i class="fa-solid ${r.isPaid ? 'fa-circle-check' : 'fa-hand-holding-dollar'}"></i> ${r.isPaid ? 'Paid' : 'Mark Paid'}
+                                </button>
+                                <button type="button" class="btn-card btn-card-adj" onclick="selectWorkerForAdj('${escapeHtml(r.profile.name)}')">
+                                    <i class="fa-solid fa-sliders"></i> Pay / Adj
+                                </button>
+                                <button type="button" class="btn-card btn-card-slip" title="View Payslip" onclick="openPayslip('${escapeHtml(r.profile.id)}')">
+                                    <i class="fa-solid fa-file-invoice"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPayrollTable(rows) {
+            const tbody = document.getElementById('payrollTableBody');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="14" style="padding:18px; color:#94a3b8; text-align:center;">No payroll rows match the current filter.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map(r => {
+                const isWeekly = r.profile.frequency === "WEEKLY";
+                const targetCell = isWeekly
+                    ? (r.hitTarget
+                        ? '<span class="status-badge st-hit">Hit K500 (K150)</span>'
+                        : `<span style="color:#fbbf24;">K${r.gross.toFixed(2)} / K500</span>`)
+                    : '<span style="color:#c4b5fd;">Monthly 30%</span>';
+
+                let stBadge = '<span class="status-badge st-due">Unpaid</span>';
+                if (r.paymentStatus === "PAID") stBadge = '<span class="status-badge st-paid">Paid</span>';
+                else if (r.paymentStatus === "PARTIAL") stBadge = '<span class="status-badge st-partial">Partial</span>';
+                else if (r.dueStatus === "DUE_TODAY" || r.dueStatus === "OVERDUE") stBadge = '<span class="status-badge st-urgent">Due / Overdue</span>';
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(r.profile.name)}</strong></td>
+                        <td>${r.profile.frequency} (${escapeHtml(r.profile.cycleLabel)})</td>
+                        <td>${r.win.startIso} → ${r.win.endIso}</td>
+                        <td><strong>${escapeHtml(r.profile.paydayLabel)}</strong><br><span style="font-size:0.68rem; color:#94a3b8;">${r.win.paydayIso} • ${escapeHtml(r.dueLabel)}</span></td>
+                        <td><strong>K${r.gross.toFixed(2)}</strong></td>
+                        <td>${targetCell}</td>
+                        <td style="color:#00f2fe; font-weight:700;">K${r.baseCommission.toFixed(2)}</td>
+                        <td style="color:${r.netAdj >= 0 ? '#34d399' : '#f87171'};">${r.netAdj >= 0 ? '+' : ''}K${r.netAdj.toFixed(2)}</td>
+                        <td style="color:#34d399; font-weight:900;">K${r.netPay.toFixed(2)}</td>
+                        <td style="color:#a78bfa; font-weight:700;">K${r.paidSoFar.toFixed(2)}</td>
+                        <td style="color:#fbbf24; font-weight:700;">K${r.remainingBalance.toFixed(2)}</td>
+                        <td>K${r.employerShare.toFixed(2)}</td>
+                        <td>${stBadge}</td>
+                        <td class="no-print" style="white-space:nowrap;">
+                            <button type="button" class="btn-action btn-dark" style="padding:4px 8px; font-size:0.7rem;" onclick="openPayslip('${escapeHtml(r.profile.id)}')">
+                                <i class="fa-solid fa-file-invoice"></i> Slip
+                            </button>
+                            <button type="button" class="btn-action ${r.isPaid ? 'btn-dark' : 'btn-green'}" style="padding:4px 8px; font-size:0.7rem;" onclick="toggleMarkPaid('${escapeHtml(r.profile.id)}')">
+                                ${r.isPaid ? 'Undo' : 'Pay'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function selectWorkerForAdj(name) {
+            document.getElementById('adjWorkerSelect').value = name;
+            autofillPaymentAmount();
+            document.getElementById('payAmountInput').focus();
+        }
+
+        function autofillPaymentAmount() {
+            const workerName = document.getElementById('adjWorkerSelect')?.value;
+            const amtEl = document.getElementById('payAmountInput');
+            const row = computedRows.find(r => r.profile.name === workerName);
+            if (row && amtEl && (!amtEl.value || Number(amtEl.value) === 0)) {
+                amtEl.value = row.remainingBalance > 0 ? row.remainingBalance.toFixed(2) : row.netPay.toFixed(2);
+            }
+        }
+
+        function applyPayrollAdjustment() {
+            const workerName = document.getElementById('adjWorkerSelect').value;
+            const adjType = document.getElementById('adjTypeSelect').value;
+            const amt = parseFloat(document.getElementById('adjAmountInput').value);
+            const note = (document.getElementById('adjReasonInput').value || '').trim();
+
+            if (isNaN(amt) || amt <= 0) {
+                showBanner("Please enter a valid positive adjustment amount.", "error");
+                return;
+            }
+
+            const row = computedRows.find(r => r.profile.name === workerName);
+            if (!row) return;
+
+            const existing = payrollStore.adjustments[row.periodKey] || { bonus: 0, deduction: 0, note: "" };
+            if (adjType === 'BONUS') {
+                existing.bonus = Number((Number(existing.bonus || 0) + amt).toFixed(2));
+            } else {
+                existing.deduction = Number((Number(existing.deduction || 0) + amt).toFixed(2));
+            }
+            existing.note = note || existing.note;
+            payrollStore.adjustments[row.periodKey] = existing;
+
+            savePayrollStore();
+            document.getElementById('adjAmountInput').value = '';
+            document.getElementById('adjReasonInput').value = '';
+            recomputePayroll();
+            showBanner(`✅ Saved ${adjType.toLowerCase()} adjustment of K${amt.toFixed(2)} for ${workerName}.`, "success");
+        }
+
+        async function submitSheetsPayrollPayment() {
+            const workerName = document.getElementById('adjWorkerSelect').value;
+            const amtPaid = parseFloat(document.getElementById('payAmountInput').value);
+            const payType = document.getElementById('paySettlementType').value;
+            const payMethod = (document.getElementById('payMethodInput').value || '').trim();
+            const btn = document.getElementById('recordSheetsPayBtn');
+
+            const row = computedRows.find(r => r.profile.name === workerName);
+            if (!row || isNaN(amtPaid) || amtPaid <= 0) {
+                showBanner("Select a worker and enter a valid payment amount.", "error");
+                return;
+            }
+
+            const actor = getActiveControllerName();
+            const newRemaining = Math.max(0, Number((row.remainingBalance - amtPaid).toFixed(2)));
+
+            btn.disabled = true;
+            showBanner(`Recording K${amtPaid.toFixed(2)} payout for ${workerName} in Database...`, "info");
+
+            try {
+                const resp = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "record_payroll_payment",
+                        workerId: row.profile.id,
+                        workerName: row.profile.name,
+                        periodStart: row.win.startIso,
+                        periodEnd: row.win.endIso,
+                        payday: row.win.paydayIso,
+                        grossSales: row.gross,
+                        commissionEarned: row.netPay,
+                        amountPaid: amtPaid,
+                        remainingBalance: newRemaining,
+                        paymentType: payType,
+                        paymentMethod: payMethod,
+                        paidBy: actor
+                    })
+                });
+                const res = await resp.json();
+                if (res.status === "success") {
+                    document.getElementById('payAmountInput').value = '';
+                    document.getElementById('payMethodInput').value = '';
+                    showBanner(`✅ Recorded K${amtPaid.toFixed(2)} (${payType}) payout for ${workerName}.`, "success");
+                    await syncPayrollData(true);
+                } else {
+                    showBanner(res.message || "Could not record payout in Database.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showBanner("Network error recording payment in Database.", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function toggleMarkPaid(profileId) {
+            const row = computedRows.find(r => r.profile.id === profileId);
+            if (!row) return;
+
+            const nextPaid = !row.isPaid;
+            payrollStore.paidPeriods[row.periodKey] = nextPaid;
+
+            if (nextPaid) {
+                const amtToPay = row.remainingBalance > 0 ? row.remainingBalance : row.netPay;
+                payrollStore.receipts.push({
+                    workerName: row.profile.name,
+                    frequency: row.profile.frequency,
+                    windowText: `${row.win.startIso} to ${row.win.endIso}`,
+                    payday: row.win.paydayIso,
+                    amount: amtToPay.toFixed(2),
+                    paidAt: new Date().toLocaleString()
+                });
+
+                try {
+                    await fetch(SCRIPT_API_URL, {
+                        method: "POST",
+                        body: JSON.stringify({
+                            action: "record_payroll_payment",
+                            workerId: row.profile.id,
+                            workerName: row.profile.name,
+                            periodStart: row.win.startIso,
+                            periodEnd: row.win.endIso,
+                            payday: row.win.paydayIso,
+                            grossSales: row.gross,
+                            commissionEarned: row.netPay,
+                            amountPaid: amtToPay,
+                            remainingBalance: 0,
+                            paymentType: "FULL",
+                            paymentMethod: "Marked Paid",
+                            paidBy: getActiveControllerName()
+                        })
+                    });
+                } catch (_) {}
+            }
+
+            savePayrollStore();
+            await syncPayrollData(true);
+        }
+
+        async function triggerPaydayAlerts() {
+            const refDate = document.getElementById('payrollRefDate')?.value || '';
+            const btn = document.getElementById('checkAlertsBtn');
+            if (btn) btn.disabled = true;
+            try {
+                const resp = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "check_payroll_alerts", date: refDate })
+                });
+                const res = await resp.json();
+                if (res.status === "success") {
+                    showBanner(`✅ Payday alert check completed (${res.sentCount || 0} alert(s) dispatched).`, "success");
+                } else {
+                    showBanner(res.message || "Payday alert check finished with notice.", "info");
+                }
+            } catch (err) {
+                console.error(err);
+                showBanner("Network error running payday alerts.", "error");
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function renderReceiptsFeed() {
+            const feed = document.getElementById('payoutReceiptsFeed');
+            const combined = [];
+
+            backendReceipts.forEach(r => {
+                combined.push({
+                    workerName: r.workerName || r.workerId || 'Worker',
+                    frequency: r.paymentType || 'SHEET RECEIPT',
+                    paidAt: r.paidAt || r.paydayIso || '',
+                    amount: Number(r.amountPaid || 0).toFixed(2),
+                    windowText: `${r.startIso || ''} to ${r.endIso || ''}`,
+                    payday: r.paydayIso || '',
+                    paidBy: r.paidBy || ''
+                });
+            });
+
+            payrollStore.receipts.forEach(r => combined.push(r));
+
+            if (!combined.length) {
+                feed.innerHTML = '<div class="history-item">No payouts marked as Paid yet.</div>';
+                return;
+            }
+            feed.innerHTML = combined.reverse().slice(0, 30).map(rec => `
+                <div class="history-item">
+                    <div class="history-top">
+                        <span><strong>${escapeHtml(rec.workerName)}</strong> (${escapeHtml(rec.frequency)})</span>
+                        <span>${escapeHtml(rec.paidAt)}</span>
+                    </div>
+                    <div>Paid <strong style="color:#34d399;">K${escapeHtml(rec.amount)}</strong> for <strong>${escapeHtml(rec.windowText)}</strong> (Payday: ${escapeHtml(rec.payday)})${rec.paidBy ? ` • By ${escapeHtml(rec.paidBy)}` : ''}</div>
+                </div>
+            `).join('');
+        }
+
+        function openPayslip(profileId) {
+            const r = computedRows.find(x => x.profile.id === profileId);
+            if (!r) return;
+
+            document.getElementById('payslipBody').innerHTML = `
+                <div class="payslip-sheet">
+                    <div style="text-align:center; border-bottom:1px solid #1e293b; padding-bottom:10px; margin-bottom:10px;">
+                        <strong style="color:#00f2fe; font-size:0.95rem;">SMART-KATZ BARBER SHOP &amp; COMPUTER SERVICES</strong><br>
+                        <span style="color:#94a3b8; font-size:0.72rem;">Controller: ${escapeHtml(getActiveControllerName())} • Official Worker Commission Payslip</span>
+                    </div>
+                    <div class="payslip-row"><span>Worker Name:</span><strong>${escapeHtml(r.profile.name)}</strong></div>
+                    <div class="payslip-row"><span>Payment Cycle:</span><strong>${r.profile.frequency} (${escapeHtml(r.profile.cycleLabel)})</strong></div>
+                    <div class="payslip-row"><span>Pay Window:</span><strong>${r.win.startIso} to ${r.win.endIso}</strong></div>
+                    <div class="payslip-row"><span>Scheduled Payday:</span><strong style="color:#fbbf24;">${escapeHtml(r.profile.paydayLabel)} (${r.win.paydayIso})</strong></div>
+                    <div class="payslip-row"><span>Gross Revenue Recorded:</span><strong>K${r.gross.toFixed(2)} (${r.txCount} entries)</strong></div>
+                    ${r.profile.frequency === 'WEEKLY' ? `<div class="payslip-row"><span>Weekly Target (K500.00 = K150.00):</span><strong>${r.hitTarget ? 'Target Achieved' : 'Below K500.00'}</strong></div>` : ''}
+                    <div class="payslip-row"><span>30% Worker Commission:</span><strong style="color:#00f2fe;">K${r.baseCommission.toFixed(2)}</strong></div>
+                    <div class="payslip-row"><span>Bonus / Deduction Adjustment:</span><strong>${r.netAdj >= 0 ? '+' : ''}K${r.netAdj.toFixed(2)}</strong></div>
+                    <div class="payslip-row"><span>Paid So Far / Balance Due:</span><strong>K${r.paidSoFar.toFixed(2)} / K${r.remainingBalance.toFixed(2)}</strong></div>
+                    <div class="payslip-row" style="border-bottom:none; font-size:0.95rem; padding-top:10px;">
+                        <span>NET PAYOUT TO WORKER:</span>
+                        <strong style="color:#34d399;">K${r.netPay.toFixed(2)}</strong>
+                    </div>
+                </div>
+            `;
+            document.getElementById('payslipModal').classList.add('open');
+        }
+
+        function closePayslipModal() {
+            document.getElementById('payslipModal').classList.remove('open');
+        }
+
+        function exportPayrollCsv() {
+            const rows = [[
+                'Worker', 'Frequency', 'Cycle', 'Period_Start', 'Period_End', 'Payday',
+                'Gross_K', 'Commission_30Pct_K', 'Adjustment_K', 'Net_Pay_K', 'Paid_K', 'Balance_K', 'Employer_70Pct_K', 'Status'
+            ]];
+            computedRows.forEach(r => {
+                rows.push([
+                    r.profile.name, r.profile.frequency, r.profile.cycleLabel,
+                    r.win.startIso, r.win.endIso, r.win.paydayIso,
+                    r.gross.toFixed(2), r.baseCommission.toFixed(2), r.netAdj.toFixed(2),
+                    r.netPay.toFixed(2), r.paidSoFar.toFixed(2), r.remainingBalance.toFixed(2),
+                    r.employerShare.toFixed(2), r.paymentStatus
+                ]);
+            });
+            const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `smart-katz-payroll-${document.getElementById('payrollRefDate').value || formatIso(new Date())}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function syncPayrollData(recomputeOnlyFirst = false) {
+            if (recomputeOnlyFirst) recomputePayroll();
+
+            const chip = document.getElementById('sheetChip');
+            const statusText = document.getElementById('sheetStatusText');
+            const btn = document.getElementById('syncBtn');
+            chip.className = "status-chip chip-warn";
+            statusText.innerText = "Syncing payroll & transactions from Database...";
+            if (btn) btn.disabled = true;
+
+            const refDate = document.getElementById('payrollRefDate')?.value || formatIso(new Date());
+            const approvedOnly = document.getElementById('approvalFilterSelect')?.value === 'APPROVED_ONLY' ? 'true' : 'false';
+
+            let syncedOverview = false;
+            let syncedTx = false;
+
+            try {
+                const ovResp = await fetch(`${SCRIPT_API_URL}?action=fetch_payroll_overview&date=${encodeURIComponent(refDate)}&approvedOnly=${approvedOnly}&_t=${Date.now()}`, {
+                    cache: "no-store",
+                    redirect: "follow"
+                });
+                const ovParsed = await ovResp.json();
+                if (ovParsed && ovParsed.status === "success" && Array.isArray(ovParsed.data)) {
+                    const map = {};
+                    ovParsed.data.forEach(item => {
+                        if (item.workerId) map[item.workerId] = item;
+                    });
+                    backendOverviewById = map;
+                    backendReceipts = Array.isArray(ovParsed.receipts) ? ovParsed.receipts : [];
+                    syncedOverview = true;
+                }
+            } catch (_) {}
+
+            try {
+                const resp = await fetch(`${SCRIPT_API_URL}?action=fetch_all_transactions&_t=${Date.now()}`, {
+                    cache: "no-store",
+                    redirect: "follow"
+                });
+                const text = await resp.text();
+                let parsed = null;
+                try { parsed = JSON.parse(text); } catch (_) {}
+
+                const rows = parsed && (Array.isArray(parsed.data) ? parsed.data : (parsed.summary && Array.isArray(parsed.summary.transactions) ? parsed.summary.transactions : null));
+                if (Array.isArray(rows)) {
+                    allTransactions = rows;
+                    try { localStorage.setItem(TX_CACHE_KEY, JSON.stringify(allTransactions)); } catch (_) {}
+                    syncedTx = true;
+                }
+            } catch (_) {}
+
+            if (!syncedTx) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(TX_CACHE_KEY) || "[]");
+                    allTransactions = Array.isArray(cached) ? cached : [];
+                } catch (_) {
+                    allTransactions = [];
+                }
+            }
+
+            if (syncedOverview || syncedTx) {
+                chip.className = "status-chip chip-ok";
+                statusText.innerText = `Live Data from Database Synced • ${allTransactions.length} Transaction(s) • ${new Date().toLocaleTimeString()}`;
+            } else {
+                chip.className = "status-chip chip-warn";
+                statusText.innerText = `Cached / Offline Ledger • ${allTransactions.length} Transaction(s)`;
+            }
+
+            recomputePayroll();
+            if (btn) btn.disabled = false;
+        }
+
+        initRoleStrip();
+        loadPayrollStore();
+        document.getElementById('payrollRefDate').value = formatIso(new Date());
+        recomputePayroll();
+        syncPayrollData(false);
+    </script>
+</body>
+</html>

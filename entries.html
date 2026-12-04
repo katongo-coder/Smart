@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART-KATZ Barber Shop - Daily Entry</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            background: #061623;
+            color: #ffffff;
+            text-align: center;
+            padding: 20px;
+            padding-top: 68px;
+            padding-bottom: 68px;
+            min-height: 100vh;
+        }
+
+        /* Top Scrolling Header Banner */
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: #4f46e5;
+            color: white;
+            padding: 12px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .scrolling-text {
+            display: inline-block;
+            animation: scrollText 15s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Bottom Scrolling Footer Banner showing Worker Name */
+        .scrolling-footer {
+            width: 100%;
+            overflow: hidden;
+            background: #0f172a;
+            border-top: 2px solid #00f2fe;
+            color: #00f2fe;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .scrolling-footer-text {
+            display: inline-block;
+            animation: scrollText 15s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-size: 0.85rem;
+        }
+
+        /* Rotating Badge */
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section { display: flex; justify-content: center; margin-top: 2rem; margin-bottom: 1.5rem; }
+        .rotating-text {
+            display: inline-block;
+            animation: rotateTitle 15s linear infinite;
+            transform-origin: center;
+            background: #ffffff;
+            color: #4338ca;
+            padding: 14px 28px;
+            border-radius: 9999px;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.45);
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .dash-btn {
+            background: #34495e;
+            width: auto;
+            padding: 9px 20px;
+            margin-bottom: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .dash-btn:hover { opacity: 0.9; }
+
+        .card {
+            background: #0a1118;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 25px #00f2fe;
+            max-width: 460px;
+            margin: auto;
+            border: 2px solid #00f2fe;
+        }
+        h2 { color: #00f2fe; margin-bottom: 6px; font-size: 1.55rem; }
+
+        /* Sync / Last Entered Timestamp Pill */
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.4);
+            color: #00f2fe;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 8px 0 14px;
+        }
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2ecc71;
+            box-shadow: 0 0 8px #2ecc71;
+        }
+        .sync-dot.syncing { background: #f39c12; box-shadow: 0 0 8px #f39c12; }
+        .sync-dot.error { background: #e74c3c; box-shadow: 0 0 8px #e74c3c; }
+
+        /* Live Today Stats Bar */
+        .mini-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .mini-stat {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 9px 6px;
+        }
+        .mini-stat small {
+            display: block;
+            color: #8c9fae;
+            font-size: 10.5px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+        .mini-stat span {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        label { display: block; margin: 10px 0 5px; text-align: left; color: #8c9fae; font-size: 13px; font-weight: 500; }
+        select, input {
+            width: 100%;
+            padding: 11px 12px;
+            margin-bottom: 14px;
+            border: 1px solid #44535e;
+            border-radius: 8px;
+            background: #061623;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+        select:focus, input:focus { border-color: #00f2fe; }
+        select option { background: #0a1118; color: white; }
+
+        .btn-action {
+            width: 100%;
+            padding: 14px;
+            margin: 7px 0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15.5px;
+            font-weight: 700;
+            transition: 0.2s;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-action:hover { opacity: 0.92; transform: translateY(-1px); }
+        .btn-action:disabled { background: #44535e !important; cursor: not-allowed; transform: none; }
+
+        .adult { background: #0072ff; }
+        .child { background: #27ae60; }
+        .discount { background: #e67e22; }
+        .custom-btn { background: #0f766e; }
+        .summary-btn { background: #9b59b6; margin-top: 10px; }
+
+        #status { font-weight: 600; margin: 10px 0; color: #00f2fe; min-height: 22px; font-size: 13.5px; }
+
+        /* Recent Entries Feed inside Card */
+        .recent-box {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #334155;
+            text-align: left;
+        }
+        .recent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .recent-header h4 { font-size: 13px; color: #00f2fe; text-transform: uppercase; letter-spacing: 0.5px; }
+        .mini-sync-btn {
+            background: rgba(0, 242, 254, 0.14);
+            border: 1px solid rgba(0, 242, 254, 0.45);
+            color: #00f2fe;
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 165px;
+            overflow-y: auto;
+        }
+        .recent-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 7px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+        }
+        .recent-item .meta { color: #94a3b8; font-size: 11px; }
+        .recent-item .amt { font-weight: 700; color: #2ecc71; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; padding: 0 !important; }
+            .card { box-shadow: none !important; border: 1px solid #ccc !important; background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ BARBER SHOP • Cell: 0573 999 200 • Designed and Created By Mr. Katongo</div>
+    </div>
+
+    <div class="no-print">
+        <a href="index.html" class="dash-btn"><i class="fa-solid fa-arrow-left"></i> Menu Control Panel</a>
+    </div>
+
+    <div class="card">
+        <h2 id="welcomeName">Barber Counter</h2>
+
+        <!-- Time Last Synced / Entered Indicator -->
+        <div class="sync-pill">
+            <span class="sync-dot" id="syncDot"></span>
+            <i class="fa-regular fa-clock"></i>
+            <span id="lastSyncDisplay">Last Synced / Entered: Checking...</span>
+        </div>
+
+        <!-- Live Shift & Daily Counter -->
+        <div class="mini-stats-grid">
+            <div class="mini-stat">
+                <small>Today Gross</small>
+                <span id="todayGrossStat">K0.00</span>
+            </div>
+            <div class="mini-stat">
+                <small>Your 30% Cut</small>
+                <span id="todayCommStat" style="color: #2ecc71;">K0.00</span>
+            </div>
+            <div class="mini-stat">
+                <small>Today Cuts</small>
+                <span id="todayCountStat" style="color: #00f2fe;">0</span>
+            </div>
+        </div>
+
+        <label for="entryDate">Transaction Date</label>
+        <input type="date" id="entryDate">
+
+        <label for="session">Shift Period</label>
+        <select id="session" onchange="refreshTodayMetrics(true)">
+            <option value="Morning">Morning (AM)</option>
+            <option value="Afternoon">Afternoon (PM)</option>
+        </select>
+
+        <label for="note">Optional Description</label>
+        <input type="text" id="note" placeholder="E.g., Special styling, beard trim, or tips">
+
+        <div id="status"></div>
+
+        <button class="btn-action adult" id="btnAdult" onclick="addRecord(20, 'Adult')">
+            <i class="fa-solid fa-user"></i> Adult Cut Price (K20)
+        </button>
+        <button class="btn-action child" id="btnChild" onclick="addRecord(10, 'Child')">
+            <i class="fa-solid fa-child"></i> Child Cut Price (K10)
+        </button>
+        <button class="btn-action discount" id="btnDiscount" onclick="handleDiscountEntry()">
+            <i class="fa-solid fa-tags"></i>Adult Cut Discount Price
+        </button>
+        <button class="btn-action custom-btn" id="btnCustom" onclick="handleCustomEntry()">
+            <i class="fa-solid fa-pen-to-square"></i> Child Discount Price
+        </button>
+        <button class="btn-action summary-btn" onclick="showSessionSummary()">
+            <i class="fa-solid fa-chart-column"></i> Quick Shift Summary
+        </button>
+
+        <!-- Recent Entries Log -->
+        <div class="recent-box">
+            <div class="recent-header">
+                <h4><i class="fa-solid fa-clock-rotate-left"></i> Today's Recent Entries</h4>
+                <button type="button" class="mini-sync-btn no-print" onclick="refreshTodayMetrics(false)">
+                    <i class="fa-solid fa-rotate"></i> Sync
+                </button>
+            </div>
+            <div class="recent-list" id="recentEntriesList">
+                <div class="recent-item" style="color: #8c9fae; justify-content: center;">Loading today's entries...</div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="rotating-section no-print">
+        <div class="rotating-text" id="rotatingWorkerBadge"></div>
+    </footer>
+
+    <!-- Scrolling Footer Displaying the Name of Worker Entering Transactions -->
+    <div class="scrolling-footer no-print">
+        <div class="scrolling-footer-text" id="scrollingFooterText">
+            Transactions Entered By: Staff Member • SMART-KATZ BARBER SHOP • Live Data Sync
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+
+        // Session Verification
+        const workerKey = sessionStorage.getItem('current_worker_key');
+        const workerName = sessionStorage.getItem('current_worker_name') || workerKey;
+        const LAST_ACTIVITY_KEY = `smartkatz_last_entry_sync_${workerKey || 'default'}`;
+
+        if (!workerKey) {
+            alert("Access Denied: Please login via dashboard portal.");
+            window.location.href = 'index.html';
+        } else {
+            document.getElementById('welcomeName').innerText = `${workerName}'s Record `;
+            document.getElementById('scrollingFooterText').innerText =
+                `Transactions Entered By: ${workerName} • SMART-KATZ BARBER SHOP • Live  Data Entry`;
+            document.getElementById('rotatingWorkerBadge').innerText = `Entered By ${workerName}`;
+        }
+
+        // Default Date & Shift
+        const todayStr = new Date().toISOString().split('T')[0];
+        document.getElementById('entryDate').value = todayStr;
+        if (new Date().getHours() >= 12) {
+            document.getElementById('session').value = "Afternoon";
+        }
+
+        function formatDateTime(dateObj) {
+            const d = dateObj.toLocaleDateString(undefined, {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: '2-digit'
+            });
+            const t = dateObj.toLocaleTimeString(undefined, {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            return `${d} at ${t}`;
+        }
+
+        function updateLastActivityIndicator(labelPrefix, state = 'ok') {
+            const dot = document.getElementById('syncDot');
+            const textEl = document.getElementById('lastSyncDisplay');
+            dot.classList.remove('syncing', 'error');
+
+            if (state === 'syncing') {
+                dot.classList.add('syncing');
+                textEl.innerText = labelPrefix;
+                return;
+            }
+            if (state === 'error') {
+                dot.classList.add('error');
+                const saved = localStorage.getItem(LAST_ACTIVITY_KEY);
+                textEl.innerText = saved ? `Sync error • ${saved}` : "Offline / Sync error";
+                return;
+            }
+
+            const stamp = `${labelPrefix}: ${formatDateTime(new Date())}`;
+            localStorage.setItem(LAST_ACTIVITY_KEY, stamp);
+            textEl.innerText = stamp;
+        }
+
+        // Restore previous timestamp immediately on load, then refresh live from Database 
+        const initialSavedStamp = localStorage.getItem(LAST_ACTIVITY_KEY);
+        if (initialSavedStamp) {
+            document.getElementById('lastSyncDisplay').innerText = initialSavedStamp;
+        }
+
+        function handleDiscountEntry() {
+            const rawDiscount = prompt(
+                "Enter the amount discounted (in Kwacha, e.g. 5 or 10) OR  Enter the final discounted price or amount charged:\n",
+                ""
+            );
+
+            if (rawDiscount === null) return;
+
+            const enteredVal = parseFloat(rawDiscount.trim());
+            if (isNaN(enteredVal) || enteredVal < 0) {
+                alert("Please enter a valid positive number for the discount.");
+                return;
+            }
+
+            const modeChoice = prompt(
+                `You entered K${enteredVal.toFixed(2)}.\n` +
+                `Type 1 = Subtract K${enteredVal.toFixed(2)} discount from K20 Adult Cut (Charges K${Math.max(0, 20 - enteredVal).toFixed(2)})\n` +
+                `Type 2 = Charge K${enteredVal.toFixed(2)} directly as the discounted price`,
+                ""
+            );
+
+            if (modeChoice === null) return;
+
+            let finalAmount = 0;
+            let discountNote = "";
+            const userNote = document.getElementById('note').value.trim();
+
+            if (modeChoice.trim() === "1") {
+                if (enteredVal > 20) {
+                    alert("Adult Discount amount can't exceed K20.00c.");
+                    return;
+                }
+                finalAmount = Number((20 - enteredVal).toFixed(2));
+                discountNote = userNote
+                    ? `Discount Price (K${enteredVal.toFixed(2)} off) - ${userNote}`
+                    : `Discount Price (K${enteredVal.toFixed(2)} off K20)`;
+            } else if (modeChoice.trim() === "2") {
+                finalAmount = Number(enteredVal.toFixed(2));
+                discountNote = userNote
+                    ? `Discount Price (Charged K${finalAmount.toFixed(2)}) - ${userNote}`
+                    : `Discount Price (Charged K${finalAmount.toFixed(2)})`;
+            } else {
+                alert("Invalid selection. Please enter 1 or 2.");
+                return;
+            }
+
+            addRecord(finalAmount, discountNote, true);
+        }
+
+        function handleCustomEntry() {
+            const rawAmt = prompt("Enter Child Discount charged (K):", "8");
+            if (rawAmt === null) return;
+            const amount = parseFloat(rawAmt.trim());
+            if (isNaN(amount) || amount <= 0) {
+                alert("Please enter a valid amount greater than 0.");
+                return;
+            }
+            const userNote = document.getElementById('note').value.trim();
+            const label = userNote ? `Custom Service - ${userNote}` : "Child Discount Price";
+            addRecord(Number(amount.toFixed(2)), label, true);
+        }
+
+        async function addRecord(amount, typeOrFullNote, isPreformattedNote = false) {
+            const session = document.getElementById('session').value;
+            const noteInput = document.getElementById('note').value.trim();
+            const note = isPreformattedNote ? typeOrFullNote : (noteInput ? `${typeOrFullNote} - ${noteInput}` : typeOrFullNote);
+            const date = document.getElementById('entryDate').value || new Date().toISOString().split('T')[0];
+
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerText = "Entering Data into Database...";
+            updateLastActivityIndicator("Updating the Total...", "syncing");
+            toggleButtons(true);
+
+            try {
+                let response = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "add_transaction",
+                        workerKey: workerKey,
+                        workerName: workerName,
+                        date: date,
+                        session: session,
+                        amount: amount,
+                        note: note
+                    })
+                });
+                let res = await response.json();
+                if (res.status === "success") {
+                    statusDiv.innerText = `✅ K${Number(amount).toFixed(2)} (${note}) stored for ${session}!`;
+                    document.getElementById('note').value = "";
+                    updateLastActivityIndicator("Last Entered", "ok");
+                    await refreshTodayMetrics(true);
+                } else {
+                    statusDiv.innerText = "❌ Transaction Error: " + (res.message || "Could not save.");
+                    updateLastActivityIndicator("Last Entered", "error");
+                }
+            } catch (err) {
+                statusDiv.innerText = "⚠️ Offline or network endpoint error.";
+                updateLastActivityIndicator("Last Entered", "error");
+                console.error(err);
+            } finally {
+                toggleButtons(false);
+                setTimeout(() => { statusDiv.innerText = ""; }, 4000);
+            }
+        }
+
+        async function refreshTodayMetrics(keepExistingTimestamp = false) {
+            if (!workerKey) return;
+            if (!keepExistingTimestamp) {
+                updateLastActivityIndicator("Syncing with Database...", "Syncing");
+            }
+
+            try {
+                let response = await fetch(`${SCRIPT_API_URL}?action=fetch_transactions&workerKey=${encodeURIComponent(workerKey)}&_t=${Date.now()}`, {
+                    cache: "no-store"
+                });
+                let res = await response.json();
+
+                if (res.status === "success" && Array.isArray(res.data)) {
+                    const selectedDate = document.getElementById('entryDate').value || new Date().toISOString().split('T')[0];
+                    const todaysRows = res.data.filter(item => item.date === selectedDate);
+
+                    const gross = todaysRows.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+                    document.getElementById('todayGrossStat').innerText = `K${gross.toFixed(2)}`;
+                    document.getElementById('todayCommStat').innerText = `K${(gross * 0.30).toFixed(2)}`;
+                    document.getElementById('todayCountStat').innerText = todaysRows.length;
+
+                    renderRecentEntries(todaysRows);
+
+                    if (!keepExistingTimestamp) {
+                        updateLastActivityIndicator("Last Synced", "ok");
+                    }
+                }
+            } catch (err) {
+                console.error("Error refreshing metrics:", err);
+                if (!keepExistingTimestamp) {
+                    updateLastActivityIndicator("Last Synced", "error");
+                }
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderRecentEntries(rows) {
+            const listEl = document.getElementById('recentEntriesList');
+            if (!rows || rows.length === 0) {
+                listEl.innerHTML = `<div class="recent-item" style="color: #8c9fae; justify-content: center;">No entries recorded for this date yet.</div>`;
+                return;
+            }
+            const recent = [...rows].reverse().slice(0, 6);
+            listEl.innerHTML = recent.map(r => `
+                <div class="recent-item">
+                    <div>
+                        <div style="font-weight: 600; color: #f8fafc;">${escapeHtml(r.note || 'Service')}</div>
+                        <div class="meta">${escapeHtml(r.session || '')} • ${escapeHtml(r.status || 'Pending')}</div>
+                    </div>
+                    <div class="amt">K${(Number(r.amount) || 0).toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        async function showSessionSummary() {
+            const session = document.getElementById('session').value;
+            const selectedDate = document.getElementById('entryDate').value || new Date().toISOString().split('T')[0];
+
+            try {
+                let response = await fetch(`${SCRIPT_API_URL}?action=fetch_transactions&workerKey=${encodeURIComponent(workerKey)}&_t=${Date.now()}`, {
+                    cache: "no-store"
+                });
+                let res = await response.json();
+
+                if (res.status === "success") {
+                    const shiftItems = res.data.filter(item => item.date === selectedDate && item.session === session);
+                    const sessionTotal = shiftItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+                    updateLastActivityIndicator("Last Synced", "ok");
+
+                    alert(
+                        `--- ${session} Shift Summary ---\n` +
+                        `Worker: ${workerName}\n` +
+                        `Date: ${selectedDate}\n` +
+                        `Entries Count: ${shiftItems.length}\n` +
+                        `Total Gross: K${sessionTotal.toFixed(2)}\n` +
+                        `Your 30% Salary Cut: K${(sessionTotal * 0.30).toFixed(2)}`
+                    );
+                }
+            } catch (e) {
+                alert("Error fetching summary calculation.");
+            }
+        }
+
+        function toggleButtons(state) {
+            document.getElementById('btnAdult').disabled = state;
+            document.getElementById('btnChild').disabled = state;
+            document.getElementById('btnDiscount').disabled = state;
+            document.getElementById('btnCustom').disabled = state;
+        }
+
+        // Initial live sync on page load
+        refreshTodayMetrics(false);
+    </script>
+
+</body>
+</html>

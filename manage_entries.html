@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barber Shop - Manage Pending Entries</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            background-color: #061623;
+            color: #ffffff;
+            padding: 20px;
+            padding-top: 72px;
+            padding-bottom: 68px;
+            min-height: 100vh;
+        }
+
+        /* Top Scrolling Header Banner */
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: #4f46e5;
+            color: white;
+            padding: 12px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .scrolling-text {
+            display: inline-block;
+            animation: scrollText 15s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Bottom Scrolling Footer */
+        .scrolling-footer {
+            width: 100%;
+            overflow: hidden;
+            background: #0f172a;
+            border-top: 2px solid #00f2fe;
+            color: #00f2fe;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .scrolling-footer-text {
+            display: inline-block;
+            animation: scrollText 15s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-size: 0.85rem;
+        }
+
+        /* Rotating Footer Badge */
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section { display: flex; justify-content: center; margin-top: 2.2rem; margin-bottom: 1.5rem; }
+        .rotating-text {
+            display: inline-block;
+            animation: rotateTitle 15s linear infinite;
+            transform-origin: center;
+            background: #ffffff;
+            color: #4338ca;
+            padding: 14px 28px;
+            border-radius: 9999px;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.45);
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .container {
+            max-width: 880px;
+            margin: auto;
+            background: #0a1118;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 0 25px #00f2fe;
+            border: 2px solid #00f2fe;
+        }
+
+        .header-tools {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #44535e;
+            padding-bottom: 15px;
+        }
+        h2 { color: #00f2fe; font-size: 1.45rem; }
+        .worker-subtitle { color: #8c9fae; font-size: 13px; margin-top: 2px; }
+
+        /* Activity Timestamps Bar */
+        .timestamps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .time-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 9px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12.5px;
+        }
+        .time-card i { font-size: 16px; }
+        .time-card.deleted-card { border-left: 4px solid #e74c3c; }
+        .time-card.deleted-card i { color: #e74c3c; }
+        .time-card.approved-card { border-left: 4px solid #2ecc71; }
+        .time-card.approved-card i { color: #2ecc71; }
+        .time-label { display: block; color: #8c9fae; font-size: 11px; text-transform: uppercase; font-weight: 600; }
+        .time-value { color: #f8fafc; font-weight: 700; }
+
+        /* Summary Totals Cards */
+        .totals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .stat-box {
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #334155;
+        }
+        .stat-box.approved-box {
+            border-left: 5px solid #2ecc71;
+            background: rgba(46, 204, 113, 0.08);
+        }
+        .stat-box.pending-box {
+            border-left: 5px solid #f59e0b;
+            background: rgba(245, 158, 11, 0.08);
+        }
+        .stat-box small {
+            display: block;
+            color: #94a3b8;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .stat-amount {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .stat-count {
+            font-size: 12px;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        /* Policy Notice Banner */
+        .policy-banner {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: #fbbf24;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-box {
+            background: rgba(0, 242, 254, 0.05);
+            padding: 13px 15px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            border: 1px solid #44535e;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .filter-box label { font-size: 13px; color: #cbd5e1; font-weight: 600; }
+        .filter-box select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: #061623;
+            color: white;
+            border: 1px solid #44535e;
+            outline: none;
+            font-size: 13.5px;
+        }
+        .filter-box select:focus { border-color: #00f2fe; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 6px; background: rgba(255,255,255,0.02); }
+        th, td { border: 1px solid #44535e; padding: 11px 10px; text-align: center; font-size: 13.5px; }
+        th { background: #0072ff; color: white; font-weight: 700; }
+        tr:nth-child(even) { background-color: rgba(255,255,255,0.02); }
+
+        .badge-pending {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.5);
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .btn {
+            padding: 8px 13px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-dash { background: #34495e; }
+        .btn-sync { background: #0072ff; }
+        .btn-delete { background: #e74c3c; }
+        .btn-delete:disabled { background: #555; cursor: not-allowed; }
+
+        #statusMessage { font-weight: 700; color: #2ecc71; margin-bottom: 12px; text-align: center; min-height: 20px; font-size: 13.5px; }
+        #loading { color: #00f2fe; font-weight: 700; text-align: center; padding: 22px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; padding: 0 !important; }
+            .container { box-shadow: none !important; border: 1px solid #ccc !important; background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="scrolling-container no-print">
+    <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ BARBER SHOP • Knowledge Is Power • Designed and Created By Mr. Katongo</div>
+</div>
+
+<div class="container">
+    <div class="header-tools">
+        <div>
+            <h2><i class="fa-solid fa-hourglass-half"></i> Pending Entries Ledger (Fix / Delete)</h2>
+            <div class="worker-subtitle" id="workerHeaderSubtitle">Staff Member • Pending Entries Only</div>
+        </div>
+        <div style="display: flex; gap: 8px;" class="no-print">
+            <button type="button" class="btn btn-sync" onclick="loadEntriesFromSheets()">
+                <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+            <a href="index.html" class="btn btn-dash">
+                <i class="fa-solid fa-arrow-left"></i> Control Menu
+            </a>
+        </div>
+    </div>
+
+    <!-- Last Deleted & Last Approved Timestamps -->
+    <div class="timestamps-grid">
+        <div class="time-card deleted-card">
+            <i class="fa-solid fa-trash-can"></i>
+            <div>
+                <span class="time-label">Time Last Deleted</span>
+                <span class="time-value" id="lastDeletedTime">No deletions recorded yet</span>
+            </div>
+        </div>
+        <div class="time-card approved-card">
+            <i class="fa-solid fa-circle-check"></i>
+            <div>
+                <span class="time-label">Time Last Approved</span>
+                <span class="time-value" id="lastApprovedTime">Checking approval records...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Approved & Total Pending Summary Cards -->
+    <div class="totals-grid">
+        <div class="stat-box approved-box">
+            <small><i class="fa-solid fa-lock"></i> Total Approved (Locked)</small>
+            <div class="stat-amount" id="totalApprovedAmount">K0.00</div>
+            <div class="stat-count" style="color: #2ecc71;" id="totalApprovedCount">0 approved transactions (Cannot be deleted)</div>
+        </div>
+        <div class="stat-box pending-box">
+            <small><i class="fa-solid fa-clock"></i> Total Pending (Deletable)</small>
+            <div class="stat-amount" id="totalPendingAmount">K0.00</div>
+            <div class="stat-count" style="color: #fbbf24;" id="totalPendingCount">0 pending transactions awaiting review</div>
+        </div>
+    </div>
+
+    <div class="policy-banner">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span><strong>Pending Entries Only:</strong> Only <strong>Pending</strong> entries are listed below and eligible for deletion. <strong>Approved</strong> entries are locked permanently and cannot be deleted.</span>
+    </div>
+
+    <div id="statusMessage"></div>
+
+    <div class="filter-box no-print">
+        <div class="filter-controls">
+            <label for="monthFilter">Filter Pending by Month:</label>
+            <select id="monthFilter" onchange="processTableRows()">
+                <option value="ALL">All Recorded Months</option>
+                <option value="01">January</option>
+                <option value="02">February</option>
+                <option value="03">March</option>
+                <option value="04">April</option>
+                <option value="05">May</option>
+                <option value="06">June</option>
+                <option value="07">July</option>
+                <option value="08">August</option>
+                <option value="09">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+            </select>
+        </div>
+        <span style="font-size: 12px; color: #94a3b8;" id="showingCountBadge">Showing 0 pending entries</span>
+    </div>
+
+    <div id="loading">Syncing pending worker ledger files from Google Sheets...</div>
+
+    <div id="tableContent" class="table-wrap" style="display:none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Shift Period</th>
+                    <th>Revenue</th>
+                    <th>Memo Note</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="entriesTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<footer class="rotating-section no-print">
+    <div class="rotating-text" id="rotatingWorkerBadge">Prepared By Mr. Katongo</div>
+</footer>
+
+<div class="scrolling-footer no-print">
+    <div class="scrolling-footer-text" id="scrollingFooterText">
+        Managing Pending Entries • SMART-KATZ BARBER SHOP • Approved Records Locked
+    </div>
+</div>
+
+<script>
+    const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+
+    const workerKey = sessionStorage.getItem('current_worker_key');
+    const workerName = sessionStorage.getItem('current_worker_name') || workerKey;
+    const LAST_DELETED_STORAGE_KEY = `smartkatz_last_deleted_${workerKey || 'default'}`;
+    const LAST_APPROVED_STORAGE_KEY = `smartkatz_last_approved_${workerKey || 'default'}`;
+
+    let dynamicCacheData = [];
+
+    if (!workerKey) {
+        alert("Authorization Context missing. Re-route to gateway panel.");
+        window.location.href = 'index.html';
+    } else {
+        document.getElementById('workerHeaderSubtitle').innerText = `${workerName} • Showing Pending Entries Only`;
+        document.getElementById('rotatingWorkerBadge').innerText = `Managed By ${workerName}`;
+        document.getElementById('scrollingFooterText').innerText =
+            `Pending Entries Manager: ${workerName} • SMART-KATZ BARBER SHOP • Approved Transactions Are Protected`;
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function formatDisplayTime(dateInput) {
+        const d = (dateInput instanceof Date) ? dateInput : new Date(dateInput);
+        if (isNaN(d.getTime())) return String(dateInput || '');
+        const datePart = d.toLocaleDateString(undefined, {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: '2-digit'
+        });
+        const timePart = d.toLocaleTimeString(undefined, {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        return `${datePart} at ${timePart}`;
+    }
+
+    function isApprovedStatus(item) {
+        return String(item.status || '').trim().toLowerCase() === 'approved';
+    }
+
+    function isPendingStatus(item) {
+        const s = String(item.status || '').trim().toLowerCase();
+        // Treat empty/blank or explicit 'pending' as pending (anything not approved/rejected)
+        return s === '' || s === 'pending';
+    }
+
+    function restoreSavedTimestamps() {
+        const savedDeleted = localStorage.getItem(LAST_DELETED_STORAGE_KEY);
+        if (savedDeleted) {
+            document.getElementById('lastDeletedTime').innerText = savedDeleted;
+        }
+        const savedApproved = localStorage.getItem(LAST_APPROVED_STORAGE_KEY);
+        if (savedApproved) {
+            document.getElementById('lastApprovedTime').innerText = savedApproved;
+        }
+    }
+
+    function updateSummaryAndApprovalTime(allRows) {
+        const approvedRows = allRows.filter(isApprovedStatus);
+        const pendingRows = allRows.filter(isPendingStatus);
+
+        const approvedSum = approvedRows.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+        const pendingSum = pendingRows.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+        document.getElementById('totalApprovedAmount').innerText = `K${approvedSum.toFixed(2)}`;
+        document.getElementById('totalApprovedCount').innerText =
+            `${approvedRows.length} approved transaction${approvedRows.length === 1 ? '' : 's'} (Locked)`;
+
+        document.getElementById('totalPendingAmount').innerText = `K${pendingSum.toFixed(2)}`;
+        document.getElementById('totalPendingCount').innerText =
+            `${pendingRows.length} pending transaction${pendingRows.length === 1 ? '' : 's'} (Deletable)`;
+
+        // Determine Time Last Approved from latest approved record metadata or date
+        const lastApprovedEl = document.getElementById('lastApprovedTime');
+        if (approvedRows.length > 0) {
+            let latestApprovalText = "";
+            let latestEpoch = 0;
+
+            approvedRows.forEach(item => {
+                const candidate = item.approvedAt || item.updatedAt || item.timestamp || item.date;
+                if (candidate) {
+                    const parsed = new Date(candidate);
+                    if (!isNaN(parsed.getTime()) && parsed.getTime() >= latestEpoch) {
+                        latestEpoch = parsed.getTime();
+                        latestApprovalText = formatDisplayTime(parsed);
+                    } else if (!latestApprovalText) {
+                        latestApprovalText = String(candidate);
+                    }
+                }
+            });
+
+            if (latestApprovalText) {
+                localStorage.setItem(LAST_APPROVED_STORAGE_KEY, latestApprovalText);
+                lastApprovedEl.innerText = latestApprovalText;
+            }
+        } else {
+            const cachedApproved = localStorage.getItem(LAST_APPROVED_STORAGE_KEY);
+            lastApprovedEl.innerText = cachedApproved || "No approved entries yet";
+        }
+    }
+
+    async function loadEntriesFromSheets() {
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('tableContent').style.display = 'none';
+
+        try {
+            let response = await fetch(`${SCRIPT_API_URL}?action=fetch_transactions&workerKey=${encodeURIComponent(workerKey)}&_t=${Date.now()}`, {
+                cache: "no-store"
+            });
+            let res = await response.json();
+
+            if (res.status === "success" && Array.isArray(res.data)) {
+                dynamicCacheData = res.data;
+                updateSummaryAndApprovalTime(dynamicCacheData);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('tableContent').style.display = 'block';
+                processTableRows();
+            } else {
+                document.getElementById('loading').innerText = "Failed parsing records.";
+            }
+        } catch (err) {
+            document.getElementById('loading').innerText = "Network transmission to Database failed.";
+            console.error(err);
+        }
+    }
+
+    function processTableRows() {
+        const filter = document.getElementById('monthFilter').value;
+        const tbody = document.getElementById('entriesTableBody');
+        tbody.innerHTML = "";
+
+        // Filter strictly to Pending entries only
+        const pendingOnly = dynamicCacheData.filter(isPendingStatus);
+        let visibleCount = 0;
+
+        pendingOnly.forEach((item) => {
+            const itemMonth = String(item.date || '').split('-')[1] || '';
+
+            if (filter === "ALL" || itemMonth === filter) {
+                visibleCount++;
+                const safeTimestamp = escapeHtml(item.timestamp || '');
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${escapeHtml(item.date)}</td>
+                        <td>${escapeHtml(item.session)}</td>
+                        <td style="color: #00f2fe; font-weight:bold;">K${Number(item.amount).toFixed(2)}</td>
+                        <td>${escapeHtml(item.note)}</td>
+                        <td><span class="badge-pending">Pending</span></td>
+                        <td>
+                            <button type="button" class="btn btn-delete" onclick="deleteEntryFromSheets('${safeTimestamp}')">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+        });
+
+        document.getElementById('showingCountBadge').innerText =
+            `Showing ${visibleCount} pending entr${visibleCount === 1 ? 'y' : 'ies'}`;
+
+        if (visibleCount === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="color: #8c9fae; padding: 20px;">No pending transactions found for this filter. (Approved entries are locked and hidden from deletion.)</td></tr>`;
+        }
+    }
+
+    async function deleteEntryFromSheets(targetTimestamp) {
+        // Double-check client-side that the entry is still Pending and NOT Approved
+        const targetRecord = dynamicCacheData.find(item => String(item.timestamp) === String(targetTimestamp));
+        if (!targetRecord) {
+            alert("Entry could not be found in current cache. Refreshing list...");
+            await loadEntriesFromSheets();
+            return;
+        }
+        if (isApprovedStatus(targetRecord) || !isPendingStatus(targetRecord)) {
+            alert("Action Blocked: Approved transactions cannot be deleted.");
+            await loadEntriesFromSheets();
+            return;
+        }
+
+        const confirmation = confirm(
+            `Delete this PENDING entry?
+
+` +
+            `Date: ${targetRecord.date}
+` +
+            `Shift: ${targetRecord.session}
+` +
+            `Amount: K${Number(targetRecord.amount).toFixed(2)}
+` +
+            `Note: ${targetRecord.note}
+
+` +
+            `This will permanently erase the pending entry from Google Sheets.`
+        );
+        if (!confirmation) return;
+
+        const status = document.getElementById('statusMessage');
+        status.style.color = "#00f2fe";
+        status.innerText = "Processing cloud deletion of pending entry...";
+
+        document.querySelectorAll('.btn-delete').forEach(b => b.disabled = true);
+
+        try {
+            let response = await fetch(SCRIPT_API_URL, {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "delete_transaction",
+                    workerKey: workerKey,
+                    timestamp: targetTimestamp
+                })
+            });
+            let res = await response.json();
+
+            if (res.status === "success") {
+                const deletedStamp = formatDisplayTime(new Date());
+                localStorage.setItem(LAST_DELETED_STORAGE_KEY, deletedStamp);
+                document.getElementById('lastDeletedTime').innerText = deletedStamp;
+
+                status.style.color = "#2ecc71";
+                status.innerText = "✅ Pending entry successfully deleted from Google Sheets!";
+                setTimeout(() => { status.innerText = ""; }, 3500);
+                await loadEntriesFromSheets();
+            } else {
+                alert("Server denied deletion: " + (res.message || "Only pending entries can be deleted."));
+                status.innerText = "";
+                document.querySelectorAll('.btn-delete').forEach(b => b.disabled = false);
+            }
+        } catch (err) {
+            alert("Error communicating deletion request.");
+            status.innerText = "";
+            document.querySelectorAll('.btn-delete').forEach(b => b.disabled = false);
+        }
+    }
+
+    restoreSavedTimestamps();
+    window.onload = loadEntriesFromSheets;
+</script>
+</body>
+</html>

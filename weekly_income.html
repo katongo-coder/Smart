@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barber Shop - Weekly Performance</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background-color: #061623; color: white; min-height: 100vh; }
+        .container { max-width: 800px; margin: auto; background: #0a1118; padding: 25px; border-radius: 12px; box-shadow: 0 0 25px #00f2fe; border: 2px solid #00f2fe; }
+        .header-tools { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #44535e; padding-bottom: 15px; }
+        h2 { color: #00f2fe; font-size: 1.6rem; }
+        p.subtitle { color: #8c9fae; font-size: 14px; margin-bottom: 20px; text-align: left; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: rgba(255,255,255,0.01); }
+        th, td { border: 1px solid #44535e; padding: 14px; text-align: center; font-size: 14px; }
+        th { background: #0072ff; color: white; font-weight: 600; }
+        tr:nth-child(even) { background-color: rgba(255,255,255,0.03); }
+        .summary-row { background: rgba(0, 242, 254, 0.1) !important; font-weight: bold; border-top: 2px solid #00f2fe; }
+        .btn-dash { background: #34495e; text-decoration: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; color: white; font-size: 14px; transition: 0.2s; display: inline-block; }
+        .btn-dash:hover { opacity: 0.9; }
+        #loading { color: #00f2fe; font-weight: bold; text-align: center; padding: 30px; font-size: 16px; }
+        .amt-total { color: #00f2fe; font-weight: bold; }
+        .amt-wage { color: #27ae60; font-weight: bold; }
+
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container { width: 100%; overflow: hidden; background: #4f46e5; color: white; padding: 12px 0; position: fixed; top: 0; left:0; z-index: 50; white-space: nowrap; }
+        .scrolling-text { display: inline-block; animation: scrollText 15s linear infinite; font-weight: 800; text-transform: uppercase; }
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section {font-size: 2.0rem;  color: #00f2fe; font-weight: bold; display: flex; justify-content: center; margin-top: 3rem; margin-bottom: 2rem; }
+        .rotating-text { display: inline-block; animation: rotateTitle 15s linear infinite; transform-origin: center; }
+        .selected { border-color: #4f46e5 !important; background-color: #f5f3ff !important; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .print-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; border-radius: 0 !important; }
+            .scrolling-container, .rotating-section { display: none !important; }
+        }
+
+
+    </style>
+</head>
+<body>
+
+<div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ BARBER SHOP • Knowledge Is Power • Designed and Created By Mr. Katongo Cell: 0573 999 200</div>
+    </div>
+<br>
+<br>
+
+<div class="container">
+    <div class="header-tools">
+        <h2>📊 Weekly Revenue Split</h2>
+        <a href="index.html" class="btn btn-dash">⬅️ Dashboard</a>
+    </div>
+
+    <p class="subtitle" id="profileDisplay">Analyzing records for: Loading to Database...</p>
+    
+    <div id="loading">Syncing transaction from Database...</div>
+
+    <div id="tableContent" style="display:none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Week Description</th>
+                    <th>Total Revenue</th>
+                    <th>Your 30% Share</th>
+                </tr>
+            </thead>
+            <tbody id="weeklyTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<footer class="rotating-section no-print">
+        <div class="rotating-text bg-white px-10 py-5 rounded-full shadow-lg border-2 border-indigo-50 font-black text-indigo-700 uppercase text-xs tracking-widest ">Prepared By Mr. Katongo</div>
+</footer>
+
+<script>
+    const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+
+    const workerKey = sessionStorage.getItem('current_worker_key');
+    const workerName = sessionStorage.getItem('current_worker_name');
+
+    if (!workerKey) {
+        alert("Authorization Session missing. Returning to portal menu.");
+        window.location.href = 'index.html';
+    } else {
+        document.getElementById('profileDisplay').innerText = `Analyzing transaction records for: ${workerName}`;
+    }
+
+    function getWeekNumber(dateString) {
+        const d = new Date(dateString);
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + 4 - (d.getDay() || 7));
+        const yearStart = new Date(d.getFullYear(), 0, 1);
+        const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        return { year: d.getFullYear(), week: weekNo };
+    }
+
+    async function fetchWeeklyReport() {
+        try {
+            let response = await fetch(`${SCRIPT_API_URL}?action=fetch_transactions&workerKey=${workerKey}`);
+            let res = await response.json();
+            
+            if (res.status === "success") {
+                renderWeeklyData(res.data);
+            } else {
+                document.getElementById('loading').innerText = "Database mapping initialization failed.";
+            }
+        } catch (err) {
+            document.getElementById('loading').innerText = "Network transmission failed connecting to Database.";
+            console.error(err);
+        }
+    }
+
+    function renderWeeklyData(transactions) {
+        const tbody = document.getElementById('weeklyTableBody');
+        tbody.innerHTML = "";
+
+        if (!transactions || transactions.length === 0) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('tableContent').style.display = 'block';
+            tbody.innerHTML = `<tr><td colspan="3" style="color: #8c9fae; padding: 25px;">No transactions found in spreadsheet history.</td></tr>`;
+            return;
+        }
+
+        const weeklyGroups = {};
+        let grandTotalRevenue = 0;
+        let grandTotalShare = 0;
+
+        transactions.forEach(item => {
+            const timeInfo = getWeekNumber(item.date);
+            const groupKey = `${timeInfo.year}-W${String(timeInfo.week).padStart(2, '0')}`;
+            
+            if (!weeklyGroups[groupKey]) {
+                weeklyGroups[groupKey] = 0;
+            }
+            weeklyGroups[groupKey] += Number(item.amount);
+        });
+
+        const sortedWeeks = Object.keys(weeklyGroups).sort().reverse();
+
+        sortedWeeks.forEach(weekKey => {
+            const revenue = weeklyGroups[weekKey];
+            const commissionSplit = revenue * 0.30;
+
+            // Accumulate grand totals
+            grandTotalRevenue += revenue;
+            grandTotalShare += commissionSplit;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td style="font-weight: 500;">Week ${weekKey.split('-W')[1]} (${weekKey.split('-W')[0]})</td>
+                    <td class="amt-total">K${revenue.toFixed(2)}</td>
+                    <td class="amt-wage">K${commissionSplit.toFixed(2)}</td>
+                </tr>
+            `;
+        });
+
+        // Append the final grand summary row at the bottom
+        tbody.innerHTML += `
+            <tr class="summary-row">
+                <td style="color: #00f2fe; text-transform: uppercase; letter-spacing: 0.5px;">OVERALL TOTALS</td>
+                <td class="amt-total" style="font-size: 15px;">K${grandTotalRevenue.toFixed(2)}</td>
+                <td class="amt-wage" style="font-size: 15px;">K${grandTotalShare.toFixed(2)}</td>
+            </tr>
+        `;
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('tableContent').style.display = 'block';
+    }
+
+    window.onload = fetchWeeklyReport;
+</script>
+</body>
+</html>

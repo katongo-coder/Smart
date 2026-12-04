@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART-KATZ Barber Shop - Admin Supervision & Approvals</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: #061623; color: #ffffff; padding: 20px; padding-top: 62px; padding-bottom: 62px; min-height: 100vh; }
+
+        /* Scrolling Header & Footer Banners */
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container { width: 100%; overflow: hidden; background: linear-gradient(90deg, #4f46e5, #0ea5e9, #4f46e5); color: white; padding: 10px 0; position: fixed; top: 0; left: 0; z-index: 50; white-space: nowrap; }
+        .scrolling-text { display: inline-block; animation: scrollText 15s linear infinite; font-family: 'Inter', sans-serif; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .scrolling-footer {
+            width: 100%;
+            overflow: hidden;
+            background: #0a1118;
+            border-top: 1.5px solid #00f2fe;
+            color: #00f2fe;
+            padding: 8px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .scrolling-footer .scrolling-text {
+            animation-duration: 20s;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Rotating Footer Badge */
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes spinOrbit { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section { display: flex; justify-content: center; margin-top: 2.5rem; margin-bottom: 1.5rem; }
+        .rotating-text {
+            display: inline-block;
+            animation: rotateTitle 15s linear infinite;
+            transform-origin: center;
+            background: #ffffff;
+            color: #4338ca;
+            padding: 16px 32px;
+            border-radius: 9999px;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.45);
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        /* Admin Login Overlay Card */
+        .auth-wrapper { display: flex; justify-content: center; align-items: center; min-height: calc(100vh - 140px); }
+        .auth-card { width: 100%; max-width: 420px; background: #0a1118; border: 2px solid #00f2fe; box-shadow: 0 0 25px #00f2fe; border-radius: 12px; padding: 35px 30px; text-align: center; }
+        .auth-card h2 { color: #00f2fe; font-size: 1.8rem; margin-bottom: 6px; }
+        .auth-card p { color: #8c9fae; font-size: 0.9rem; margin-bottom: 25px; }
+        .input-group { position: relative; width: 100%; height: 42px; border-bottom: 2px solid #44535e; margin: 22px 0; }
+        .input-group input { width: 100%; height: 100%; background: transparent; border: none; outline: none; font-size: 1rem; color: #fff; padding: 0 30px 0 5px; }
+        .input-group label { position: absolute; top: 50%; left: 5px; transform: translateY(-50%); font-size: 0.95rem; color: #8c9fae; pointer-events: none; transition: 0.3s; }
+        .input-group input:focus ~ label, .input-group input:valid ~ label { top: -6px; font-size: 0.8rem; color: #00f2fe; }
+        .input-group i { position: absolute; top: 50%; right: 5px; transform: translateY(-50%); color: #8c9fae; }
+        .input-group input:focus ~ i, .input-group input:valid ~ i { color: #00f2fe; }
+
+        /* Main Admin Container */
+        .container { max-width: 1200px; margin: auto; background: #0a1118; padding: 22px; border-radius: 12px; box-shadow: 0 0 25px #00f2fe; border: 2px solid #00f2fe; display: none; }
+        .header-tools { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px; border-bottom: 2px solid #44535e; padding-bottom: 16px; margin-bottom: 18px; }
+        .header-tools h2 { color: #00f2fe; font-size: 1.55rem; }
+
+        /* Active Admin Identity Banner */
+        .active-admin-banner {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(0, 242, 254, 0.12));
+            border: 1px solid rgba(16, 185, 129, 0.55);
+            border-radius: 10px;
+            padding: 8px 12px;
+        }
+        .admin-role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.25);
+            border: 1px solid #10b981;
+            color: #6ee7b7;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .admin-role-pill.delegated {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: #f59e0b;
+            color: #fde68a;
+        }
+        .admin-role-pill .fa-sync { animation: spinOrbit 3.5s linear infinite; }
+        .admin-identity-text {
+            font-size: 0.82rem;
+            color: #f8fafc;
+            font-weight: 600;
+        }
+        .supervision-tag {
+            font-size: 0.72rem;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        /* Sync Status Pill */
+        .sync-meta-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.45);
+            color: #00f2fe;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2ecc71;
+            box-shadow: 0 0 8px #2ecc71;
+        }
+        .sync-dot.syncing { background: #f39c12; box-shadow: 0 0 8px #f39c12; }
+        .sync-dot.offline { background: #e74c3c; box-shadow: 0 0 8px #e74c3c; }
+
+        /* Buttons */
+        .btn { padding: 9px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; color: white; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn:disabled { background: #44535e !important; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-primary { background: linear-gradient(90deg, #0072ff, #00f2fe); box-shadow: 0 4px 15px rgba(0, 242, 254, 0.35); width: 100%; justify-content: center; height: 42px; font-size: 1rem; border-radius: 40px; }
+        .btn-refresh { background: #0072ff; }
+        .btn-autosync { background: #1e293b; border: 1px solid #44535e; }
+        .btn-autosync.active { background: #0f766e; border-color: #00f2fe; }
+        .btn-csv { background: #27ae60; }
+        .btn-print { background: #8e44ad; }
+        .btn-dash { background: #34495e; }
+        .btn-logout { background: #e74c3c; }
+        .btn-approve { background: #27ae60; padding: 6px 12px; font-size: 13px; }
+        .btn-reject { background: #e74c3c; padding: 6px 12px; font-size: 13px; }
+        .btn-bulk { background: #16a085; }
+        .btn-bulk-reject { background: #c0392b; }
+
+        .mini-btn {
+            background: rgba(0, 242, 254, 0.14);
+            color: #00f2fe;
+            border: 1px solid rgba(0, 242, 254, 0.38);
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .mini-btn:hover { background: rgba(0, 242, 254, 0.25); }
+
+        /* GROUPED EXPAND/COLLAPSE CARDS (MENU + MESSAGES + DELEGATION) */
+        .top-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .grouped-card {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid #334155;
+            border-top: 3px solid #00f2fe;
+            border-radius: 11px;
+            padding: 12px 14px;
+        }
+        .grouped-card.alerts-accent { border-top-color: #f59e0b; }
+        .grouped-card.delegate-accent { border-top-color: #10b981; }
+
+        .grouped-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .grouped-card-title {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #00f2fe;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .grouped-card.alerts-accent .grouped-card-title { color: #fbbf24; }
+        .grouped-card.delegate-accent .grouped-card-title { color: #34d399; }
+
+        .card-ctrl-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        /* Quick Dropdown & Collapsible Menu Groups */
+        .quick-jump-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .quick-jump-select {
+            flex: 1;
+            background: #061623;
+            color: #00f2fe;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            outline: none;
+        }
+        .quick-jump-btn {
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+            color: #061623;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .menu-group {
+            border: 1px solid #1e293b;
+            background: rgba(6, 22, 35, 0.72);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            overflow: hidden;
+        }
+        .menu-group-header {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.7);
+            color: #e2e8f0;
+            border: none;
+            padding: 7px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .menu-group-header:hover { background: rgba(51, 65, 85, 0.8); }
+        .menu-group-body {
+            display: none;
+            padding: 7px;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .menu-group-body.open { display: flex; }
+        .menu-group-body .btn {
+            flex: 1 1 46%;
+            font-size: 12px;
+            padding: 7px 9px;
+        }
+
+        /* Grouped Message Cards inside Messages Wrapper */
+        .sub-msg-card {
+            background: rgba(6, 22, 35, 0.8);
+            border: 1px solid #334155;
+            border-left: 3.5px solid #f59e0b;
+            border-radius: 8px;
+            padding: 9px 10px;
+            margin-bottom: 8px;
+        }
+        .sub-msg-card.worker-notes-sub { border-left-color: #38bdf8; margin-bottom: 0; }
+        .sub-msg-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 5px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .alert-preview-line {
+            font-size: 0.74rem;
+            color: #f8fafc;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 6px 8px;
+            border-radius: 6px;
+            line-height: 1.38;
+        }
+        .alert-feed-list {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 6px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .alert-feed-list.open { display: flex; }
+        .alert-item-row {
+            font-size: 0.72rem;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-left: 3px solid #f59e0b;
+            border-radius: 6px;
+            padding: 6px 8px;
+            line-height: 1.35;
+        }
+        .alert-item-row.due-now { border-left-color: #ef4444; }
+        .alert-item-row.paid-ok { border-left-color: #10b981; }
+        .alert-item-row.worker-msg { border-left-color: #38bdf8; }
+
+        /* Delegate / Promote Worker Form */
+        .delegate-form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: 6px;
+        }
+        .delegate-form-row select, .delegate-form-row input {
+            width: 100%;
+            padding: 7px 9px;
+            border-radius: 7px;
+            background: #061623;
+            color: #fff;
+            border: 1px solid #44535e;
+            font-size: 0.76rem;
+            outline: none;
+        }
+        .delegate-form-row select:focus, .delegate-form-row input:focus { border-color: #10b981; }
+
+        /* KPI Summary Grid */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 22px; }
+        .kpi-card { background: rgba(0, 242, 254, 0.06); border: 1px solid #44535e; border-left: 5px solid #00f2fe; border-radius: 10px; padding: 16px; }
+        .kpi-card.pending-card { border-left-color: #f39c12; }
+        .kpi-card.approved-card { border-left-color: #27ae60; }
+        .kpi-card.commission-card { border-left-color: #9b59b6; }
+        .kpi-card small { color: #8c9fae; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 5px; }
+        .kpi-card .val { font-size: 1.6rem; font-weight: 700; color: #fff; }
+        .kpi-card .sub { font-size: 12px; color: #00f2fe; margin-top: 4px; }
+
+        /* Navigation Tabs */
+        .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; border-bottom: 1px solid #44535e; padding-bottom: 12px; }
+        .tab-btn { background: rgba(255,255,255,0.05); color: #8c9fae; border: 1px solid #44535e; padding: 9px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13.5px; transition: 0.2s; }
+        .tab-btn.active { background: #0072ff; color: #fff; border-color: #00f2fe; box-shadow: 0 0 12px rgba(0, 242, 254, 0.35); }
+        .badge { background: #f39c12; color: #061623; padding: 2px 7px; border-radius: 12px; font-size: 11.5px; font-weight: 700; margin-left: 5px; }
+
+        /* Filter Bar */
+        .filter-box { background: rgba(0, 242, 254, 0.05); padding: 14px; border-radius: 8px; margin-bottom: 18px; border: 1px solid #44535e; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .filter-group { display: flex; align-items: center; gap: 7px; }
+        .filter-group label { color: #8c9fae; font-size: 12.5px; white-space: nowrap; }
+        .filter-box select, .filter-box input { padding: 7px 9px; border-radius: 6px; background: #061623; color: white; border: 1px solid #44535e; outline: none; font-size: 12.5px; }
+        .filter-box select:focus, .filter-box input:focus { border-color: #00f2fe; }
+
+        /* Tables */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; background: rgba(255,255,255,0.02); }
+        th, td { border: 1px solid #44535e; padding: 11px 9px; text-align: center; font-size: 13px; }
+        th { background: #0072ff; color: white; font-weight: 600; white-space: nowrap; }
+        tr:nth-child(even) { background-color: rgba(255,255,255,0.02); }
+        tr:hover { background-color: rgba(0, 242, 254, 0.06); }
+
+        /* Analytics & Messaging Split Grid */
+        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+        .analytics-box { background: rgba(255,255,255,0.02); border: 1px solid #44535e; border-radius: 10px; padding: 15px; }
+        .analytics-box h4 { color: #00f2fe; margin-bottom: 11px; font-size: 14.5px; }
+
+        .compose-form-grid { display: flex; flex-direction: column; gap: 11px; }
+        .compose-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+        .compose-row label { color: #8c9fae; font-size: 12.5px; min-width: 82px; }
+        .compose-row select, .compose-row textarea {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 11px;
+            border-radius: 8px;
+            background: #061623;
+            color: #fff;
+            border: 1px solid #44535e;
+            font-size: 13px;
+            outline: none;
+        }
+        .compose-row select:focus, .compose-row textarea:focus { border-color: #00f2fe; }
+        .compose-row textarea { min-height: 75px; resize: vertical; }
+
+        /* Status Pills */
+        .status-pill { padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 600; display: inline-block; }
+        .status-pending { background: rgba(243, 156, 18, 0.2); color: #f39c12; border: 1px solid #f39c12; }
+        .status-approved { background: rgba(39, 174, 96, 0.2); color: #2ecc71; border: 1px solid #27ae60; }
+        .status-rejected { background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+
+        /* Alerts & Loaders */
+        #statusBanner { display: none; padding: 11px 15px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; text-align: center; font-size: 13.5px; }
+        .banner-success { background: rgba(39, 174, 96, 0.2); border: 1px solid #27ae60; color: #2ecc71; }
+        .banner-error { background: rgba(231, 76, 60, 0.2); border: 1px solid #e74c3c; color: #e74c3c; }
+        .banner-info { background: rgba(0, 242, 254, 0.15); border: 1px solid #00f2fe; color: #00f2fe; }
+        #loading { color: #00f2fe; font-weight: bold; text-align: center; padding: 26px; font-size: 14.5px; }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; padding: 0 !important; }
+            .container { box-shadow: none !important; border: 1px solid #ccc !important; background: white !important; color: black !important; }
+            th { background: #eee !important; color: black !important; }
+            td, th { border: 1px solid #ccc !important; color: black !important; }
+            .sync-badge { border: 1px solid #999 !important; color: black !important; background: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ BARBER SHOP • Cell: 0573 999 200 • Designed and Created By Mr. Katongo</div>
+    </div>
+
+    <!-- Admin Login Gate -->
+    <div class="auth-wrapper" id="adminAuthSection">
+        <div class="auth-card">
+            <h2><i class="fa-solid fa-shield-halved"></i> Admin Portal</h2>
+            <p>SMART-KATZ Supervision &amp; Record Approval</p>
+            <form id="adminLoginForm">
+                <div class="input-group">
+                    <input type="text" id="adminUser" required>
+                    <label>Admin Username</label>
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="adminPass" required>
+                    <label>Admin Password</label>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <button type="submit" class="btn btn-primary" id="adminLoginBtn">Access Admin Portal</button>
+            </form>
+            <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 8px;">
+                <a href="index.html" style="color: #00f2fe; font-size: 0.85rem; text-decoration: none;">Register as Admin / Return to Staff Portal</a>
+                <a href="admin.html" style="color: #8c9fae; font-size: 0.82rem; text-decoration: none;">⬅️ Refresh Admin Gate</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Admin Console -->
+    <div class="container" id="adminConsole">
+        <div class="header-tools">
+            <div style="flex: 1; min-width: 280px;">
+                <h2><i class="fa-solid fa-gauge-high"></i> Admin Supervision &amp; Approval Portal</h2>
+
+                <!-- ACTIVE ADMIN & DELEGATION INDICATOR -->
+                <div class="active-admin-banner">
+                    <span class="admin-role-pill" id="activeAdminRoleBadge">
+                        <i class="fa-solid fa-sync"></i>
+                        <span id="activeAdminRoleLabel">PRIMARY OWNER ADMIN</span>
+                    </span>
+                    <span class="admin-identity-text" id="adminWelcome">Active Admin: Mr. Katongo</span>
+                    <span class="supervision-tag" id="supervisionStatusTag">
+                        <i class="fa-solid fa-user-check"></i> Chief Supervisor: Mr. Katongo
+                    </span>
+                </div>
+
+                <div class="sync-meta-bar">
+                    <span class="sync-badge" id="lastSyncedBadge">
+                        <span class="sync-dot" id="syncStatusDot"></span>
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="lastSyncedText">Last Synced: Not yet synced</span>
+                    </span>
+                    <span class="sync-badge" id="recordCountBadge" style="color: #8c9fae; border-color: #44535e;">
+                        <i class="fa-solid fa-database"></i>
+                        <span id="totalSheetRowsText">0 total rows</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-refresh" id="syncBtn" onclick="syncAllStaffData()"><i class="fa-solid fa-rotate"></i> Sync Data</button>
+                <button class="btn btn-autosync" id="autoSyncBtn" onclick="toggleAutoSync()"><i class="fa-solid fa-stopwatch"></i> Auto-Sync: OFF</button>
+                <button class="btn btn-logout" onclick="adminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Lock</button>
+            </div>
+        </div>
+
+        <div id="statusBanner"></div>
+
+        <!-- GROUPED EXPAND/COLLAPSE CARDS: 1) MENU BUTTONS CARD  2) GOOGLE SHEETS ALERTS & MESSAGES CARD  3) ADMIN DELEGATION CARD -->
+        <div class="top-cards-grid no-print">
+
+            <!-- CARD 1: GROUPED MENU BUTTONS (DROPDOWN + EXPAND/COLLAPSE) -->
+            <div class="grouped-card">
+                <div class="grouped-card-header">
+                    <span class="grouped-card-title">
+                        <i class="fa-solid fa-compass"></i> Admin Menu &amp; Portals
+                    </span>
+                    <div class="card-ctrl-group">
+                        <button type="button" class="mini-btn" onclick="setAllAdminMenuGroups(true)">Expand All</button>
+                        <button type="button" class="mini-btn" onclick="setAllAdminMenuGroups(false)">Collapse All</button>
+                        <button type="button" class="mini-btn" id="toggleMenuCardBtn" onclick="toggleCardBody('adminMenuCardBody', 'toggleMenuCardBtn')">Hide</button>
+                    </div>
+                </div>
+
+                <div id="adminMenuCardBody">
+                    <div class="quick-jump-row">
+                        <select id="adminMenuDropdown" class="quick-jump-select">
+                            <option value="">-- Quick Dropdown Menu (Jump to Portal) --</option>
+                            <option value="payroll.html">💵 Payroll Portal</option>
+                            <option value="admin_targets.html">🎯 Admin Target</option>
+                            <option value="admin_supervision.html">👁️ Admin Supervision</option>
+                            <option value="admin_users_access.html">🔐 Admin User Access</option>
+                            <option value="admin_paid_status.html">✅ Admin Paid Status</option>
+                            <option value="change_password.html">🔑 Change Password</option>
+                            <option value="index.html">🏠 Control Menu (Staff/Main)</option>
+                        </select>
+                        <button type="button" class="quick-jump-btn" onclick="jumpToAdminDropdownPage()">Go</button>
+                    </div>
+
+                    <div class="menu-group">
+                        <button type="button" class="menu-group-header" onclick="toggleMenuSection('admGrp1', 'admIco1')">
+                            <span><i class="fa-solid fa-money-check-dollar" style="color:#34d399;"></i> Payroll, Targets &amp; Paid Status</span>
+                            <i class="fa-solid fa-chevron-down" id="admIco1"></i>
+                        </button>
+                        <div class="menu-group-body open" id="admGrp1">
+                            <a href="payroll.html" class="btn btn-dash"><i class="fa-solid fa-money-bill-wave"></i> Payroll Portal</a>
+                            <a href="admin_targets.html" class="btn btn-dash"><i class="fa-solid fa-bullseye"></i> Admin Target</a>
+                            <a href="admin_paid_status.html" class="btn btn-dash"><i class="fa-solid fa-circle-check"></i> Admin Paid Status</a>
+                        </div>
+                    </div>
+
+                    <div class="menu-group">
+                        <button type="button" class="menu-group-header" onclick="toggleMenuSection('admGrp2', 'admIco2')">
+                            <span><i class="fa-solid fa-user-shield" style="color:#00f2fe;"></i> Supervision, Access &amp; Messages</span>
+                            <i class="fa-solid fa-chevron-down" id="admIco2"></i>
+                        </button>
+                        <div class="menu-group-body" id="admGrp2">
+                            <a href="approved_worker_transactions.html" class="btn btn-dash"><i class="fa-solid fa-eye"></i> Approved transactions</a>
+                            <a href="worker_messages.html" class="btn btn-dash"><i class="fa-solid fa-users-cog"></i> Workers Messages</a>
+                            <a href="change_password.html" class="btn btn-dash"><i class="fa-solid fa-key"></i> Change Password</a>
+                            <a href="messages.html" class="btn btn-dash"><i class="fa-solid fa-house"></i> All Messages</a>
+                        </div>
+                    </div>
+
+                    <div class="menu-group" style="margin-bottom:0;">
+                        <button type="button" class="menu-group-header" onclick="toggleMenuSection('admGrp3', 'admIco3')">
+                            <span><i class="fa-solid fa-file-export" style="color:#fbbf24;"></i> Export &amp; Print Reports</span>
+                            <i class="fa-solid fa-chevron-down" id="admIco3"></i>
+                        </button>
+                        <div class="menu-group-body" id="admGrp3">
+                            <button type="button" class="btn btn-csv" onclick="exportAllToCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                            <button type="button" class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2: GROUPED GOOGLE SHEETS ALERTS & WORKER MESSAGES (EXPAND / COLLAPSE / VIEW ALL / HIDE) -->
+            <div class="grouped-card alerts-accent">
+                <div class="grouped-card-header">
+                    <span class="grouped-card-title">
+                        <i class="fa-solid fa-bell"></i> Database Alerts &amp; Messages
+                        <span class="badge" id="groupedAlertTotalBadge">0</span>
+                    </span>
+                    <div class="card-ctrl-group">
+                        <button type="button" class="mini-btn" onclick="loadMessagesLog(true)" title="Sync alerts & messages"><i class="fa-solid fa-rotate"></i></button>
+                        <button type="button" class="mini-btn" id="toggleMsgGroupCardBtn" onclick="toggleCardBody('adminMessagesGroupBody', 'toggleMsgGroupCardBtn')">Hide</button>
+                    </div>
+                </div>
+
+                <div id="adminMessagesGroupBody">
+                    <!-- Sub-Card A: Database Payment & Schedule Alerts -->
+                    <div class="sub-msg-card">
+                        <div class="sub-msg-head">
+                            <span style="color:#fbbf24;"><i class="fa-solid fa-coins"></i> Payment &amp; Schedule Alerts (<span id="sheetPaymentAlertCount">0</span>)</span>
+                            <div class="card-ctrl-group">
+                                <button type="button" class="mini-btn" id="btnExpandPayAlerts" onclick="toggleFeedList('sheetPayAlertFeed', 'btnExpandPayAlerts')">Expand</button>
+                                <button type="button" class="mini-btn" onclick="jumpToComposeAlert()">+ Send Alert</button>
+                            </div>
+                        </div>
+                        <div class="alert-preview-line" id="latestSheetPayAlertPreview">
+                            Syncing weekly/monthly payment alerts from Database...
+                        </div>
+                        <div class="alert-feed-list" id="sheetPayAlertFeed"></div>
+                    </div>
+
+                    <!-- Sub-Card B: Worker Notes, Reminders & Greetings -->
+                    <div class="sub-msg-card worker-notes-sub">
+                        <div class="sub-msg-head">
+                            <span style="color:#38bdf8;"><i class="fa-solid fa-envelope-open-text"></i> Worker Notes &amp; Messages (<span id="workerMsgSubCount">0</span> unread)</span>
+                            <div class="card-ctrl-group">
+                                <button type="button" class="mini-btn" onclick="markAllWorkerNotesRead()">Read All</button>
+                                <button type="button" class="mini-btn" id="btnExpandWorkerMsgs" onclick="toggleFeedList('sheetWorkerMsgFeed', 'btnExpandWorkerMsgs')">Expand</button>
+                                <button type="button" class="mini-btn" onclick="openMessagesTabDirect()">Full Log</button>
+                            </div>
+                        </div>
+                        <div class="alert-preview-line" id="latestWorkerNotePreview">
+                            Checking Database for incoming worker notes...
+                        </div>
+                        <div class="alert-feed-list" id="sheetWorkerMsgFeed"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 3: DELEGATE / PROMOTE WORKER TO SUPERVISED ADMIN -->
+            <div class="grouped-card delegate-accent">
+                <div class="grouped-card-header">
+                    <span class="grouped-card-title">
+                        <i class="fa-solid fa-user-plus"></i> Admin Delegation &amp; Promotion
+                    </span>
+                    <div class="card-ctrl-group">
+                        <button type="button" class="mini-btn" id="toggleDelegateCardBtn" onclick="toggleCardBody('delegateAdminCardBody', 'toggleDelegateCardBtn')">Expand</button>
+                    </div>
+                </div>
+
+                <p style="font-size:0.73rem; color:#94a3b8; line-height:1.4;">
+                    Promote an existing worker or assign a delegated Admin supervised by <strong>Mr. Katongo</strong>. All approvals record the active Admin's name.
+                </p>
+
+                <div id="delegateAdminCardBody" style="display:none;">
+                    <div class="delegate-form-row">
+                        <select id="promoteWorkerSelect">
+                            <option value="">-- Select Existing Worker to Promote --</option>
+                        </select>
+                        <input type="password" id="promoteAdminPass" placeholder="Assign/Update Admin Login Password (optional if keeping existing)">
+                        <input type="password" id="promoteAdminSetupKey" placeholder="Admin Setup Key (if required by script)">
+                        <button type="button" class="btn btn-approve" style="width:100%;" id="promoteWorkerBtn" onclick="promoteWorkerToAdmin()">
+                            <i class="fa-solid fa-user-shield"></i> Promote / Register Supervised Admin
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card pending-card">
+                <small>Pending Approvals</small>
+                <div class="val" id="kpiPendingCount">0</div>
+                <div class="sub" id="kpiPendingAmount">K0.00 awaiting verification</div>
+            </div>
+            <div class="kpi-card approved-card">
+                <small>Approved Gross Revenue</small>
+                <div class="val" id="kpiApprovedGross">K0.00</div>
+                <div class="sub" id="kpiApprovedCount">0 verified entries</div>
+            </div>
+            <div class="kpi-card commission-card">
+                <small>Total Staff Payout (30%)</small>
+                <div class="val" id="kpiTotalCommission">K0.00</div>
+                <div class="sub" id="kpiShopNet">Shop Net (70%): K0.00</div>
+            </div>
+            <div class="kpi-card">
+                <small>Active Staff Tracked</small>
+                <div class="val" id="kpiStaffCount">0</div>
+                <div class="sub" id="kpiTodayGross">Today's Gross: K0.00</div>
+            </div>
+        </div>
+
+        <!-- View Tabs -->
+        <div class="tabs no-print">
+            <button class="tab-btn active" id="tabBtnPending" onclick="switchTab('pendingTab', this)">
+                ⏳ Pending Approvals <span class="badge" id="pendingTabBadge">0</span>
+            </button>
+            <button class="tab-btn" id="tabBtnStaff" onclick="switchTab('staffSummaryTab', this)">
+                👥 Staff Progress &amp; Payroll
+            </button>
+            <button class="tab-btn" id="tabBtnLogs" onclick="switchTab('allLogsTab', this)">
+                📋 All Transaction Logs
+            </button>
+            <button class="tab-btn" id="tabBtnAnalytics" onclick="switchTab('analyticsTab', this)">
+                📊 Shift &amp; Service Breakdown
+            </button>
+            <button class="tab-btn" id="tabBtnMessages" onclick="switchTab('messagesTab', this)">
+                ✉️ Notes &amp; Messages <span class="badge" id="workerUnreadMsgBadge">0</span>
+            </button>
+        </div>
+
+        <!-- Shared Filters -->
+        <div class="filter-box no-print">
+            <div class="filter-group">
+                <label>Staff Member:</label>
+                <select id="filterWorker" onchange="renderAllViews()">
+                    <option value="ALL">All Staff Members</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Month:</label>
+                <select id="filterMonth" onchange="renderAllViews()">
+                    <option value="ALL">All Months</option>
+                    <option value="01">January</option>
+                    <option value="02">February</option>
+                    <option value="03">March</option>
+                    <option value="04">April</option>
+                    <option value="05">May</option>
+                    <option value="06">June</option>
+                    <option value="07">July</option>
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Date:</label>
+                <input type="date" id="filterDate" onchange="renderAllViews()">
+            </div>
+            <div class="filter-group">
+                <label>Shift:</label>
+                <select id="filterSession" onchange="renderAllViews()">
+                    <option value="ALL">All Shifts</option>
+                    <option value="Morning">Morning (AM)</option>
+                    <option value="Afternoon">Afternoon (PM)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Status:</label>
+                <select id="filterStatus" onchange="renderAllViews()">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Search:</label>
+                <input type="text" id="filterSearch" placeholder="Memo, name, TX..." oninput="renderAllViews()">
+            </div>
+            <button class="btn btn-dash" style="padding: 7px 11px; font-size: 12px;" onclick="resetFilters()">Clear Filters</button>
+        </div>
+
+        <div id="loading">Connecting to Database &amp; loading staff records...</div>
+
+        <!-- TAB 1: Pending Approvals -->
+        <div id="pendingTab" class="tab-pane active">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                <h3 style="color: #f39c12;"><i class="fa-solid fa-clock"></i> Pending Entries Awaiting Admin Approval</h3>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-bulk no-print" id="bulkApproveBtn" onclick="bulkDecisionEntries('Approved')" style="display:none;">
+                        ✅ Approve Selected (<span id="selectedCount">0</span>)
+                    </button>
+                    <button class="btn btn-bulk-reject no-print" id="bulkRejectBtn" onclick="bulkDecisionEntries('Rejected')" style="display:none;">
+                        ❌ Reject Selected (<span id="selectedRejectCount">0</span>)
+                    </button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="no-print"><input type="checkbox" id="selectAllPending" onchange="toggleSelectAll(this)"></th>
+                            <th>Date</th>
+                            <th>Staff Member</th>
+                            <th>Shift</th>
+                            <th>Amount</th>
+                            <th>Memo / Service</th>
+                            <th>Status</th>
+                            <th class="no-print">Admin Decision</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: Staff Progress & Commission Supervision -->
+        <div id="staffSummaryTab" class="tab-pane">
+            <h3 style="color: #00f2fe; margin-bottom: 12px;"><i class="fa-solid fa-users-gear"></i> Individual Staff Performance &amp; Commission Transaction</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Staff Name</th>
+                            <th>Total Entries</th>
+                            <th>Pending Entries</th>
+                            <th>Approved Entries</th>
+                            <th>Approved Gross</th>
+                            <th>30% Commission Due</th>
+                            <th>70% Shop Share</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staffSummaryBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: Complete Audit Ledger -->
+        <div id="allLogsTab" class="tab-pane">
+            <h3 style="color: #00f2fe; margin-bottom: 12px;"><i class="fa-solid fa-list-check"></i> Master Transaction Audit Log</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Staff Member</th>
+                            <th>Shift</th>
+                            <th>Amount</th>
+                            <th>Memo</th>
+                            <th>Approval Status</th>
+                            <th class="no-print">Quick Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allLogsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 4: Shift & Service Breakdown -->
+        <div id="analyticsTab" class="tab-pane">
+            <h3 style="color: #00f2fe; margin-bottom: 14px;"><i class="fa-solid fa-chart-pie"></i> Shift &amp; Service Breakdown (Filtered Scope)</h3>
+            <div class="analytics-grid">
+                <div class="analytics-box">
+                    <h4><i class="fa-solid fa-sun"></i> Revenue by Shift</h4>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Shift</th>
+                                    <th>Entries</th>
+                                    <th>Approved Gross</th>
+                                    <th>Pending Gross</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shiftBreakdownBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="analytics-box">
+                    <h4><i class="fa-solid fa-scissors"></i> Revenue by Service / Memo</h4>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Service / Memo</th>
+                                    <th>Count</th>
+                                    <th>Approved Gross</th>
+                                    <th>30% Comm.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="serviceBreakdownBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: Send Notes to Specific Worker & Receive Notes from Workers -->
+        <div id="messagesTab" class="tab-pane">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                <h3 style="color: #00f2fe;"><i class="fa-solid fa-comments"></i> Worker Notes, Reminders, Greetings &amp; Payment Alerts</h3>
+                <button class="btn btn-refresh no-print" onclick="loadMessagesLog(true)">
+                    <i class="fa-solid fa-rotate"></i> Refresh Messages
+                </button>
+            </div>
+
+            <div class="analytics-grid" style="margin-bottom: 20px;">
+                <div class="analytics-box">
+                    <h4><i class="fa-solid fa-paper-plane"></i> Send Note / Reminder / Payment Alert to Worker</h4>
+                    <div class="compose-form-grid">
+                        <div class="compose-row">
+                            <label for="composeTargetWorker">Recipient:</label>
+                            <select id="composeTargetWorker">
+                                <option value="">Select Specific Worker...</option>
+                                <option value="ALL">All Workers (Broadcast)</option>
+                            </select>
+                        </div>
+                        <div class="compose-row">
+                            <label for="composeMessageType">Type:</label>
+                            <select id="composeMessageType">
+                                <option value="Note">Note</option>
+                                <option value="Reminder">Reminder</option>
+                                <option value="Payment Alert">Payment Alert</option>
+                                <option value="Greeting">Greeting</option>
+                                <option value="Text">Text Message</option>
+                            </select>
+                        </div>
+                        <div class="compose-row">
+                            <label for="composeMessageText">Message:</label>
+                            <textarea id="composeMessageText" placeholder="Write a payment alert, reminder, note, or greeting for the selected worker..."></textarea>
+                        </div>
+                        <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-refresh" id="sendAdminMsgBtn" onclick="sendAdminMessageToWorker()">
+                                <i class="fa-solid fa-paper-plane"></i> Send to Worker
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-box">
+                    <h4><i class="fa-solid fa-filter"></i> Filter Received &amp; Sent Messages</h4>
+                    <div class="compose-form-grid">
+                        <div class="compose-row">
+                            <label for="msgWorkerFilter">Worker:</label>
+                            <select id="msgWorkerFilter" onchange="renderMessagesTable()">
+                                <option value="ALL">All Workers</option>
+                            </select>
+                        </div>
+                        <div class="compose-row">
+                            <label for="msgDirectionFilter">Direction:</label>
+                            <select id="msgDirectionFilter" onchange="renderMessagesTable()">
+                                <option value="ALL">All Messages (Incoming &amp; Sent)</option>
+                                <option value="staff">From Workers to Admin</option>
+                                <option value="admin">Sent by Admin to Workers</option>
+                            </select>
+                        </div>
+                        <p style="color: #8c9fae; font-size: 12.5px; line-height: 1.5;">
+                            Messages sent here include the active Admin's signature (<strong id="composeAdminSigPreview">Admin</strong>) and sync directly with Google Sheets.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time / Date</th>
+                            <th>Worker</th>
+                            <th>Direction</th>
+                            <th>Type</th>
+                            <th>Message</th>
+                            <th>Read Status</th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="messagesTableBody">
+                        <tr>
+                            <td colspan="7" style="color: #8c9fae; padding: 20px;">Open or refresh to load worker messages from Database.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer class="rotating-section no-print">
+        <div class="rotating-text">Prepared By Mr. Katongo</div>
+    </footer>
+
+    <div class="scrolling-footer no-print">
+        <div class="scrolling-text">Prepared by Mr. Katongo • SMART-KATZ BARBER SHOP • Admin Supervision &amp; Google Sheets Live Sync • Prepared by Mr. Katongo</div>
+    </div>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+        const LAST_SYNC_STORAGE_KEY = "smartkatz_admin_last_synced";
+
+        const WORKER_SCHEDULES = [
+            { key: "chanda-cephas", name: "Chanda Cephas", cycle: "WEEKLY", dayLabel: "Thursday (Fri–Thu)" },
+            { key: "chongo-james", name: "Chongo James", cycle: "WEEKLY", dayLabel: "Sunday (Mon–Sun)" },
+            { key: "kabange-george", name: "Kabange George", cycle: "MONTHLY", dayLabel: "1st of Next Month" },
+            { key: "mwansa-royd", name: "Mwansa Royd", cycle: "MONTHLY", dayLabel: "1st of Next Month" }
+        ];
+
+        let allTransactions = [];
+        let staffDirectory = [];
+        let allMessages = [];
+        let autoSyncTimer = null;
+
+        window.onload = function () {
+            restoreLastSyncDisplay();
+            if (sessionStorage.getItem('barber_admin_authenticated') === 'true') {
+                const adminName = sessionStorage.getItem('barber_admin_name') || 'Mr. Katongo';
+                unlockConsole(adminName);
+            }
+        };
+
+        function isPrimaryOwner(adminName) {
+            const clean = String(adminName || '').trim().toLowerCase();
+            return clean.includes('katongo') || clean === 'admin' || clean === 'administrator';
+        }
+
+        function getActiveAdminSignature() {
+            const name = sessionStorage.getItem('barber_admin_name') || 'Mr. Katongo';
+            if (isPrimaryOwner(name)) return name;
+            return `${name} (Acting Admin • Supervised by Mr. Katongo)`;
+        }
+
+        function formatSyncDateTime(dateObj) {
+            const datePart = dateObj.toLocaleDateString(undefined, {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: '2-digit'
+            });
+            const timePart = dateObj.toLocaleTimeString(undefined, {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            return `${datePart} at ${timePart}`;
+        }
+
+        function setSyncIndicatorState(state, customLabel) {
+            const dot = document.getElementById('syncStatusDot');
+            const textEl = document.getElementById('lastSyncedText');
+            if (!dot || !textEl) return;
+
+            dot.classList.remove('syncing', 'offline');
+            if (state === 'syncing') {
+                dot.classList.add('syncing');
+                textEl.innerText = customLabel || "Syncing with Database...";
+            } else if (state === 'offline') {
+                dot.classList.add('offline');
+                const saved = localStorage.getItem(LAST_SYNC_STORAGE_KEY);
+                textEl.innerText = saved
+                    ? `Sync failed • Last Synced: ${saved}`
+                    : "Sync failed • Not yet synced";
+            } else {
+                const nowStr = customLabel || formatSyncDateTime(new Date());
+                localStorage.setItem(LAST_SYNC_STORAGE_KEY, nowStr);
+                textEl.innerText = `Last Synced: ${nowStr}`;
+            }
+        }
+
+        function restoreLastSyncDisplay() {
+            const saved = localStorage.getItem(LAST_SYNC_STORAGE_KEY);
+            const textEl = document.getElementById('lastSyncedText');
+            if (saved && textEl) {
+                textEl.innerText = `Last Synced: ${saved}`;
+            }
+        }
+
+        function toggleAutoSync() {
+            const btn = document.getElementById('autoSyncBtn');
+            if (autoSyncTimer) {
+                clearInterval(autoSyncTimer);
+                autoSyncTimer = null;
+                btn.classList.remove('active');
+                btn.innerHTML = `<i class="fa-solid fa-stopwatch"></i> Auto-Sync: OFF`;
+                showBanner("Auto-Sync turned OFF.", "info");
+            } else {
+                autoSyncTimer = setInterval(() => {
+                    syncAllStaffData(true);
+                }, 60000);
+                btn.classList.add('active');
+                btn.innerHTML = `<i class="fa-solid fa-stopwatch"></i> Auto-Sync: ON (60s)`;
+                showBanner("Auto-Sync enabled: refreshing Database every 60 seconds.", "success");
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        async function postAction(payload) {
+            const response = await fetch(SCRIPT_API_URL, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
+            const text = await response.text();
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                throw new Error("Non-JSON response from Apps Script: " + text.slice(0, 120));
+            }
+        }
+
+        // Handle Admin Login (supports both Primary Owner & Delegated/Promoted Worker Admins)
+        document.getElementById('adminLoginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const username = document.getElementById('adminUser').value.trim();
+            const password = document.getElementById('adminPass').value;
+            const btn = document.getElementById('adminLoginBtn');
+
+            btn.disabled = true;
+            btn.innerText = "Verifying As Admin...";
+
+            try {
+                let res = await postAction({
+                    action: "admin_login",
+                    username: username,
+                    password: password
+                });
+
+                if (res.status !== "success") {
+                    const fallbackRes = await postAction({
+                        action: "login",
+                        username: username,
+                        password: password
+                    });
+                    if (fallbackRes.status === "success" && String(fallbackRes.role || "").toLowerCase() === "admin") {
+                        res = fallbackRes;
+                    }
+                }
+
+                if (res.status === "success") {
+                    const loggedName = res.name || username;
+                    sessionStorage.setItem('barber_admin_authenticated', 'true');
+                    sessionStorage.setItem('barber_admin_name', loggedName);
+                    unlockConsole(loggedName);
+                } else {
+                    alert(res.message || "You're not Registered as Admin. Make sure your Admin account is registered.");
+                }
+            } catch (err) {
+                alert("Admin login error: " + err.message);
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Access Admin Portal";
+            }
+        });
+
+        function unlockConsole(adminName) {
+            document.getElementById('adminAuthSection').style.display = 'none';
+            document.getElementById('adminConsole').style.display = 'block';
+
+            const owner = isPrimaryOwner(adminName);
+            const roleBadge = document.getElementById('activeAdminRoleBadge');
+            const roleLabel = document.getElementById('activeAdminRoleLabel');
+            const welcomeEl = document.getElementById('adminWelcome');
+            const supTag = document.getElementById('supervisionStatusTag');
+            const sigPreview = document.getElementById('composeAdminSigPreview');
+
+            if (owner) {
+                roleBadge.classList.remove('delegated');
+                roleLabel.innerText = "PRIMARY OWNER ADMIN";
+                welcomeEl.innerText = `Logged in as: ${adminName}`;
+                supTag.innerHTML = `<i class="fa-solid fa-crown"></i> Chief Supervisor Mode`;
+            } else {
+                roleBadge.classList.add('delegated');
+                roleLabel.innerText = "DELEGATED / PROMOTED ADMIN";
+                welcomeEl.innerText = `Acting Admin Logged In: ${adminName}`;
+                supTag.innerHTML = `<i class="fa-solid fa-user-check"></i> Supervised by Mr. Katongo`;
+            }
+            if (sigPreview) sigPreview.innerText = getActiveAdminSignature();
+
+            syncAllStaffData();
+        }
+
+        function adminLogout() {
+            if (autoSyncTimer) clearInterval(autoSyncTimer);
+            sessionStorage.removeItem('barber_admin_authenticated');
+            sessionStorage.removeItem('barber_admin_name');
+            location.reload();
+        }
+
+        /* EXPAND / COLLAPSE / HIDE CONTROLS FOR GROUPED CARDS */
+        function toggleCardBody(bodyId, btnId) {
+            const body = document.getElementById(bodyId);
+            const btn = document.getElementById(btnId);
+            if (!body || !btn) return;
+            const isHidden = body.style.display === 'none';
+            body.style.display = isHidden ? 'block' : 'none';
+            btn.innerText = isHidden ? 'Hide' : 'Expand';
+        }
+
+        function toggleFeedList(feedId, btnId) {
+            const feed = document.getElementById(feedId);
+            const btn = document.getElementById(btnId);
+            if (!feed || !btn) return;
+            const isOpen = feed.classList.toggle('open');
+            btn.innerText = isOpen ? 'Collapse' : 'Expand';
+        }
+
+        function toggleMenuSection(bodyId, iconId) {
+            const body = document.getElementById(bodyId);
+            const icon = document.getElementById(iconId);
+            if (!body) return;
+            const isOpen = body.classList.toggle('open');
+            if (icon) {
+                icon.classList.toggle('fa-chevron-down', !isOpen);
+                icon.classList.toggle('fa-chevron-up', isOpen);
+            }
+        }
+
+        function setAllAdminMenuGroups(expand) {
+            const pairs = [['admGrp1', 'admIco1'], ['admGrp2', 'admIco2'], ['admGrp3', 'admIco3']];
+            pairs.forEach(([bId, iId]) => {
+                const body = document.getElementById(bId);
+                const icon = document.getElementById(iId);
+                if (body) body.classList.toggle('open', expand);
+                if (icon) {
+                    icon.classList.toggle('fa-chevron-down', !expand);
+                    icon.classList.toggle('fa-chevron-up', expand);
+                }
+            });
+        }
+
+        function jumpToAdminDropdownPage() {
+            const sel = document.getElementById('adminMenuDropdown');
+            if (sel && sel.value) {
+                window.location.href = sel.value;
+            } else {
+                showBanner("Select a portal page from the dropdown first.", "error");
+            }
+        }
+
+        function jumpToComposeAlert() {
+            const btn = document.getElementById('tabBtnMessages');
+            if (btn) switchTab('messagesTab', btn);
+            const typeSel = document.getElementById('composeMessageType');
+            if (typeSel) typeSel.value = 'Payment Alert';
+            const txt = document.getElementById('composeMessageText');
+            if (txt) txt.focus();
+        }
+
+        function openMessagesTabDirect() {
+            const btn = document.getElementById('tabBtnMessages');
+            if (btn) switchTab('messagesTab', btn);
+        }
+
+        /* PROMOTE OR REGISTER DELEGATED ADMIN SUPERVISED BY MR. KATONGO */
+        async function promoteWorkerToAdmin() {
+            const workerSel = document.getElementById('promoteWorkerSelect');
+            const passInput = document.getElementById('promoteAdminPass');
+            const keyInput = document.getElementById('promoteAdminSetupKey');
+            const btn = document.getElementById('promoteWorkerBtn');
+
+            const selectedName = workerSel.value.trim();
+            const password = passInput.value;
+            const adminCode = keyInput.value.trim();
+
+            if (!selectedName) {
+                showBanner("Select an existing worker to promote/assign as Admin.", "error");
+                return;
+            }
+
+            const supervisorName = sessionStorage.getItem('barber_admin_name') || 'Mr. Katongo';
+
+            btn.disabled = true;
+            btn.innerText = "Assigning Admin Role...";
+
+            try {
+                let res = await postAction({
+                    action: "promote_worker_to_admin",
+                    workerName: selectedName,
+                    username: selectedName,
+                    password: password,
+                    adminCode: adminCode,
+                    supervisedBy: "Mr. Katongo",
+                    promotedBy: supervisorName
+                });
+
+                if (res.status !== "success") {
+                    res = await postAction({
+                        action: "register_admin",
+                        username: selectedName,
+                        password: password,
+                        role: "admin",
+                        adminCode: adminCode,
+                        supervisedBy: "Mr. Katongo",
+                        promotedBy: supervisorName
+                    });
+                }
+
+                if (res.status === "success") {
+                    passInput.value = "";
+                    keyInput.value = "";
+                    showBanner(`✅ ${selectedName} is now promoted as a Delegated Admin supervised by Mr. Katongo!`, "success");
+                    await syncAllStaffData(true);
+                } else {
+                    showBanner("❌ Could not promote worker: " + (res.message || "Check Admin Setup Key or existing admin record."), "error");
+                }
+            } catch (err) {
+                showBanner("⚠️ Network error assigning Admin role.", "error");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-user-shield"></i> Promote / Register Supervised Admin`;
+            }
+        }
+
+        async function syncAllStaffData(isSilentAuto = false) {
+            const loader = document.getElementById('loading');
+            const syncBtn = document.getElementById('syncBtn');
+
+            if (!isSilentAuto) {
+                loader.style.display = 'block';
+                loader.innerText = "Syncing all staff records and pending entries from Database...";
+            }
+            if (syncBtn) syncBtn.disabled = true;
+            setSyncIndicatorState('syncing');
+
+            try {
+                let response = await fetch(`${SCRIPT_API_URL}?action=fetch_all_admin_data&_t=${Date.now()}`, {
+                    cache: "no-store"
+                });
+                let res = await response.json();
+
+                if (res.status === "success") {
+                    allTransactions = (res.data || []).map(item => ({
+                        ...item,
+                        amount: Number(item.amount) || 0,
+                        workerName: item.workerName || item.workerKey || "Unknown Staff",
+                        status: (item.status && item.status.trim() !== "") ? item.status.trim() : "Pending"
+                    }));
+
+                    staffDirectory = res.staff || [];
+                    populateWorkerFilter();
+                    renderAllViews();
+                    loader.style.display = 'none';
+
+                    document.getElementById('totalSheetRowsText').innerText = `${allTransactions.length} total row(s)`;
+                    setSyncIndicatorState('synced');
+
+                    await loadMessagesLog(false);
+                } else {
+                    loader.innerText = "Backend notice: " + (res.message || "Unable to fetch admin records.");
+                    setSyncIndicatorState('offline');
+                }
+            } catch (err) {
+                loader.innerText = "Network sync fault while downloading records from Database.";
+                setSyncIndicatorState('offline');
+                console.error(err);
+            } finally {
+                if (syncBtn) syncBtn.disabled = false;
+            }
+        }
+
+        function populateWorkerFilter() {
+            const select = document.getElementById('filterWorker');
+            const composeSelect = document.getElementById('composeTargetWorker');
+            const msgFilterSelect = document.getElementById('msgWorkerFilter');
+            const promoteSelect = document.getElementById('promoteWorkerSelect');
+
+            const currentVal = select.value;
+            const prevCompose = composeSelect ? composeSelect.value : '';
+            const prevMsgFilter = msgFilterSelect ? msgFilterSelect.value : 'ALL';
+            const prevPromote = promoteSelect ? promoteSelect.value : '';
+
+            const workerMap = new Map();
+
+            staffDirectory.forEach(s => {
+                if (s.storageKey) workerMap.set(s.storageKey, s.name || s.storageKey);
+            });
+            allTransactions.forEach(t => {
+                if (t.workerKey && !workerMap.has(t.workerKey)) {
+                    workerMap.set(t.workerKey, t.workerName);
+                }
+            });
+
+            select.innerHTML = `<option value="ALL">All Staff Members</option>`;
+            workerMap.forEach((name, key) => {
+                select.innerHTML += `<option value="${escapeHtml(key)}">${escapeHtml(name)}</option>`;
+            });
+            if ([...workerMap.keys()].includes(currentVal)) {
+                select.value = currentVal;
+            }
+
+            if (composeSelect) {
+                let opts = `<option value="">Select Specific Worker...</option><option value="ALL">All Workers (Broadcast)</option>`;
+                workerMap.forEach((name, key) => {
+                    opts += `<option value="${escapeHtml(key)}">${escapeHtml(name)}</option>`;
+                });
+                composeSelect.innerHTML = opts;
+                if (prevCompose && ([...workerMap.keys()].includes(prevCompose) || prevCompose === 'ALL')) {
+                    composeSelect.value = prevCompose;
+                }
+            }
+
+            if (msgFilterSelect) {
+                let mOpts = `<option value="ALL">All Workers</option>`;
+                workerMap.forEach((name, key) => {
+                    mOpts += `<option value="${escapeHtml(key)}">${escapeHtml(name)}</option>`;
+                });
+                msgFilterSelect.innerHTML = mOpts;
+                if (prevMsgFilter && ([...workerMap.keys()].includes(prevMsgFilter) || prevMsgFilter === 'ALL')) {
+                    msgFilterSelect.value = prevMsgFilter;
+                }
+            }
+
+            if (promoteSelect) {
+                let pOpts = `<option value="">-- Select Existing Worker to Promote --</option>`;
+                const seenNames = new Set();
+                workerMap.forEach((name) => {
+                    const cleanName = String(name || '').replace(/^barber_/i, '').replace(/_/g, ' ').trim();
+                    if (cleanName && !seenNames.has(cleanName.toLowerCase())) {
+                        seenNames.add(cleanName.toLowerCase());
+                        pOpts += `<option value="${escapeHtml(cleanName)}">${escapeHtml(cleanName)}</option>`;
+                    }
+                });
+                promoteSelect.innerHTML = pOpts;
+                if (prevPromote) promoteSelect.value = prevPromote;
+            }
+        }
+
+        function getFilteredTransactions() {
+            const workerFilter = document.getElementById('filterWorker').value;
+            const monthFilter = document.getElementById('filterMonth').value;
+            const dateFilter = document.getElementById('filterDate').value;
+            const sessionFilter = document.getElementById('filterSession').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+            const searchQuery = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+            return allTransactions.filter(item => {
+                const itemMonth = item.date ? item.date.split('-')[1] : "";
+                if (workerFilter !== "ALL" && item.workerKey !== workerFilter) return false;
+                if (monthFilter !== "ALL" && itemMonth !== monthFilter) return false;
+                if (dateFilter && item.date !== dateFilter) return false;
+                if (sessionFilter !== "ALL" && item.session !== sessionFilter) return false;
+                if (statusFilter !== "ALL" && item.status.toLowerCase() !== statusFilter.toLowerCase()) return false;
+                if (searchQuery) {
+                    const hay = `${item.workerName} ${item.workerKey} ${item.note} ${item.session} ${item.date} ${item.timestamp || ""}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('filterWorker').value = "ALL";
+            document.getElementById('filterMonth').value = "ALL";
+            document.getElementById('filterDate').value = "";
+            document.getElementById('filterSession').value = "ALL";
+            document.getElementById('filterStatus').value = "ALL";
+            document.getElementById('filterSearch').value = "";
+            renderAllViews();
+        }
+
+        function renderAllViews() {
+            const filtered = getFilteredTransactions();
+            const today = new Date().toISOString().split('T')[0];
+
+            const pendingItems = filtered.filter(i => i.status.toLowerCase() === 'pending');
+            const approvedItems = filtered.filter(i => i.status.toLowerCase() === 'approved');
+            const todayItems = allTransactions.filter(i => i.date === today && i.status.toLowerCase() !== 'rejected');
+
+            const pendingSum = pendingItems.reduce((s, i) => s + i.amount, 0);
+            const approvedSum = approvedItems.reduce((s, i) => s + i.amount, 0);
+            const commissionSum = approvedSum * 0.30;
+            const shopNetSum = approvedSum * 0.70;
+            const todaySum = todayItems.reduce((s, i) => s + i.amount, 0);
+
+            const uniqueStaff = new Set(allTransactions.map(i => i.workerKey).filter(Boolean));
+
+            document.getElementById('kpiPendingCount').innerText = pendingItems.length;
+            document.getElementById('kpiPendingAmount').innerText = `K${pendingSum.toFixed(2)} awaiting verification`;
+            document.getElementById('pendingTabBadge').innerText = pendingItems.length;
+
+            document.getElementById('kpiApprovedGross').innerText = `K${approvedSum.toFixed(2)}`;
+            document.getElementById('kpiApprovedCount').innerText = `${approvedItems.length} verified entries`;
+
+            document.getElementById('kpiTotalCommission').innerText = `K${commissionSum.toFixed(2)}`;
+            document.getElementById('kpiShopNet').innerText = `Shop Net (70%): K${shopNetSum.toFixed(2)}`;
+
+            document.getElementById('kpiStaffCount').innerText = uniqueStaff.size;
+            document.getElementById('kpiTodayGross').innerText = `Today's Gross: K${todaySum.toFixed(2)}`;
+
+            renderPendingTable(pendingItems);
+            renderStaffSummaryTable(filtered);
+            renderAllLogsTable(filtered);
+            renderAnalyticsTab(filtered);
+        }
+
+        function renderPendingTable(pendingItems) {
+            const tbody = document.getElementById('pendingTableBody');
+            tbody.innerHTML = "";
+            document.getElementById('selectAllPending').checked = false;
+            updateBulkSelectionUI();
+
+            if (pendingItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="color: #8c9fae; padding: 24px;">🎉 No pending entries waiting for approval under current filters.</td></tr>`;
+                return;
+            }
+
+            pendingItems.forEach(item => {
+                const entryId = item.timestamp || item.rowId;
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="no-print">
+                            <input type="checkbox" class="pending-checkbox" data-worker="${escapeHtml(item.workerKey)}" data-id="${escapeHtml(entryId)}" onchange="updateBulkSelectionUI()">
+                        </td>
+                        <td>${escapeHtml(item.date)}</td>
+                        <td style="font-weight: 600; color: #00f2fe;">${escapeHtml(item.workerName)}</td>
+                        <td>${escapeHtml(item.session)}</td>
+                        <td style="font-weight: bold; color: #fff;">K${item.amount.toFixed(2)}</td>
+                        <td>${escapeHtml(item.note)}</td>
+                        <td><span class="status-pill status-pending">Pending</span></td>
+                        <td class="no-print" style="white-space: nowrap;">
+                            <button class="btn btn-approve" onclick="updateEntryStatus('${escapeHtml(item.workerKey)}', '${escapeHtml(entryId)}', 'Approved')">✅ Approve</button>
+                            <button class="btn btn-reject" onclick="updateEntryStatus('${escapeHtml(item.workerKey)}', '${escapeHtml(entryId)}', 'Rejected')">❌ Reject</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderStaffSummaryTable(filtered) {
+            const tbody = document.getElementById('staffSummaryBody');
+            tbody.innerHTML = "";
+
+            const summaryMap = {};
+            filtered.forEach(item => {
+                const key = item.workerKey || item.workerName;
+                if (!summaryMap[key]) {
+                    summaryMap[key] = {
+                        name: item.workerName,
+                        totalEntries: 0,
+                        pendingEntries: 0,
+                        approvedEntries: 0,
+                        approvedGross: 0
+                    };
+                }
+                summaryMap[key].totalEntries += 1;
+                const st = item.status.toLowerCase();
+                if (st === 'pending') {
+                    summaryMap[key].pendingEntries += 1;
+                } else if (st === 'approved') {
+                    summaryMap[key].approvedEntries += 1;
+                    summaryMap[key].approvedGross += item.amount;
+                }
+            });
+
+            const staffList = Object.values(summaryMap);
+            if (staffList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="color: #8c9fae; padding: 24px;">No staff activity found for the selected filters.</td></tr>`;
+                return;
+            }
+
+            staffList.forEach(st => {
+                const commission = st.approvedGross * 0.30;
+                const shopShare = st.approvedGross * 0.70;
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-weight: 600; color: #00f2fe;">${escapeHtml(st.name)}</td>
+                        <td>${st.totalEntries}</td>
+                        <td style="color: #f39c12; font-weight: 600;">${st.pendingEntries}</td>
+                        <td style="color: #2ecc71; font-weight: 600;">${st.approvedEntries}</td>
+                        <td style="font-weight: bold;">K${st.approvedGross.toFixed(2)}</td>
+                        <td style="color: #2ecc71; font-weight: bold;">K${commission.toFixed(2)}</td>
+                        <td style="color: #00f2fe; font-weight: bold;">K${shopShare.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderAllLogsTable(filtered) {
+            const tbody = document.getElementById('allLogsBody');
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="color: #8c9fae; padding: 24px;">No transaction logs match the current filters.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const entryId = item.timestamp || item.rowId;
+                const st = item.status.toLowerCase();
+                let pillClass = "status-pending";
+                if (st === "approved") pillClass = "status-approved";
+                if (st === "rejected") pillClass = "status-rejected";
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${escapeHtml(item.date)}</td>
+                        <td style="font-weight: 600; color: #00f2fe;">${escapeHtml(item.workerName)}</td>
+                        <td>${escapeHtml(item.session)}</td>
+                        <td style="font-weight: bold;">K${item.amount.toFixed(2)}</td>
+                        <td>${escapeHtml(item.note)}</td>
+                        <td><span class="status-pill ${pillClass}">${escapeHtml(item.status)}</span></td>
+                        <td class="no-print" style="white-space: nowrap;">
+                            ${st !== 'approved' ? `<button class="btn btn-approve" onclick="updateEntryStatus('${escapeHtml(item.workerKey)}', '${escapeHtml(entryId)}', 'Approved')">Approve</button>` : ''}
+                            ${st !== 'rejected' ? `<button class="btn btn-reject" onclick="updateEntryStatus('${escapeHtml(item.workerKey)}', '${escapeHtml(entryId)}', 'Rejected')">Reject</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderAnalyticsTab(filtered) {
+            const shiftBody = document.getElementById('shiftBreakdownBody');
+            const serviceBody = document.getElementById('serviceBreakdownBody');
+            if (!shiftBody || !serviceBody) return;
+
+            const shiftMap = {};
+            const serviceMap = {};
+
+            filtered.forEach(item => {
+                const sh = item.session || "Unspecified";
+                if (!shiftMap[sh]) shiftMap[sh] = { count: 0, approved: 0, pending: 0 };
+                shiftMap[sh].count += 1;
+                const st = item.status.toLowerCase();
+                if (st === 'approved') shiftMap[sh].approved += item.amount;
+                if (st === 'pending') shiftMap[sh].pending += item.amount;
+
+                const memo = (item.note || "General Service").trim();
+                if (!serviceMap[memo]) serviceMap[memo] = { count: 0, approved: 0 };
+                serviceMap[memo].count += 1;
+                if (st === 'approved') serviceMap[memo].approved += item.amount;
+            });
+
+            const shifts = Object.entries(shiftMap);
+            shiftBody.innerHTML = shifts.length === 0
+                ? `<tr><td colspan="4" style="color: #8c9fae;">No shift data available.</td></tr>`
+                : shifts.map(([sh, d]) => `
+                    <tr>
+                        <td style="font-weight: 600; color: #00f2fe;">${escapeHtml(sh)}</td>
+                        <td>${d.count}</td>
+                        <td style="color: #2ecc71; font-weight: bold;">K${d.approved.toFixed(2)}</td>
+                        <td style="color: #f39c12;">K${d.pending.toFixed(2)}</td>
+                    </tr>
+                `).join('');
+
+            const services = Object.entries(serviceMap).sort((a, b) => b[1].approved - a[1].approved);
+            serviceBody.innerHTML = services.length === 0
+                ? `<tr><td colspan="4" style="color: #8c9fae;">No service data available.</td></tr>`
+                : services.map(([memo, d]) => `
+                    <tr>
+                        <td style="font-weight: 600;">${escapeHtml(memo)}</td>
+                        <td>${d.count}</td>
+                        <td style="color: #2ecc71; font-weight: bold;">K${d.approved.toFixed(2)}</td>
+                        <td style="color: #00f2fe;">K${(d.approved * 0.30).toFixed(2)}</td>
+                    </tr>
+                `).join('');
+        }
+
+        /* GOOGLE SHEETS ALERT MESSAGES & WORKER NOTES */
+        function isPaymentAlertMsg(m) {
+            const type = String(m.messageType || '').toLowerCase();
+            const txt = String(m.message || '');
+            return type.includes('pay') || /payroll\s*(paid|alert|due)|payday|weekly\s*pay|monthly\s*pay|commission\s*paid|balance\s*due|almost_due/i.test(txt);
+        }
+
+        function computeAdminScheduleAlerts() {
+            const d = new Date();
+            const dow = d.getDay();
+            const alerts = [];
+            if (dow === 3 || dow === 4) {
+                alerts.push({
+                    cls: dow === 4 ? 'due-now' : '',
+                    text: `Chanda Cephas: Weekly Payday ${dow === 4 ? 'TODAY (Thursday)' : 'Tomorrow (Thursday)'} • Fri–Thu cycle.`
+                });
+            }
+            if (dow === 6 || dow === 0) {
+                alerts.push({
+                    cls: dow === 0 ? 'due-now' : '',
+                    text: `Chongo James: Weekly Payday ${dow === 0 ? 'TODAY (Sunday)' : 'Tomorrow (Sunday)'} • Mon–Sun cycle.`
+                });
+            }
+            const dateNum = d.getDate();
+            const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+            if (dateNum === 1 || (daysInMonth - dateNum) <= 2) {
+                alerts.push({
+                    cls: dateNum === 1 ? 'due-now' : '',
+                    text: `Kabange George & Mwansa Royd: Monthly Payday ${dateNum === 1 ? 'TODAY (1st)' : 'Coming Soon (1st of Next Month)'}.`
+                });
+            }
+            return alerts;
+        }
+
+        function renderGroupedSheetAlertCards() {
+            const payAlerts = allMessages.filter(m => isPaymentAlertMsg(m));
+            const scheduleAlerts = computeAdminScheduleAlerts();
+            const workerNotes = allMessages.filter(m => String(m.senderRole || '').toLowerCase() === 'staff');
+            const unreadWorkerNotes = workerNotes.filter(m => String(m.readStatus || '').toLowerCase() !== 'read');
+
+            const totalPayCount = payAlerts.length + scheduleAlerts.length;
+            document.getElementById('sheetPaymentAlertCount').innerText = totalPayCount;
+            document.getElementById('workerMsgSubCount').innerText = unreadWorkerNotes.length;
+            document.getElementById('groupedAlertTotalBadge').innerText = totalPayCount + unreadWorkerNotes.length;
+
+            // Sub-card A: Payment Alerts
+            const payPreview = document.getElementById('latestSheetPayAlertPreview');
+            const payFeed = document.getElementById('sheetPayAlertFeed');
+            const combinedPayItems = [];
+
+            scheduleAlerts.forEach(s => {
+                combinedPayItems.push({ cls: s.cls, html: `<strong>📅 Schedule:</strong> ${escapeHtml(s.text)}` });
+            });
+            [...payAlerts].reverse().forEach(m => {
+                const isPaid = /payroll\s*paid/i.test(String(m.message || ''));
+                const who = m.workerName || m.workerKey || 'Staff';
+                const time = m.createdAt ? ` <span style="color:#94a3b8;">(${escapeHtml(m.createdAt)})</span>` : '';
+                combinedPayItems.push({
+                    cls: isPaid ? 'paid-ok' : '',
+                    html: `<strong>${isPaid ? '✓ Paid' : '⏰ Alert'} [${escapeHtml(who)}]:</strong> ${escapeHtml(m.message)}${time}`
+                });
+            });
+
+            if (combinedPayItems.length > 0) {
+                payPreview.innerHTML = combinedPayItems[0].html;
+                payFeed.innerHTML = combinedPayItems.map(i => `<div class="alert-item-row ${i.cls}">${i.html}</div>`).join('');
+            } else {
+                payPreview.innerText = "No payment alerts in Google Sheets right now.";
+                payFeed.innerHTML = `<div class="alert-item-row">No payment alerts recorded in Google Sheets.</div>`;
+            }
+
+            // Sub-card B: Worker Notes
+            const notePreview = document.getElementById('latestWorkerNotePreview');
+            const noteFeed = document.getElementById('sheetWorkerMsgFeed');
+
+            if (workerNotes.length > 0) {
+                const orderedNotes = [...workerNotes].reverse();
+                const top = orderedNotes[0];
+                notePreview.innerHTML = `<strong style="color:#00f2fe;">[${escapeHtml(top.messageType || 'Note')}] ${escapeHtml(top.workerName || top.senderName || 'Worker')}:</strong> ${escapeHtml(top.message)}`;
+                noteFeed.innerHTML = orderedNotes.map(m => {
+                    const isUnread = String(m.readStatus || '').toLowerCase() !== 'read';
+                    return `
+                        <div class="alert-item-row worker-msg">
+                            <div style="display:flex; justify-content:space-between; color:#94a3b8; font-size:0.66rem; margin-bottom:2px;">
+                                <span><strong>${escapeHtml(m.workerName || m.senderName || 'Worker')}</strong> • ${escapeHtml(m.messageType || 'Note')}</span>
+                                <span>${escapeHtml(m.createdAt || '')}</span>
+                            </div>
+                            <div>${escapeHtml(m.message)}</div>
+                            ${isUnread ? `<div style="text-align:right; margin-top:4px;"><button type="button" class="mini-btn" onclick="markAdminMessageRead('${escapeHtml(m.id)}')">Mark Read</button></div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                notePreview.innerText = "No incoming messages or reminders from workers yet.";
+                noteFeed.innerHTML = `<div class="alert-item-row worker-msg">No worker notes in Google Sheets yet.</div>`;
+            }
+        }
+
+        async function loadMessagesLog(showToast = false) {
+            try {
+                const resp = await fetch(`${SCRIPT_API_URL}?action=fetch_admin_notes&_t=${Date.now()}`, {
+                    cache: "no-store"
+                });
+                const res = await resp.json();
+                if (res.status === "success" && Array.isArray(res.data)) {
+                    allMessages = res.data;
+                    updateUnreadWorkerBadge();
+                    renderGroupedSheetAlertCards();
+                    renderMessagesTable();
+                    if (showToast) {
+                        showBanner("✅ Alerts & worker messages synced from Google Sheets.", "success");
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading messages log:", err);
+                renderGroupedSheetAlertCards();
+            }
+        }
+
+        function updateUnreadWorkerBadge() {
+            const badge = document.getElementById('workerUnreadMsgBadge');
+            if (!badge) return;
+            const unreadFromWorkers = allMessages.filter(
+                m => String(m.senderRole || '').toLowerCase() === 'staff' &&
+                     String(m.readStatus || '').toLowerCase() !== 'read'
+            ).length;
+            badge.innerText = unreadFromWorkers;
+        }
+
+        async function markAllWorkerNotesRead() {
+            const unreadIds = allMessages
+                .filter(m => String(m.senderRole || '').toLowerCase() === 'staff' && String(m.readStatus || '').toLowerCase() !== 'read' && m.id)
+                .map(m => m.id);
+            if (!unreadIds.length) {
+                showBanner("All worker messages are already marked as Read.", "info");
+                return;
+            }
+            for (const id of unreadIds) {
+                try {
+                    await postAction({ action: "mark_note_read", id, readStatus: "Read" });
+                } catch (_) {}
+            }
+            await loadMessagesLog(false);
+            showBanner(`✅ Marked ${unreadIds.length} worker message(s) as Read.`, "success");
+        }
+
+        async function sendAdminMessageToWorker() {
+            const workerSelect = document.getElementById('composeTargetWorker');
+            const typeSelect = document.getElementById('composeMessageType');
+            const textArea = document.getElementById('composeMessageText');
+            const btn = document.getElementById('sendAdminMsgBtn');
+
+            const workerKey = workerSelect.value;
+            const workerName = workerKey === 'ALL'
+                ? 'All Workers'
+                : (workerSelect.options[workerSelect.selectedIndex]?.text || workerKey);
+            const messageType = typeSelect.value || 'Note';
+            const message = textArea.value.trim();
+
+            if (!workerKey) {
+                showBanner("Please choose a specific worker (or All Workers) before sending.", "error");
+                return;
+            }
+            if (!message) {
+                showBanner("Please enter a payment alert, note, reminder, or greeting.", "error");
+                return;
+            }
+
+            btn.disabled = true;
+            showBanner(`Sending ${messageType.toLowerCase()} to ${workerName}...`, "info");
+
+            try {
+                const res = await postAction({
+                    action: "send_worker_note",
+                    workerKey: workerKey,
+                    workerName: workerName,
+                    fromAdmin: getActiveAdminSignature(),
+                    messageType: messageType,
+                    message: message
+                });
+
+                if (res.status === "success") {
+                    textArea.value = "";
+                    showBanner(`✅ ${messageType} sent to ${workerName} and saved to Google Sheets!`, "success");
+                    await loadMessagesLog(false);
+                } else {
+                    showBanner("❌ Failed to send message: " + (res.message || "Unknown error"), "error");
+                }
+            } catch (err) {
+                showBanner("⚠️ Network error sending message to Google Sheets.", "error");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function renderMessagesTable() {
+            const tbody = document.getElementById('messagesTableBody');
+            if (!tbody) return;
+
+            const workerFilter = document.getElementById('msgWorkerFilter')?.value || 'ALL';
+            const directionFilter = document.getElementById('msgDirectionFilter')?.value || 'ALL';
+
+            const filtered = allMessages.filter(m => {
+                if (workerFilter !== 'ALL' && m.workerKey !== workerFilter && m.workerKey !== 'ALL') return false;
+                if (directionFilter !== 'ALL' && String(m.senderRole || '').toLowerCase() !== directionFilter.toLowerCase()) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="color: #8c9fae; padding: 20px;">No notes or messages found for this filter.</td></tr>`;
+                return;
+            }
+
+            const ordered = [...filtered].reverse();
+            tbody.innerHTML = ordered.map(m => {
+                const isFromWorker = String(m.senderRole || '').toLowerCase() === 'staff';
+                const isUnread = String(m.readStatus || '').toLowerCase() !== 'read';
+                const dirLabel = isFromWorker
+                    ? `<span class="status-pill status-pending">From Worker</span>`
+                    : `<span class="status-pill status-approved">Admin (${escapeHtml(m.senderName || 'Admin')}) → Worker</span>`;
+                const readPill = isUnread
+                    ? `<span class="status-pill status-pending">Unread</span>`
+                    : `<span class="status-pill status-approved">Read</span>`;
+
+                return `
+                    <tr>
+                        <td>${escapeHtml(m.createdAt || '-')}</td>
+                        <td style="font-weight: 600; color: #00f2fe;">${escapeHtml(m.workerName || m.workerKey || '-')}</td>
+                        <td>${dirLabel}</td>
+                        <td>${escapeHtml(m.messageType || 'Note')}</td>
+                        <td style="text-align: left;">${escapeHtml(m.message || '')}</td>
+                        <td>${readPill}</td>
+                        <td class="no-print">
+                            ${isUnread ? `<button class="btn btn-approve" onclick="markAdminMessageRead('${escapeHtml(m.id)}')">Mark Read</button>` : '<span style="color:#8c9fae;">—</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function markAdminMessageRead(msgId) {
+            if (!msgId) return;
+            try {
+                const res = await postAction({
+                    action: "mark_note_read",
+                    id: msgId,
+                    readStatus: "Read"
+                });
+                if (res.status === "success") {
+                    await loadMessagesLog(false);
+                    showBanner("✅ Message marked as Read.", "success");
+                }
+            } catch (err) {
+                console.error("Error marking message as read:", err);
+            }
+        }
+
+        async function updateEntryStatus(workerKey, entryId, newStatus) {
+            const approverSig = getActiveAdminSignature();
+            showBanner(`Updating entry status to "${newStatus}" (${approverSig})...`, "info");
+            setActionButtonsDisabled(true);
+
+            try {
+                let res = await postAction({
+                    action: "update_transaction_status",
+                    workerKey: workerKey,
+                    timestamp: entryId,
+                    status: newStatus,
+                    approvedBy: approverSig
+                });
+
+                if (res.status === "success") {
+                    const target = allTransactions.find(t => (t.timestamp === entryId || t.rowId === entryId) && t.workerKey === workerKey);
+                    if (target) target.status = newStatus;
+                    renderAllViews();
+                    setSyncIndicatorState('synced');
+                    showBanner(`✅ Entry marked as ${newStatus} by ${approverSig}!`, "success");
+                } else {
+                    showBanner("❌ Failed to update status: " + (res.message || "Unknown error"), "error");
+                }
+            } catch (err) {
+                showBanner("⚠️ Network error communicating approval to Database.", "error");
+                console.error(err);
+            } finally {
+                setActionButtonsDisabled(false);
+            }
+        }
+
+        function toggleSelectAll(masterCheckbox) {
+            document.querySelectorAll('.pending-checkbox').forEach(cb => {
+                cb.checked = masterCheckbox.checked;
+            });
+            updateBulkSelectionUI();
+        }
+
+        function updateBulkSelectionUI() {
+            const checked = document.querySelectorAll('.pending-checkbox:checked');
+            const bulkApproveBtn = document.getElementById('bulkApproveBtn');
+            const bulkRejectBtn = document.getElementById('bulkRejectBtn');
+            document.getElementById('selectedCount').innerText = checked.length;
+            document.getElementById('selectedRejectCount').innerText = checked.length;
+            bulkApproveBtn.style.display = checked.length > 0 ? 'inline-flex' : 'none';
+            bulkRejectBtn.style.display = checked.length > 0 ? 'inline-flex' : 'none';
+        }
+
+        async function bulkDecisionEntries(targetStatus) {
+            const checked = Array.from(document.querySelectorAll('.pending-checkbox:checked'));
+            if (checked.length === 0) return;
+
+            const approverSig = getActiveAdminSignature();
+            const verb = targetStatus === 'Approved' ? 'Approve' : 'Reject';
+            if (!confirm(`${verb} ${checked.length} selected pending transaction(s) in Google Sheets as ${approverSig}?`)) return;
+
+            const items = checked.map(cb => ({
+                workerKey: cb.getAttribute('data-worker'),
+                timestamp: cb.getAttribute('data-id')
+            }));
+
+            showBanner(`${verb === 'Approve' ? 'Approving' : 'Rejecting'} ${items.length} entries in Google Sheets...`, "info");
+            setActionButtonsDisabled(true);
+
+            try {
+                let res = await postAction({
+                    action: "bulk_approve_transactions",
+                    items: items,
+                    status: targetStatus,
+                    approvedBy: approverSig
+                });
+
+                if (res.status === "success") {
+                    items.forEach(pair => {
+                        const target = allTransactions.find(t => (t.timestamp === pair.timestamp || t.rowId === pair.timestamp) && t.workerKey === pair.workerKey);
+                        if (target) target.status = targetStatus;
+                    });
+                    renderAllViews();
+                    setSyncIndicatorState('synced');
+                    showBanner(`✅ Successfully marked ${items.length} entries as ${targetStatus} by ${approverSig}!`, "success");
+                } else {
+                    showBanner(`❌ Bulk ${verb.toLowerCase()} failed: ` + (res.message || "Error"), "error");
+                }
+            } catch (err) {
+                showBanner("⚠️ Network fault during bulk update.", "error");
+                console.error(err);
+            } finally {
+                setActionButtonsDisabled(false);
+            }
+        }
+
+        function switchTab(tabId, btnEl) {
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (btnEl) btnEl.classList.add('active');
+            if (tabId === 'messagesTab') {
+                loadMessagesLog(false);
+            }
+        }
+
+        function setActionButtonsDisabled(state) {
+            document.querySelectorAll('.btn-approve, .btn-reject, .btn-bulk, .btn-bulk-reject').forEach(b => b.disabled = state);
+        }
+
+        function showBanner(msg, type) {
+            const banner = document.getElementById('statusBanner');
+            banner.className = "";
+            banner.classList.add(type === "success" ? "banner-success" : type === "error" ? "banner-error" : "banner-info");
+            banner.innerText = msg;
+            banner.style.display = "block";
+            if (type === "success") {
+                setTimeout(() => { banner.style.display = "none"; }, 4000);
+            }
+        }
+
+        function exportAllToCSV() {
+            const filtered = getFilteredTransactions();
+            if (filtered.length === 0) {
+                alert("No records available to export.");
+                return;
+            }
+            const activeAdmin = getActiveAdminSignature();
+            let csv = `Exported By,"${activeAdmin.replace(/"/g, '""')}"\nDate,Staff Name,Shift,Amount (K),30% Commission (K),Memo,Status\n`;
+            filtered.forEach(item => {
+                const comm = item.status.toLowerCase() === 'approved' ? (item.amount * 0.30).toFixed(2) : "0.00";
+                const safeNote = `"${String(item.note || '').replace(/"/g, '""')}"`;
+                csv += `${item.date},"${item.workerName}",${item.session},${item.amount.toFixed(2)},${comm},${safeNote},${item.status}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `SMART_KATZ_Admin_Supervision_Report.csv`;
+            a.click();
+        }
+    </script>
+</body>
+</html>

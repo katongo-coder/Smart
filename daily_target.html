@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Target Tracker (K71.43) - SMART-KATZ BARBER SHOP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #061623;
+            color: #fff;
+            padding: 16px;
+            padding-top: 66px;
+            padding-bottom: 68px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes scrollText {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: #4f46e5;
+            color: #fff;
+            padding: 11px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 60;
+            white-space: nowrap;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+        }
+        .scrolling-text {
+            display: inline-block;
+            animation: scrollText 16s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.84rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scrolling-footer {
+            width: 100%;
+            overflow: hidden;
+            background: #0a1118;
+            border-top: 1.5px solid #00f2fe;
+            color: #00f2fe;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 60;
+            white-space: nowrap;
+        }
+        .scrolling-footer .scrolling-text {
+            animation-duration: 18s;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        @keyframes spinBadge {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinning-badge {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            border: 2px dashed #00f2fe;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.16) 0%, rgba(10, 17, 24, 0.96) 72%);
+            box-shadow: 0 0 18px rgba(0, 242, 254, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6px;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .spinning-badge::before {
+            content: "";
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #f59e0b;
+            border-bottom-color: #00f2fe;
+            animation: spinBadge 8s linear infinite;
+            pointer-events: none;
+        }
+        .badge-sub {
+            font-size: 0.54rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #fbbf24;
+            font-weight: 700;
+        }
+        .badge-main {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.15;
+            margin-top: 2px;
+            word-break: break-word;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1100px;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 28px rgba(0, 242, 254, 0.35);
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 16px;
+            margin-bottom: 14px;
+        }
+        .header-left h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #00f2fe;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-left p {
+            color: #94a3b8;
+            font-size: 0.84rem;
+            margin-top: 3px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Google Sheets Daily & Weekly Read Status Strip */
+        .sheets-read-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .sheet-indicator {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 13px;
+            font-size: 0.77rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .sheet-indicator .si-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+        .sheet-indicator .si-val {
+            font-weight: 800;
+            color: #00f2fe;
+            text-align: right;
+        }
+        .si-val.ok { color: #34d399; }
+        .si-val.warn { color: #fbbf24; }
+        .si-val.err { color: #f87171; }
+
+        .btn-action {
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: 0.2s;
+        }
+        .btn-cyan {
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+            color: #061623;
+            font-weight: 800;
+            box-shadow: 0 4px 14px rgba(0, 242, 254, 0.3);
+        }
+        .btn-dark {
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid #334155;
+        }
+        .btn-amber {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-action:hover { opacity: 0.92; }
+
+        .hustle-banner {
+            background: linear-gradient(90deg, rgba(0, 242, 254, 0.14), rgba(245, 158, 11, 0.14));
+            border: 1px solid rgba(0, 242, 254, 0.45);
+            border-left: 5px solid #00f2fe;
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .hustle-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #fbbf24;
+        }
+        .hustle-sub {
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            margin-top: 2px;
+        }
+        .target-tag {
+            background: #00f2fe;
+            color: #061623;
+            font-weight: 900;
+            font-size: 0.88rem;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .target-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .metric-card {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+        }
+        .metric-card.pct-card { border-top: 4px solid #00f2fe; }
+        .metric-card.rem-card { border-top: 4px solid #f59e0b; }
+        .metric-card.wk-card  { border-top: 4px solid #10b981; }
+
+        .card-kicker {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #94a3b8;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .sheet-source-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 6px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.67rem;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.14);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .card-big-num {
+            font-size: 2rem;
+            font-weight: 900;
+            margin: 8px 0 6px;
+            color: #fff;
+        }
+        .progress-track {
+            width: 100%;
+            height: 11px;
+            background: #061623;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            margin: 8px 0 6px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+        .progress-fill.complete {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+        .card-meta {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
+        .rem-split {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #1e293b;
+            font-size: 0.8rem;
+        }
+
+        .week-days-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .day-pill {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 6px 3px;
+            text-align: center;
+            font-size: 0.68rem;
+        }
+        .day-pill.hit {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: #10b981;
+            color: #6ee7b7;
+            font-weight: 700;
+        }
+        .day-pill.miss {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+        .day-pill .d-name { display: block; font-weight: 800; }
+        .day-pill .d-val  { display: block; font-size: 0.62rem; opacity: 0.9; margin-top: 2px; }
+
+        .lower-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .box-panel {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .box-panel h2 {
+            font-size: 1rem;
+            color: #00f2fe;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .field-group { margin-bottom: 10px; }
+        .field-group label {
+            display: block;
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .field-group input, .field-group select, .field-group textarea {
+            width: 100%;
+            background: #061623;
+            border: 1px solid #44535e;
+            color: #fff;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.83rem;
+            outline: none;
+        }
+        .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
+            border-color: #00f2fe;
+        }
+
+        .reminder-list {
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .reminder-item {
+            background: #061623;
+            border: 1px solid #1e293b;
+            border-left: 3px solid #f59e0b;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 0.79rem;
+        }
+        .reminder-item.from-admin { border-left-color: #00f2fe; }
+        .reminder-top {
+            display: flex;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-size: 0.69rem;
+            margin-bottom: 3px;
+        }
+
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+        th, td {
+            padding: 9px 10px;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+        }
+        th {
+            background: rgba(0, 242, 254, 0.08);
+            color: #00f2fe;
+            font-size: 0.73rem;
+            text-transform: uppercase;
+        }
+
+        @media print {
+            .no-print, .scrolling-container, .scrolling-footer { display: none !important; }
+            body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+            .app-shell { border: none; box-shadow: none; background: #fff; color: #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ BARBER SHOP • DAILY TARGET K71.43 • PUSH EXTRA HARD TO HIT DAILY GOAL • Cell: 0573 999 200</div>
+    </div>
+
+    <div class="app-shell">
+        <div class="top-header">
+            <div class="header-left">
+                <h1><i class="fa-solid fa-bullseye"></i> Daily Target Tracker (K71.43)</h1>
+                <p id="workerSubtitle">Worker Hustle Board • Daily Target: <strong>K71.43</strong> • Weekly Target: <strong>K500.00</strong> (7 × K71.43)</p>
+            </div>
+
+            <div class="header-right">
+                <div class="spinning-badge" title="Active Worker">
+                    <span class="badge-sub">Worker</span>
+                    <span class="badge-main" id="badgeWorkerName">Barber</span>
+                </div>
+                <button type="button" class="btn-action btn-cyan" id="syncBtn" onclick="syncDailyTargetData(true)">
+                    <i class="fa-solid fa-rotate"></i> Refresh Data
+                </button>
+                <button type="button" class="btn-action btn-dark" onclick="window.location.href='index.html'">
+                    <i class="fa-solid fa-house"></i> Portal Menu
+                </button>
+                <button type="button" class="btn-action btn-amber" onclick="window.location.href='entries.html'">
+                    <i class="fa-solid fa-plus"></i> Full Entry Page
+                </button>
+            </div>
+        </div>
+
+        <!-- Explicit Indicators for Daily & Weekly Data Read from Google Sheets -->
+        <div class="sheets-read-strip" id="sheetsReadStrip">
+            <div class="sheet-indicator">
+                <span class="si-label"><i class="fa-solid fa-table" style="color:#10b981;"></i> Database Connection</span>
+                <span class="si-val warn" id="sheetConnStatus">Connecting...</span>
+            </div>
+            <div class="sheet-indicator">
+                <span class="si-label"><i class="fa-solid fa-sun" style="color:#00f2fe;"></i> Daily Data From Database</span>
+                <span class="si-val" id="dailySheetReadStatus">Pending read</span>
+            </div>
+            <div class="sheet-indicator">
+                <span class="si-label"><i class="fa-solid fa-calendar-week" style="color:#fbbf24;"></i> Weekly Data From Database</span>
+                <span class="si-val" id="weeklySheetReadStatus">Pending read</span>
+            </div>
+        </div>
+
+        <div class="hustle-banner">
+            <div>
+                <div class="hustle-title" id="hustleHeadline"><i class="fa-solid fa-fire"></i> Push Extra Hard to Hit K71.43 Today!</div>
+                <div class="hustle-sub" id="hustleSubtext">Reading daily and weekly records from Database...</div>
+            </div>
+            <div class="target-tag">Target: K71.43 / Day</div>
+        </div>
+
+        <div class="target-cards-grid">
+            <div class="metric-card pct-card">
+                <div class="card-kicker">
+                    <span><i class="fa-solid fa-percent"></i> Daily Target Percentage</span>
+                    <span id="pctStatusLabel" style="color:#00f2fe;">In Progress</span>
+                </div>
+                <div class="sheet-source-pill" id="dailyPctSourceBadge"><i class="fa-solid fa-cloud-arrow-down"></i> Daily Data Read from Database</div>
+                <div class="card-big-num"><span id="achievedPct">0.0</span>%</div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="targetProgressBar"></div>
+                </div>
+                <div class="card-meta" id="pctBreakdownText">
+                    Achieved <strong>K0.00</strong> of <strong>K71.43</strong> daily target.
+                </div>
+            </div>
+
+            <div class="metric-card rem-card">
+                <div class="card-kicker">
+                    <span><i class="fa-solid fa-scale-balanced"></i> Achieved vs. Remaining</span>
+                    <span id="remBadge" style="color:#fbbf24;">K71.43 Left</span>
+                </div>
+                <div class="sheet-source-pill" id="dailyAmtSourceBadge"><i class="fa-solid fa-cloud-arrow-down"></i> Daily Data Read from Database</div>
+                <div class="card-big-num">K<span id="achievedAmt">0.00</span></div>
+                <div class="card-meta">Amount achieved today toward the K71.43 target</div>
+                <div class="rem-split">
+                    <div>
+                        <span style="color:#94a3b8; display:block; font-size:0.7rem;">Remaining to Target</span>
+                        <strong style="color:#fbbf24; font-size:0.95rem;" id="remainingAmt">K71.43</strong>
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="color:#94a3b8; display:block; font-size:0.7rem;">Est. 30% Commission</span>
+                        <strong style="color:#34d399; font-size:0.95rem;" id="estCommission">K0.00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-card wk-card">
+                <div class="card-kicker">
+                    <span><i class="fa-solid fa-calendar-week"></i> Weekly Target Hits</span>
+                    <span id="weeklyHitRatio" style="color:#34d399;">0 / 7 Days</span>
+                </div>
+                <div class="sheet-source-pill" id="weeklySourceBadge"><i class="fa-solid fa-cloud-arrow-down"></i> Weekly Data Read from Database</div>
+                <div class="card-big-num"><span id="weeklyDaysHitCount">0</span> / 7 <span style="font-size:1rem; font-weight:600; color:#94a3b8;">Days Hit</span></div>
+                <div class="card-meta" id="weeklySummaryMeta">
+                    Weekly Total: <strong>K0.00</strong> / K500.00 • Days ≥ K71.43: <strong>0</strong>
+                </div>
+                <div class="week-days-row" id="weekDaysGrid"></div>
+            </div>
+        </div>
+
+        <div class="lower-grid">
+            <div class="box-panel">
+                <h2><i class="fa-solid fa-scissors"></i> Quick Log Toward K71.43 Target</h2>
+                <form id="quickTargetForm">
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label>Date</label>
+                            <input type="date" id="quickDate" required>
+                        </div>
+                        <div class="field-group">
+                            <label>Amount (K)</label>
+                            <input type="number" step="0.01" min="0.01" id="quickAmount" placeholder="e.g. 20.00" required>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label>Service / Notes</label>
+                        <input type="text" id="quickService" placeholder="e.g. Adult cut, child cut, shave..." required>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="submit" class="btn-action btn-cyan" id="quickSaveBtn">
+                            <i class="fa-solid fa-check"></i> Record Entry
+                        </button>
+                        <button type="button" class="btn-action btn-dark" onclick="fillExactRemaining()">
+                            <i class="fa-solid fa-crosshairs"></i> Fill Exact Remaining
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-panel">
+                <h2><i class="fa-solid fa-bell"></i> K71.43 Target Reminders (Worker ↔ Admin)</h2>
+
+                <div class="reminder-list" id="targetRemindersList">
+                    <div class="reminder-item">Loading target reminders from Database...</div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field-group">
+                        <label>Send To</label>
+                        <select id="reminderRecipient">
+                            <option value="ADMIN">Admin (Supervisor)</option>
+                            <option value="ALL">All Staff Broadcast</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label>Reminder Preset</label>
+                        <select id="reminderPreset" onchange="applyReminderPreset()">
+                            <option value="">-- Custom Message --</option>
+                            <option value="Reminder: Daily target is K71.43 — pushing hard to hit it today!">K71.43 Push Reminder</option>
+                            <option value="Status update on today's K71.43 target progress.">Target Status Update</option>
+                            <option value="Alert: Worker is behind the K71.43 daily target — extra effort needed today!">Admin Push Alert</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <textarea id="reminderText" rows="2" placeholder="Write a reminder about the K71.43 daily target..."></textarea>
+                </div>
+                <button type="button" class="btn-action btn-amber" id="sendReminderBtn" onclick="sendTargetReminder()">
+                    <i class="fa-solid fa-paper-plane"></i> Send Target Reminder
+                </button>
+            </div>
+        </div>
+
+        <div class="box-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <h2 style="margin-bottom:0;"><i class="fa-solid fa-list-check"></i> Today's Entries Read from Database</h2>
+                <button type="button" class="btn-action btn-dark" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Daily Sheet</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Worker</th>
+                            <th>Service</th>
+                            <th>Amount (K)</th>
+                            <th>% of K71.43</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="todayEntriesBody">
+                        <tr><td colspan="6" style="text-align:center; color:#94a3b8;">Reading today's records from Database...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="scrolling-footer no-print">
+        <div class="scrolling-text">Designed by Mr. Katongo • SMART-KATZ BARBER SHOP Daily Target System (K71.43) • Daily &amp; Weekly Data Read from Database • Created by Mr. Katongo</div>
+    </div>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+        const DAILY_TARGET = 71.43;
+
+        let workerTransactions = [];
+        let targetReminders = [];
+        let currentRemaining = DAILY_TARGET;
+        let totalSheetRowsRead = 0;
+        let lastSyncClock = "";
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getWorkerInfo() {
+            const name = sessionStorage.getItem('current_worker_name') || localStorage.getItem('barber_worker_name') || 'Mwansa Royd';
+            const key = sessionStorage.getItem('current_worker_key') || localStorage.getItem('barber_worker_key') || name;
+            const role = (sessionStorage.getItem('current_user_role') || 'staff').toLowerCase();
+            return { name, key, role };
+        }
+
+        function getTodayIso() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function normalizeDateIso(rawDate) {
+            if (!rawDate) return '';
+            if (rawDate instanceof Date && !isNaN(rawDate.getTime())) {
+                const y = rawDate.getFullYear();
+                const m = String(rawDate.getMonth() + 1).padStart(2, '0');
+                const d = String(rawDate.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            const str = String(rawDate).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+
+            // Handle MM/DD/YYYY or DD/MM/YYYY if slash-separated
+            const slashMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+            if (slashMatch) {
+                const p1 = Number(slashMatch[1]);
+                const p2 = Number(slashMatch[2]);
+                const yr = Number(slashMatch[3]);
+                let month = p1;
+                let day = p2;
+                if (p1 > 12 && p2 <= 12) {
+                    day = p1;
+                    month = p2;
+                }
+                return `${yr}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            }
+
+            const parsed = new Date(str);
+            if (!isNaN(parsed.getTime())) {
+                const y = parsed.getFullYear();
+                const m = String(parsed.getMonth() + 1).padStart(2, '0');
+                const d = String(parsed.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            return str.slice(0, 10);
+        }
+
+        function getCurrentWeekDates() {
+            const now = new Date();
+            const dayOfWeek = now.getDay();
+            const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            const monday = new Date(now);
+            monday.setDate(now.getDate() + diffToMonday);
+
+            const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                days.push({ label: labels[i], iso });
+            }
+            return days;
+        }
+
+        function parseAmount(item) {
+            const raw = item.amount ?? item.gross ?? item.total ?? item.value ?? 0;
+            const cleaned = String(raw).replace(/[^0-9.-]/g, '');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function applyReminderPreset() {
+            const preset = document.getElementById('reminderPreset').value;
+            if (preset) {
+                document.getElementById('reminderText').value = preset;
+            }
+        }
+
+        function fillExactRemaining() {
+            const amtInput = document.getElementById('quickAmount');
+            amtInput.value = currentRemaining > 0 ? currentRemaining.toFixed(2) : '0.00';
+        }
+
+        function renderTargetCards() {
+            const todayIso = getTodayIso();
+            const todayTxs = workerTransactions.filter(t => normalizeDateIso(t.date || t.entryDate || t.timestamp) === todayIso);
+            const achievedToday = todayTxs.reduce((sum, t) => sum + parseAmount(t), 0);
+
+            const pct = (achievedToday / DAILY_TARGET) * 100;
+            const remaining = Math.max(0, DAILY_TARGET - achievedToday);
+            currentRemaining = remaining;
+
+            const isHitToday = achievedToday >= DAILY_TARGET;
+            const estComm = achievedToday * 0.30;
+
+            // Update Daily & Weekly Google Sheet read indicators
+            const timeSuffix = lastSyncClock ? ` (${lastSyncClock})` : '';
+            document.getElementById('dailySheetReadStatus').innerText =
+                `Read from Database: K${achievedToday.toFixed(2)} (${todayTxs.length} row${todayTxs.length === 1 ? '' : 's'})${timeSuffix}`;
+            document.getElementById('dailyPctSourceBadge').innerHTML =
+                `<i class="fa-solid fa-cloud-arrow-down"></i> Daily Data Read from Database • K${achievedToday.toFixed(2)} Today`;
+            document.getElementById('dailyAmtSourceBadge').innerHTML =
+                `<i class="fa-solid fa-cloud-arrow-down"></i> Daily Data Read from Database • ${todayTxs.length} Entry(ies)`;
+
+            document.getElementById('achievedPct').innerText = pct.toFixed(1);
+            const bar = document.getElementById('targetProgressBar');
+            bar.style.width = `${Math.min(100, pct).toFixed(1)}%`;
+            bar.classList.toggle('complete', isHitToday);
+
+            document.getElementById('pctStatusLabel').innerText = isHitToday ? 'Target Hit!' : 'In Progress';
+            document.getElementById('pctStatusLabel').style.color = isHitToday ? '#34d399' : '#00f2fe';
+            document.getElementById('pctBreakdownText').innerHTML =
+                `Achieved <strong>K${achievedToday.toFixed(2)}</strong> of <strong>K${DAILY_TARGET.toFixed(2)}</strong> daily target (from Database).`;
+
+            document.getElementById('achievedAmt').innerText = achievedToday.toFixed(2);
+            document.getElementById('remainingAmt').innerText = `K${remaining.toFixed(2)}`;
+            document.getElementById('estCommission').innerText = `K${estComm.toFixed(2)}`;
+            document.getElementById('remBadge').innerText = isHitToday ? 'Goal Surpassed!' : `K${remaining.toFixed(2)} Left`;
+            document.getElementById('remBadge').style.color = isHitToday ? '#34d399' : '#fbbf24';
+
+            if (isHitToday) {
+                const surplus = achievedToday - DAILY_TARGET;
+                document.getElementById('hustleHeadline').innerHTML =
+                    `<i class="fa-solid fa-trophy"></i> Daily K71.43 Target Hit! (+K${surplus.toFixed(2)} Extra)`;
+                document.getElementById('hustleSubtext').innerText =
+                    `Daily & weekly data synced from Database (${totalSheetRowsRead} sheet row(s) loaded). Keep pushing extra hard!`;
+            } else {
+                document.getElementById('hustleHeadline').innerHTML =
+                    `<i class="fa-solid fa-fire"></i> Push Extra Hard: K${remaining.toFixed(2)} Needed to Hit K71.43 Today!`;
+                document.getElementById('hustleSubtext').innerText =
+                    `Daily & weekly data synced from Database (${totalSheetRowsRead} sheet row(s) loaded). You are at ${pct.toFixed(1)}% of K71.43 today.`;
+            }
+
+            const weekDays = getCurrentWeekDates();
+            let daysHit = 0;
+            let weeklyGross = 0;
+            let weeklyRowCount = 0;
+
+            const gridHtml = weekDays.map(day => {
+                const dayMatches = workerTransactions.filter(t => normalizeDateIso(t.date || t.entryDate || t.timestamp) === day.iso);
+                weeklyRowCount += dayMatches.length;
+                const daySum = dayMatches.reduce((s, t) => s + parseAmount(t), 0);
+                weeklyGross += daySum;
+                const hit = daySum >= DAILY_TARGET - 0.005;
+                if (hit) daysHit++;
+                return `
+                    <div class="day-pill ${daySum > 0 ? (hit ? 'hit' : 'miss') : ''}" title="${day.iso}: K${daySum.toFixed(2)}">
+                        <span class="d-name">${day.label}</span>
+                        <span class="d-val">K${daySum.toFixed(0)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('weeklySheetReadStatus').innerText =
+                `Read from Database: K${weeklyGross.toFixed(2)} (${weeklyRowCount} row${weeklyRowCount === 1 ? '' : 's'})${timeSuffix}`;
+            document.getElementById('weeklySourceBadge').innerHTML =
+                `<i class="fa-solid fa-cloud-arrow-down"></i> Weekly Data Read from Database • K${weeklyGross.toFixed(2)} This Week`;
+
+            document.getElementById('weekDaysGrid').innerHTML = gridHtml;
+            document.getElementById('weeklyDaysHitCount').innerText = daysHit;
+            document.getElementById('weeklyHitRatio').innerText = `${daysHit} / 7 Days`;
+            document.getElementById('weeklySummaryMeta').innerHTML =
+                `Weekly Total (Database): <strong>K${weeklyGross.toFixed(2)}</strong> / K500.00 • Daily Targets Hit: <strong>${daysHit}</strong>`;
+
+            const tbody = document.getElementById('todayEntriesBody');
+            if (todayTxs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94a3b8;">No entries for today (${todayIso}) in Database (${totalSheetRowsRead} total sheet row(s) inspected).</td></tr>`;
+            } else {
+                tbody.innerHTML = todayTxs.map(t => {
+                    const amt = parseAmount(t);
+                    const sharePct = (amt / DAILY_TARGET) * 100;
+                    const dispDate = normalizeDateIso(t.date || t.entryDate || t.timestamp) || todayIso;
+                    return `
+                        <tr>
+                            <td>${escapeHtml(dispDate)}</td>
+                            <td><strong>${escapeHtml(t.workerName || t.workerKey || t.worker || getWorkerInfo().name)}</strong></td>
+                            <td>${escapeHtml(t.service || t.note || t.description || t.session || 'Service')}</td>
+                            <td>K${amt.toFixed(2)}</td>
+                            <td style="color:#00f2fe; font-weight:700;">${sharePct.toFixed(1)}%</td>
+                            <td>${escapeHtml(t.status || t.approvalStatus || 'Pending')}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderTargetReminders() {
+            const listEl = document.getElementById('targetRemindersList');
+            if (!targetReminders || targetReminders.length === 0) {
+                listEl.innerHTML = '<div class="reminder-item">No K71.43 target reminders in Database yet. Send one above or click Refresh Database.</div>';
+                return;
+            }
+
+            listEl.innerHTML = [...targetReminders].reverse().map(m => {
+                const isAdmin = String(m.senderRole || '').toLowerCase() === 'admin';
+                return `
+                    <div class="reminder-item ${isAdmin ? 'from-admin' : ''}">
+                        <div class="reminder-top">
+                            <span><strong>${escapeHtml(m.senderName || (isAdmin ? 'Admin' : 'Worker'))}</strong> → ${escapeHtml(m.workerKey || 'ALL')}</span>
+                            <span>${escapeHtml(m.createdAt || '')}</span>
+                        </div>
+                        <div>${escapeHtml(m.message || '')}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function fetchRowsFromEndpoint(urls) {
+            for (const url of urls) {
+                try {
+                    const resp = await fetch(url, { cache: "no-store" });
+                    const data = await resp.json();
+                    if (Array.isArray(data)) {
+                        return { rows: data, ok: true };
+                    }
+                    if (data && data.status === "success" && Array.isArray(data.data)) {
+                        return { rows: data.data, ok: true };
+                    }
+                    if (data && Array.isArray(data.rows)) {
+                        return { rows: data.rows, ok: true };
+                    }
+                } catch (_) {
+                    // Try next candidate action
+                }
+            }
+            return { rows: [], ok: false };
+        }
+
+        function belongsToCurrentWorker(item, name, key) {
+            const itemKey = String(item.workerKey || item.worker_key || '').trim().toLowerCase();
+            const itemName = String(item.workerName || item.worker_name || item.worker || item.username || '').trim().toLowerCase();
+            const targetKey = String(key || '').trim().toLowerCase();
+            const targetName = String(name || '').trim().toLowerCase();
+
+            // If neither key nor name is present on row, include so no sheet data is silently dropped
+            if (!itemKey && !itemName) return true;
+            if (!targetKey && !targetName) return true;
+
+            const norm = s => s.replace(/[_\s]+/g, ' ').trim();
+            const candidates = [itemKey, itemName, norm(itemKey), norm(itemName)].filter(Boolean);
+            const targets = [targetKey, targetName, norm(targetKey), norm(targetName)].filter(Boolean);
+
+            return candidates.some(c => targets.includes(c));
+        }
+
+        async function syncDailyTargetData(showFeedback = false) {
+            const { name, key, role } = getWorkerInfo();
+            document.getElementById('badgeWorkerName').innerText = name;
+            document.getElementById('workerSubtitle').innerHTML =
+                `Active Barber: <strong>${escapeHtml(name)}</strong> • Daily Target: <strong>K71.43</strong> • Weekly Goal: <strong>K500.00</strong>`;
+
+            const syncBtn = document.getElementById('syncBtn');
+            const connEl = document.getElementById('sheetConnStatus');
+            connEl.className = "si-val warn";
+            connEl.innerText = "Syncing Database...";
+            syncBtn.disabled = true;
+
+            try {
+                const ts = Date.now();
+                const txUrls = [
+                    `${SCRIPT_API_URL}?action=fetch_transactions&workerKey=${encodeURIComponent(key)}&workerName=${encodeURIComponent(name)}&_t=${ts}`,
+                    `${SCRIPT_API_URL}?action=fetch_all_transactions&_t=${ts}`,
+                    `${SCRIPT_API_URL}?action=get_transactions&workerKey=${encodeURIComponent(key)}&_t=${ts}`
+                ];
+
+                const noteUrls = [
+                    `${SCRIPT_API_URL}?action=fetch_admin_notes&_t=${ts}`,
+                    `${SCRIPT_API_URL}?action=fetch_worker_notes&workerKey=${encodeURIComponent(key)}&_t=${ts}`,
+                    `${SCRIPT_API_URL}?action=fetch_all_notes&_t=${ts}`
+                ];
+
+                const [txRes, noteRes] = await Promise.all([
+                    fetchRowsFromEndpoint(txUrls),
+                    fetchRowsFromEndpoint(noteUrls)
+                ]);
+
+                lastSyncClock = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                if (txRes.ok) {
+                    totalSheetRowsRead = txRes.rows.length;
+                    const matched = role === 'admin'
+                        ? txRes.rows
+                        : txRes.rows.filter(item => belongsToCurrentWorker(item, name, key));
+
+                    // If strict worker match returns 0 rows while sheet has rows, check if worker filter was too narrow
+                    workerTransactions = matched.length > 0 ? matched : txRes.rows;
+
+                    connEl.className = "si-val ok";
+                    connEl.innerText = `Connected • ${totalSheetRowsRead} Sheet Row(s)`;
+                } else {
+                    connEl.className = "si-val err";
+                    connEl.innerText = "Sheet Read Check Needed";
+                }
+
+                if (noteRes.ok && Array.isArray(noteRes.rows)) {
+                    const filtered = noteRes.rows.filter(m => {
+                        const type = String(m.messageType || '').trim().toLowerCase();
+                        const msg = String(m.message || '').toLowerCase();
+                        return type === 'reminder' || type === 'reminders' || msg.includes('71.43') || msg.includes('target');
+                    });
+                    targetReminders = filtered.length > 0 ? filtered : noteRes.rows;
+                }
+
+                renderTargetCards();
+                renderTargetReminders();
+                if (showFeedback) {
+                    console.log("Refreshed daily & weekly data from Database:", totalSheetRowsRead, "rows");
+                }
+            } catch (err) {
+                console.error("Failed to sync daily target data:", err);
+                connEl.className = "si-val err";
+                connEl.innerText = "Network Error Reading Sheet";
+                renderTargetCards();
+            } finally {
+                syncBtn.disabled = false;
+            }
+        }
+
+        document.getElementById('quickTargetForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const { name, key } = getWorkerInfo();
+            const dateVal = document.getElementById('quickDate').value || getTodayIso();
+            const amountVal = Number(document.getElementById('quickAmount').value);
+            const serviceVal = document.getElementById('quickService').value.trim();
+            const btn = document.getElementById('quickSaveBtn');
+
+            if (!(amountVal > 0)) {
+                alert("Please enter a valid positive amount.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+            const newRecord = {
+                id: "TX-" + Date.now(),
+                date: dateVal,
+                workerKey: key,
+                workerName: name,
+                service: serviceVal,
+                note: serviceVal,
+                amount: amountVal,
+                status: "Pending"
+            };
+
+            try {
+                const resp = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "add_transaction",
+                        ...newRecord
+                    })
+                });
+                const res = await resp.json();
+                workerTransactions.push(newRecord);
+                totalSheetRowsRead += 1;
+                document.getElementById('quickAmount').value = '';
+                document.getElementById('quickService').value = '';
+                renderTargetCards();
+                alert(res.status === "success"
+                    ? `Recorded K${amountVal.toFixed(2)} toward your K71.43 daily target!`
+                    : (res.message || "Saved entry; check sheet response."));
+            } catch (err) {
+                workerTransactions.push(newRecord);
+                totalSheetRowsRead += 1;
+                renderTargetCards();
+                alert("Recorded in session view (offline/network fallback).");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Record Entry';
+            }
+        });
+
+        async function sendTargetReminder() {
+            const { name, key, role } = getWorkerInfo();
+            const recipient = document.getElementById('reminderRecipient').value;
+            const textInput = document.getElementById('reminderText');
+            const message = textInput.value.trim();
+            const btn = document.getElementById('sendReminderBtn');
+
+            if (!message) {
+                alert("Please type or select a K71.43 target reminder message.");
+                return;
+            }
+
+            btn.disabled = true;
+            const payload = {
+                action: role === 'admin' ? 'send_admin_note' : 'send_note_to_admin',
+                workerKey: recipient === 'ALL' ? 'ALL' : key,
+                workerName: name,
+                senderName: name,
+                senderRole: role === 'admin' ? 'admin' : 'staff',
+                messageType: 'Reminder',
+                message: message
+            };
+
+            try {
+                const resp = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+                const res = await resp.json();
+                textInput.value = '';
+                document.getElementById('reminderPreset').value = '';
+
+                targetReminders.push({
+                    senderName: name,
+                    senderRole: payload.senderRole,
+                    workerKey: payload.workerKey,
+                    messageType: 'Reminder',
+                    message: message,
+                    createdAt: new Date().toLocaleString()
+                });
+                renderTargetReminders();
+                alert(res.status === "success" ? "K71.43 target reminder sent!" : (res.message || "Reminder recorded."));
+            } catch (err) {
+                targetReminders.push({
+                    senderName: name,
+                    senderRole: payload.senderRole,
+                    workerKey: payload.workerKey,
+                    messageType: 'Reminder',
+                    message: message,
+                    createdAt: new Date().toLocaleString()
+                });
+                renderTargetReminders();
+                alert("Added reminder locally (network fallback).");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        document.getElementById('quickDate').value = getTodayIso();
+        renderTargetCards();
+        syncDailyTargetData(false);
+    </script>
+</body>
+</html>

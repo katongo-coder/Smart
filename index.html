@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barber Shop - Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #0c2538 0%, #061623 65%, #030b12 100%);
+            color: #fff;
+            padding: 16px;
+            padding-top: 66px;
+            padding-bottom: 62px;
+        }
+
+        .container {
+            position: relative;
+            width: 780px;
+            max-width: 100%;
+            height: 500px;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 28px rgba(0, 242, 254, 0.45), inset 0 0 18px rgba(79, 70, 229, 0.14);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+        }
+        .form-box {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 36px;
+            transition: transform 0.6s ease-in-out, opacity 0.6s ease-in-out;
+            z-index: 1;
+        }
+        .form-box h2 {
+            font-size: 1.85rem;
+            background: linear-gradient(90deg, #ffffff 0%, #38bdf8 55%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: left;
+            margin-bottom: 16px;
+            font-weight: 800;
+        }
+        .login { left: 0; }
+        .register { right: 0; transform: translateX(100%); opacity: 0; }
+        .container.active .login { transform: translateX(-100%); opacity: 0; }
+        .container.active .register { transform: translateX(0); opacity: 1; z-index: 2; }
+
+        .input-group { position: relative; width: 100%; height: 38px; border-bottom: 1.5px solid #44535e; margin: 18px 0; transition: border-color 0.25s; }
+        .input-group:focus-within { border-bottom-color: #00f2fe; }
+        .input-group input, .input-group select { width: 100%; height: 100%; background: transparent; border: none; outline: none; font-size: 0.92rem; color: #fff; padding: 0 30px 0 2px; }
+        .input-group input::placeholder { color: #8c9fae; font-size: 0.88rem; }
+        .input-group select option { background: #0a1118; color: #fff; }
+        .input-group label { position: absolute; top: 50%; left: 2px; transform: translateY(-50%); font-size: 0.88rem; color: #8c9fae; pointer-events: none; transition: 0.3s; }
+        .input-group input:focus ~ label, .input-group input:valid ~ label, .input-group input:not(:placeholder-shown) ~ label { top: -8px; font-size: 0.74rem; color: #00f2fe; }
+        .input-group .role-label { position: static; transform: none; display: block; font-size: 0.74rem; color: #38bdf8; font-weight: 600; margin-bottom: 2px; }
+        .role-group { border-bottom: 1.5px solid #44535e; margin: 10px 0 14px; height: auto; padding-bottom: 4px; }
+        .input-group i { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem; transition: color 0.25s; }
+        .input-group input:focus ~ i, .input-group input:valid ~ i { color: #00f2fe; }
+
+        .btn {
+            width: 100%;
+            height: 42px;
+            background: linear-gradient(90deg, #0072ff, #00f2fe, #10b981);
+            border: none;
+            outline: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: #041019;
+            font-weight: 800;
+            box-shadow: 0 4px 18px rgba(0, 242, 254, 0.4);
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn:hover { opacity: 0.94; transform: translateY(-1px); }
+        .btn:disabled { background: #555; color: #cbd5e1; cursor: not-allowed; box-shadow: none; transform: none; }
+        .switch-link { font-size: 0.82rem; color: #94a3b8; text-align: center; margin-top: 14px; line-height: 1.45; }
+        .switch-link a { color: #00f2fe; text-decoration: none; font-weight: 600; }
+        .switch-link a:hover { text-decoration: underline; }
+        .admin-portal-link { display: inline-block; margin-top: 6px; color: #fbbf24 !important; font-weight: 700 !important; font-size: 0.78rem; }
+
+        .info-box {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, #00e5ff 0%, #4f46e5 52%, #061623 95%);
+            transition: transform 0.6s ease-in-out, clip-path 0.6s ease-in-out;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px;
+            clip-path: polygon(35% 0, 100% 0, 100% 100%, 0% 100%);
+        }
+        .container.active .info-box {
+            transform: translateX(-100%);
+            clip-path: polygon(0 0, 65% 0, 100% 100%, 0% 100%);
+            background: linear-gradient(-135deg, #10b981 0%, #0072ff 50%, #061623 95%);
+        }
+        .info-content { color: #fff; text-align: center; max-width: 265px; }
+        .info-content h2 { font-size: 2rem; font-weight: 800; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; text-shadow: 0 2px 12px rgba(0,0,0,0.45); }
+        .info-content p { font-size: 0.85rem; line-height: 1.5; opacity: 0.95; }
+
+        /* Logged In Dashboard Menu Panel View */
+        .menu-panel {
+            display: none;
+            width: 480px;
+            max-width: 100%;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 28px rgba(0, 242, 254, 0.38);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        /* SPINNING & ROTATING LOGIN SUCCESS INDICATORS */
+        @keyframes spinOrbit {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes rotateBadgeTurn {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); }
+            50% { box-shadow: 0 0 24px rgba(0, 242, 254, 0.75); }
+        }
+
+        .login-verified-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(0, 242, 254, 0.12));
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            border-radius: 12px;
+            padding: 11px 13px;
+            margin-bottom: 10px;
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+
+        .spinner-ring-wrap {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .spinning-outer-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px dashed #00f2fe;
+            border-top-color: #10b981;
+            border-right-color: #fbbf24;
+            animation: spinOrbit 4.5s linear infinite;
+        }
+        .rotating-inner-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.35), rgba(6, 22, 35, 0.96));
+            border: 1.5px solid #34d399;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: rotateBadgeTurn 9s linear infinite;
+        }
+        .rotating-inner-badge i { font-size: 0.85rem; color: #34d399; }
+        .rotating-inner-badge span {
+            font-size: 0.44rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #fff;
+            letter-spacing: 0.3px;
+            margin-top: 1px;
+        }
+
+        .logged-in-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            color: #6ee7b7;
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 3px;
+        }
+        .logged-in-pill .fa-sync { animation: spinOrbit 3s linear infinite; }
+
+        .sync-meta-line {
+            font-size: 0.68rem;
+            color: #94a3b8;
+            text-align: right;
+            margin-bottom: 6px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .today-stats {
+            background: rgba(0, 242, 254, 0.1);
+            padding: 10px 12px;
+            border-radius: 10px;
+            border-left: 4px solid #00f2fe;
+            text-align: left;
+        }
+        .commission-stats {
+            background: rgba(16, 185, 129, 0.1);
+            padding: 10px 12px;
+            border-radius: 10px;
+            border-left: 4px solid #10b981;
+            text-align: left;
+        }
+
+        /* MESSAGE CARDS WITH EXPAND / COLLAPSE & VIEW ALL / HIDE */
+        .alerts-highlight-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(139, 92, 246, 0.1));
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            border-left: 4px solid #f59e0b;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+        .card-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .alerts-highlight-head {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #fbbf24;
+        }
+        .card-ctrl-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .alert-badge-chip {
+            background: rgba(245, 158, 11, 0.25);
+            color: #fde68a;
+            border: 1px solid #f59e0b;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+        .personal-alert-preview {
+            font-size: 0.74rem;
+            color: #f8fafc;
+            background: rgba(6, 22, 35, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 7px;
+            padding: 6px 8px;
+            margin-top: 7px;
+            line-height: 1.35;
+        }
+        .personal-alert-expanded {
+            display: none;
+            margin-top: 7px;
+            max-height: 155px;
+            overflow-y: auto;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .personal-alert-expanded.open { display: flex; }
+
+        .personal-alert-line {
+            font-size: 0.73rem;
+            color: #f8fafc;
+            background: rgba(6, 22, 35, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-left: 3px solid #38bdf8;
+            border-radius: 7px;
+            padding: 6px 8px;
+            line-height: 1.35;
+        }
+        .personal-alert-line.due-now { border-left-color: #ef4444; }
+        .personal-alert-line.due-soon { border-left-color: #f59e0b; }
+        .personal-alert-line.paid-notice { border-left-color: #10b981; }
+
+        .notes-box {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #44535e;
+            border-left: 4px solid #38bdf8;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin: 10px 0;
+            text-align: left;
+        }
+        .notes-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #38bdf8;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .unread-pill {
+            background: #f59e0b;
+            color: #061623;
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+        .notes-collapsible-body {
+            display: none;
+            margin-top: 8px;
+        }
+        .notes-collapsible-body.open { display: block; }
+
+        .filter-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 7px;
+        }
+        .tab-btn {
+            flex: 1;
+            background: #061623;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 4px 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: rgba(0, 242, 254, 0.18);
+            color: #00f2fe;
+            border-color: #00f2fe;
+        }
+        .mini-btn {
+            background: rgba(0, 242, 254, 0.14);
+            color: #00f2fe;
+            border: 1px solid rgba(0, 242, 254, 0.38);
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .mini-btn:hover { background: rgba(0, 242, 254, 0.25); }
+        #latestAdminNotice {
+            font-size: 0.75rem;
+            color: #f8fafc;
+            line-height: 1.38;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 7px 9px;
+            border-radius: 7px;
+        }
+        .notes-feed {
+            margin-top: 7px;
+            max-height: 145px;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .notes-feed.open { display: flex; }
+        .note-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 7px 9px;
+            font-size: 0.73rem;
+        }
+        .note-item.payment-alert-item {
+            border-color: rgba(245, 158, 11, 0.6);
+            background: rgba(245, 158, 11, 0.08);
+        }
+        .note-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 0.66rem;
+            margin-bottom: 2px;
+        }
+        .note-type-tag {
+            color: #00f2fe;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .worker-reply-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .worker-reply-row input {
+            flex: 1;
+            padding: 6px 9px;
+            border-radius: 7px;
+            border: 1px solid #44535e;
+            background: #061623;
+            color: #fff;
+            font-size: 0.75rem;
+            outline: none;
+        }
+        .worker-reply-row input:focus { border-color: #00f2fe; }
+        .worker-reply-row button {
+            padding: 6px 10px;
+            border-radius: 7px;
+            border: none;
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+            color: #061623;
+            font-size: 0.75rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* MENU DROPDOWN & EXPAND/COLLAPSE SECTIONS */
+        .menu-controls-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 10px;
+            text-align: left;
+        }
+        .quick-jump-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .quick-jump-select {
+            flex: 1;
+            background: #061623;
+            color: #00f2fe;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            outline: none;
+        }
+        .quick-jump-btn {
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+            color: #061623;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .menu-toolbar-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .menu-group {
+            border: 1px solid #1e293b;
+            background: rgba(6, 22, 35, 0.7);
+            border-radius: 8px;
+            margin-bottom: 7px;
+            overflow: hidden;
+        }
+        .menu-group-header {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.65);
+            color: #e2e8f0;
+            border: none;
+            padding: 8px 10px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .menu-group-header:hover { background: rgba(51, 65, 85, 0.75); }
+        .menu-group-body {
+            display: none;
+            padding: 6px 8px 8px;
+        }
+        .menu-group-body.open { display: block; }
+
+        .nav-btn {
+            width: 100%;
+            padding: 9px 11px;
+            margin: 4px 0;
+            border: none;
+            border-radius: 7px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 13px;
+            color: white;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .nav-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: linear-gradient(90deg, #4f46e5, #0ea5e9, #4f46e5);
+            color: white;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .scrolling-text {
+            display: inline-block;
+            animation: scrollText 15s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .scrolling-footer {
+            width: 100%;
+            overflow: hidden;
+            background: #0a1118;
+            border-top: 1.5px solid #00f2fe;
+            color: #00f2fe;
+            padding: 9px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .scrolling-footer .scrolling-text {
+            animation-duration: 20s;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .scrolling-container, .scrolling-footer { display: none !important; }
+        }
+        /* Keep the split diagonal two-panel card intact in tablet portrait as well as landscape */
+        @media (max-width: 680px) {
+            body { padding: 10px; padding-top: 58px; padding-bottom: 52px; }
+            .container { height: 470px; width: 100%; }
+            .form-box { padding: 0 18px; }
+            .form-box h2 { font-size: 1.55rem; margin-bottom: 12px; }
+            .input-group { margin: 14px 0; height: 34px; }
+            .input-group input, .input-group select { font-size: 0.85rem; }
+            .btn { height: 38px; font-size: 0.88rem; }
+            .switch-link { font-size: 0.76rem; margin-top: 10px; }
+            .info-box { padding: 16px; clip-path: polygon(25% 0, 100% 0, 100% 100%, 0% 100%); }
+            .container.active .info-box { clip-path: polygon(0 0, 75% 0, 100% 100%, 0% 100%); }
+            .info-content h2 { font-size: 2.85rem; margin-bottom: 10px; }
+            .info-content p { font-size: 0.74rem; line-height: 1.4; }
+            .stats-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ BARBER SHOP • Cell: 0573 999 200 • Designed and Created By Mr. Katongo</div>
+    </div>
+
+    <div class="container" id="authContainer">
+        <div class="info-box">
+            <div class="info-content">
+                <h2>SMART KATZ BARBER</h2>
+                <p>Access the Database to upload daily transactions and track worker performance.</p>
+            </div>
+        </div>
+
+        <div class="form-box login">
+            <h2>Login</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="text" id="loginUser" placeholder="Barber Name" required>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="loginPass" placeholder="Password" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <button type="submit" class="btn" id="loginBtn">Login</button>
+                <div class="switch-link">
+                    <p>New staff member? <a href="#" id="to-register">Register Here</a></p>
+                    <a href="admin.html" class="admin-portal-link"><i class="fa-solid fa-shield-halved"></i> Open Admin Console</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="form-box register">
+            <h2>Sign Up</h2>
+            <form id="registerForm">
+                <div class="input-group">
+                    <input type="text" id="regUser" placeholder="Full Name" required>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="regPass" placeholder="Create Password" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="input-group role-group">
+                    <span class="role-label">Account Role</span>
+                    <select id="regRole" onchange="toggleAdminCodeField()">
+                        <option value="staff" selected>Barber / Staff Member</option>
+                        <option value="admin">Administrator (Supervisor)</option>
+                    </select>
+                </div>
+                <div class="input-group" id="adminCodeGroup" style="display: none; margin-top: 8px;">
+                    <input type="password" id="regAdminCode" placeholder="Admin Setup Key (Optional)">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <button type="submit" class="btn" id="regBtn">Register Profile</button>
+                <div class="switch-link">
+                    <p>Already have an account? <a href="#" id="to-login">Login</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="menu-panel" id="menuSection">
+        <!-- SPINNING & ROTATING LOGIN SUCCESS INDICATOR -->
+        <div class="login-verified-header">
+            <div style="flex:1; min-width:0;">
+                <div class="logged-in-pill">
+                    <i class="fa-solid fa-sync"></i>
+                    <span id="loginStatusBadgeText">LOGGED IN • SESSION ACTIVE</span>
+                </div>
+                <h2 id="mainHeading" style="color: #00f2fe; font-size: 1.25rem; line-height: 1.2;">Barber Name</h2>
+                <p id="roleCycleSubtitle" style="color: #94a3b8; font-size: 0.72rem; margin-top: 2px;">Management Of Accounts</p>
+            </div>
+
+            <div class="spinner-ring-wrap" title="Logged In Verified — Spinning & Rotating Status">
+                <div class="spinning-outer-ring"></div>
+                <div class="rotating-inner-badge">
+                    <i class="fa-solid fa-shield-check"></i>
+                    <span>Logged In</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sync-meta-line" id="lastSyncMeta">Last synced: Not yet</div>
+
+        <div class="stats-row">
+            <div class="today-stats">
+                <small style="color: #8c9fae; display:block; margin-bottom:2px; font-size:0.68rem;">Today's Tracked Income</small>
+                <div style="font-size: 19px; font-weight: 800; color: #fff;">K<span id="dayTotal">0.00</span></div>
+            </div>
+            <div class="commission-stats">
+                <small style="color: #8c9fae; display:block; margin-bottom:2px; font-size:0.68rem;">Est. 30% Commission (Today)</small>
+                <div style="font-size: 19px; font-weight: 800; color: #34d399;">K<span id="todayCommEst">0.00</span></div>
+            </div>
+        </div>
+
+        <!-- MESSAGE CARD 1: WORKER-SPECIFIC WEEKLY & MONTHLY PAYMENT ALERTS (EXPAND / COLLAPSE / VIEW ALL / HIDE) -->
+        <div class="alerts-highlight-card" id="workerPaymentAlertsCard">
+            <div class="card-top-bar">
+                <span class="alerts-highlight-head">
+                    <i class="fa-solid fa-coins"></i> Payment Alerts
+                    <span class="alert-badge-chip" id="paymentAlertCountBadge">0 Alerts</span>
+                </span>
+                <div class="card-ctrl-group">
+                    <button type="button" class="mini-btn" id="togglePaymentExpandBtn" onclick="togglePaymentAlertsExpand()">
+                        <i class="fa-solid fa-chevron-down"></i> Expand
+                    </button>
+                    <button type="button" class="mini-btn" id="togglePaymentHideBtn" onclick="togglePaymentAlertsHide()">
+                        Hide
+                    </button>
+                </div>
+            </div>
+            <div id="paymentAlertsContentWrap">
+                <div class="personal-alert-preview" id="workerPaymentAlertsPreview">
+                    Checking your weekly/monthly payment schedule &amp; sheet alerts...
+                </div>
+                <div class="personal-alert-expanded" id="workerPaymentAlertsBody"></div>
+            </div>
+        </div>
+
+        <!-- MESSAGE CARD 2: ADMIN NOTES & PAYMENT MESSAGES (EXPAND / COLLAPSE / VIEW ALL / HIDE) -->
+        <div class="notes-box" id="workerNotesPanel">
+            <div class="card-top-bar">
+                <span class="notes-title">
+                    <i class="fa-solid fa-bell"></i> Admin Notes &amp; Messages
+                    <span class="unread-pill" id="unreadNotesCount">0</span>
+                </span>
+                <div class="card-ctrl-group">
+                    <button type="button" class="mini-btn" onclick="loadWorkerNotes(true)" title="Sync messages from Google Sheets"><i class="fa-solid fa-rotate"></i></button>
+                    <button type="button" class="mini-btn" id="markAllReadBtn" onclick="markAllAdminNotesRead()" title="Mark admin notes read">Read All</button>
+                    <button type="button" class="mini-btn" id="toggleNotesCollapseBtn" onclick="toggleNotesCardExpand()">
+                        <i class="fa-solid fa-chevron-down"></i> Expand
+                    </button>
+                    <button type="button" class="mini-btn" id="toggleFeedBtn" onclick="toggleNotesFeed()">View All</button>
+                    <button type="button" class="mini-btn" id="toggleNotesHideBtn" onclick="toggleNotesCardHide()">Hide</button>
+                </div>
+            </div>
+
+            <div id="notesCardBodyWrap" style="margin-top: 7px;">
+                <p id="latestAdminNotice">Checking Database for notes or payment alerts from admin...</p>
+
+                <div class="notes-collapsible-body" id="notesCollapsibleBody">
+                    <div class="filter-tabs">
+                        <button type="button" class="tab-btn active" id="tabAll" onclick="setInboxFilter('ALL')">All</button>
+                        <button type="button" class="tab-btn" id="tabAlerts" onclick="setInboxFilter('PAYMENTS')">Payment Alerts</button>
+                        <button type="button" class="tab-btn" id="tabAdmin" onclick="setInboxFilter('ADMIN_NOTES')">Admin Notes</button>
+                    </div>
+                    <div class="notes-feed" id="workerNotesFeed"></div>
+                </div>
+
+                <div class="worker-reply-row">
+                    <input type="text" id="workerToAdminInput" placeholder="Send a note or payment reminder to Admin...">
+                    <button type="button" id="sendToAdminBtn" onclick="sendNoteToAdmin()">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DROPDOWN QUICK JUMP & EXPANDABLE / COLLAPSIBLE MENU SECTIONS -->
+        <div class="menu-controls-box">
+            <div class="quick-jump-row">
+                <select id="menuDropdownSelect" class="quick-jump-select">
+                    <option value="">-- Quick Dropdown Menu (Select Page) --</option>
+                    <option value="entries.html">➕ New Transaction Entry</option>
+                    <option value="manage_entries.html">🛠️ Fix / Delete Mistake</option>
+                    <option value="report.html">📊 Performance Analytics</option>
+                    <option value="weekly_income.html">📊 View Weekly Income</option>
+                    <option value="approved_worker_transactions.html">🔑 Workers Approved Transactions</option>
+                    <option value="worker_messages.html">💬 All Messages</option>
+                    <option value="worker_payroll.html">💵 Worker Payroll</option>
+                    <option value="daily_target.html">🛡️ Daily Target</option>
+                    <option value="change_password.html">🔑 Change Account Password</option>
+                    <option value="admin.html">🛡️ Open Admin Console</option>
+                </select>
+                <button type="button" class="quick-jump-btn" onclick="goSelectedMenuPage()">Go</button>
+            </div>
+
+            <div class="menu-toolbar-actions">
+                <span style="font-size:0.7rem; color:#94a3b8; font-weight:700;"><i class="fa-solid fa-layer-group"></i> Portal Menu Sections</span>
+                <div style="display:flex; gap:5px;">
+                    <button type="button" class="mini-btn" onclick="setAllMenuGroups(true)">Expand All</button>
+                    <button type="button" class="mini-btn" onclick="setAllMenuGroups(false)">Collapse All</button>
+                </div>
+            </div>
+
+            <div class="menu-group">
+                <button type="button" class="menu-group-header" onclick="toggleMenuGroup('grpTx', 'icoTx')">
+                    <span><i class="fa-solid fa-cash-register" style="color:#00f2fe;"></i> Transactions &amp; Corrections</span>
+                    <i class="fa-solid fa-chevron-down" id="icoTx"></i>
+                </button>
+                <div class="menu-group-body open" id="grpTx">
+                    <button class="nav-btn" style="background: #0072ff;" onclick="window.location.href='entries.html'">➕ New Transaction Entry</button>
+                    <button class="nav-btn" style="background: #e67e22;" onclick="window.location.href='manage_entries.html'">🛠️ Fix / Delete Mistake</button>
+                    <button class="nav-btn" style="background: #34495e;" onclick="window.location.href='approved_worker_transactions.html'">🔑 Workers Approved Transactions</button>
+                </div>
+            </div>
+
+            <div class="menu-group">
+                <button type="button" class="menu-group-header" onclick="toggleMenuGroup('grpPay', 'icoPay')">
+                    <span><i class="fa-solid fa-chart-line" style="color:#34d399;"></i> Analytics, Payroll &amp; Targets</span>
+                    <i class="fa-solid fa-chevron-down" id="icoPay"></i>
+                </button>
+                <div class="menu-group-body" id="grpPay">
+                    <button class="nav-btn" style="background: #9b59b6;" onclick="window.location.href='report.html'">📊 Performance Analytics</button>
+                    <button class="nav-btn" style="background: #9b59b6;" onclick="window.location.href='weekly_income.html'">📊 View Weekly Income</button>
+                    <button class="nav-btn" style="background: #e67e22;" onclick="window.location.href='worker_payroll.html'">Worker Payroll</button>
+                    <button class="nav-btn" style="background: #16a085;" onclick="window.location.href='daily_target.html'">🛡️ Daily Target</button>
+                </div>
+            </div>
+
+            <div class="menu-group">
+                <button type="button" class="menu-group-header" onclick="toggleMenuGroup('grpAcc', 'icoAcc')">
+                    <span><i class="fa-solid fa-user-gear" style="color:#fbbf24;"></i> Messages, Account &amp; Admin</span>
+                    <i class="fa-solid fa-chevron-down" id="icoAcc"></i>
+                </button>
+                <div class="menu-group-body" id="grpAcc">
+                    <button class="nav-btn" style="background: #e67e22;" onclick="window.location.href='worker_messages.html'"> All Messages</button>
+                    <button class="nav-btn" style="background: #34495e;" onclick="window.location.href='change_password.html'">🔑 Change Account Password</button>
+                    <button class="nav-btn" id="adminMenuBtn" style="display:none; background: linear-gradient(90deg, #f59e0b, #d97706); color:#061623;" onclick="window.location.href='admin.html'"><i class="fa-solid fa-shield-halved"></i> Open Admin Console</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="nav-btn" style="background: #e74c3c; margin-top: 10px;" onclick="logout()">🔓 Secure Exit &amp; Lock</button>
+    </div>
+
+    <div class="scrolling-footer no-print">
+        <div class="scrolling-text">Prepared by Mr. Katongo • SMART-KATZ BARBER SHOP • Staff &amp; Admin Portal • Weekly &amp; Monthly Payment Alerts • Prepared by Mr. Katongo</div>
+    </div>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+        const MSG_CACHE_KEY = "smart_katz_messages_cache_v1";
+
+        const WORKER_PROFILES = [
+            {
+                key: "chanda-cephas",
+                name: "Chanda Cephas",
+                aliases: ["chanda cephas", "chanda", "cephas"],
+                cycle: "WEEKLY",
+                scheduleText: "Weekly (Fri–Thu, Payday Thursday)"
+            },
+            {
+                key: "chongo-james",
+                name: "Chongo James",
+                aliases: ["chongo james", "chongo", "james"],
+                cycle: "WEEKLY",
+                scheduleText: "Weekly (Mon–Sun, Payday Sunday)"
+            },
+            {
+                key: "kabange-george",
+                name: "Kabange George",
+                aliases: ["kabange george", "george kabange", "kabange", "george"],
+                cycle: "MONTHLY",
+                scheduleText: "Monthly (1st–End of Month, Payday 1st)"
+            },
+            {
+                key: "mwansa-royd",
+                name: "Mwansa Royd",
+                aliases: ["mwansa royd", "royd mwansa", "mwansa", "royd"],
+                cycle: "MONTHLY",
+                scheduleText: "Monthly (1st–End of Month, Payday 1st)"
+            }
+        ];
+
+        const authContainer = document.getElementById('authContainer');
+        const menuSection = document.getElementById('menuSection');
+        const toRegisterBtn = document.getElementById('to-register');
+        const toLoginBtn = document.getElementById('to-login');
+
+        let currentWorkerNotes = [];
+        let activeInboxFilter = 'ALL';
+        let paymentAlertsExpanded = false;
+        let paymentAlertsHidden = false;
+        let notesCardExpanded = false;
+        let notesCardHidden = false;
+
+        toRegisterBtn.addEventListener('click', (e) => { e.preventDefault(); authContainer.classList.add('active'); });
+        toLoginBtn.addEventListener('click', (e) => { e.preventDefault(); authContainer.classList.remove('active'); });
+
+        function toggleAdminCodeField() {
+            const role = document.getElementById('regRole').value;
+            const codeGroup = document.getElementById('adminCodeGroup');
+            const codeInput = document.getElementById('regAdminCode');
+            if (role === 'admin') {
+                codeGroup.style.display = 'block';
+                codeInput.setAttribute('required', 'required');
+            } else {
+                codeGroup.style.display = 'none';
+                codeInput.removeAttribute('required');
+                codeInput.value = '';
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatIso(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function parseLocalDate(isoStr) {
+            const parts = String(isoStr || '').slice(0, 10).split('-').map(Number);
+            if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+                return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+            }
+            return new Date();
+        }
+
+        function daysBetweenIso(fromIso, toIso) {
+            const d1 = parseLocalDate(fromIso);
+            const d2 = parseLocalDate(toIso);
+            return Math.round((d2.getTime() - d1.getTime()) / 86400000);
+        }
+
+        function findWorkerProfile(rawIdentifier) {
+            const clean = String(rawIdentifier || '')
+                .replace(/^barber_|^admin_/i, '')
+                .replace(/_/g, ' ')
+                .trim()
+                .toLowerCase();
+            if (!clean) return null;
+            return WORKER_PROFILES.find(w => w.aliases.some(a => clean === a || clean.includes(a))) || null;
+        }
+
+        function isMessageForCurrentWorker(msgObj, workerName, workerKey) {
+            const profile = findWorkerProfile(workerName || workerKey);
+            const target = String(msgObj.workerName || msgObj.workerKey || msgObj.recipient || '').trim().toLowerCase();
+            const text = String(msgObj.message || msgObj.text || '');
+
+            if (!target || target === 'all' || target === 'everyone' || target === 'staff') {
+                const mentionedOther = WORKER_PROFILES.some(w => {
+                    if (profile && w.key === profile.key) return false;
+                    return w.aliases.some(a => text.toLowerCase().includes(a));
+                });
+                return !mentionedOther;
+            }
+
+            const msgProfile = findWorkerProfile(target);
+            if (profile && msgProfile) return profile.key === msgProfile.key;
+
+            const wNameLow = String(workerName || '').trim().toLowerCase();
+            const wKeyLow = String(workerKey || '').trim().toLowerCase();
+            return (wNameLow && target.includes(wNameLow)) || (wKeyLow && target.includes(wKeyLow));
+        }
+
+        function isPaymentAlertMessage(msgObj) {
+            const type = String(msgObj.messageType || '').toLowerCase();
+            const txt = String(msgObj.message || '');
+            return type.includes('pay') || /payroll\s*(paid|alert|due)|payday|weekly\s*pay|monthly\s*pay|commission\s*paid|balance\s*due/i.test(txt);
+        }
+
+        function computeWorkerScheduleAlert(profile, todayIso) {
+            if (!profile) return null;
+            const d = parseLocalDate(todayIso);
+
+            if (profile.key === 'chanda-cephas') {
+                const dow = d.getDay();
+                const diffToFri = dow >= 5 ? (5 - dow) : -(dow + 2);
+                const fri = new Date(d); fri.setDate(d.getDate() + diffToFri);
+                const thu = new Date(fri); thu.setDate(fri.getDate() + 6);
+                const paydayIso = formatIso(thu);
+                const daysLeft = daysBetweenIso(todayIso, paydayIso);
+                if (daysLeft === 0) {
+                    return { cls: 'due-now', text: `Weekly Payday Today (${paydayIso}) for period ${formatIso(fri)} → ${paydayIso} (30% commission).` };
+                }
+                if (daysLeft === 1) {
+                    return { cls: 'due-soon', text: `Weekly Payday Tomorrow (${paydayIso}, 1 day left) for period ${formatIso(fri)} → ${paydayIso}.` };
+                }
+                return { cls: '', text: `Weekly Schedule (Fri–Thu): Current period ${formatIso(fri)} → ${paydayIso} • Payday: ${paydayIso}.` };
+            }
+
+            if (profile.key === 'chongo-james') {
+                const dow = d.getDay();
+                const diffToMon = dow === 0 ? -6 : (1 - dow);
+                const mon = new Date(d); mon.setDate(d.getDate() + diffToMon);
+                const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+                const paydayIso = formatIso(sun);
+                const daysLeft = daysBetweenIso(todayIso, paydayIso);
+                if (daysLeft === 0) {
+                    return { cls: 'due-now', text: `Weekly Payday Today (${paydayIso}) for period ${formatIso(mon)} → ${paydayIso} (30% commission).` };
+                }
+                if (daysLeft === 1) {
+                    return { cls: 'due-soon', text: `Weekly Payday Tomorrow (${paydayIso}, 1 day left) for period ${formatIso(mon)} → ${paydayIso}.` };
+                }
+                return { cls: '', text: `Weekly Schedule (Mon–Sun): Current period ${formatIso(mon)} → ${paydayIso} • Payday: ${paydayIso}.` };
+            }
+
+            const y = d.getFullYear();
+            const m = d.getMonth();
+            const first = new Date(y, m, 1, 12, 0, 0);
+            const last = new Date(y, m + 1, 0, 12, 0, 0);
+            const nextFirst = new Date(y, m + 1, 1, 12, 0, 0);
+            const paydayIso = formatIso(nextFirst);
+            const daysLeft = daysBetweenIso(todayIso, paydayIso);
+
+            if (daysLeft === 0) {
+                return { cls: 'due-now', text: `Monthly Payday Today (${paydayIso}) for ${formatIso(first)} → ${formatIso(last)} (30% commission).` };
+            }
+            if (daysLeft > 0 && daysLeft <= 3) {
+                return { cls: 'due-soon', text: `Monthly Payday Coming Soon (${paydayIso}, ${daysLeft} day(s) left) for ${formatIso(first)} → ${formatIso(last)}.` };
+            }
+            return { cls: '', text: `Monthly Schedule (1st–End): Current period ${formatIso(first)} → ${formatIso(last)} • Next Payday: ${paydayIso}.` };
+        }
+
+        function togglePaymentAlertsExpand() {
+            if (paymentAlertsHidden) togglePaymentAlertsHide();
+            paymentAlertsExpanded = !paymentAlertsExpanded;
+            const bodyEl = document.getElementById('workerPaymentAlertsBody');
+            const btn = document.getElementById('togglePaymentExpandBtn');
+            bodyEl.classList.toggle('open', paymentAlertsExpanded);
+            btn.innerHTML = paymentAlertsExpanded
+                ? '<i class="fa-solid fa-chevron-up"></i> Collapse'
+                : '<i class="fa-solid fa-chevron-down"></i> Expand';
+        }
+
+        function togglePaymentAlertsHide() {
+            paymentAlertsHidden = !paymentAlertsHidden;
+            const wrap = document.getElementById('paymentAlertsContentWrap');
+            const btn = document.getElementById('togglePaymentHideBtn');
+            wrap.style.display = paymentAlertsHidden ? 'none' : 'block';
+            btn.innerText = paymentAlertsHidden ? 'View All' : 'Hide';
+        }
+
+        function toggleNotesCardExpand() {
+            if (notesCardHidden) toggleNotesCardHide();
+            notesCardExpanded = !notesCardExpanded;
+            const body = document.getElementById('notesCollapsibleBody');
+            const btn = document.getElementById('toggleNotesCollapseBtn');
+            body.classList.toggle('open', notesCardExpanded);
+            btn.innerHTML = notesCardExpanded
+                ? '<i class="fa-solid fa-chevron-up"></i> Collapse'
+                : '<i class="fa-solid fa-chevron-down"></i> Expand';
+        }
+
+        function toggleNotesCardHide() {
+            notesCardHidden = !notesCardHidden;
+            const wrap = document.getElementById('notesCardBodyWrap');
+            const btn = document.getElementById('toggleNotesHideBtn');
+            wrap.style.display = notesCardHidden ? 'none' : 'block';
+            btn.innerText = notesCardHidden ? 'View All' : 'Hide';
+        }
+
+        function renderPersonalPaymentAlerts(notesList) {
+            const workerName = sessionStorage.getItem('current_worker_name') || '';
+            const workerKey = sessionStorage.getItem('current_worker_key') || '';
+            const role = sessionStorage.getItem('current_user_role') || 'staff';
+            const profile = findWorkerProfile(workerName || workerKey);
+            const todayIso = formatIso(new Date());
+
+            const previewEl = document.getElementById('workerPaymentAlertsPreview');
+            const bodyEl = document.getElementById('workerPaymentAlertsBody');
+            const badgeEl = document.getElementById('paymentAlertCountBadge');
+            const subtitleEl = document.getElementById('roleCycleSubtitle');
+
+            if (subtitleEl) {
+                if (role === 'admin') {
+                    subtitleEl.innerText = 'Administrator Session • All Staff Weekly & Monthly Alerts';
+                } else if (profile) {
+                    subtitleEl.innerText = `Staff Session • ${profile.scheduleText}`;
+                } else {
+                    subtitleEl.innerText = 'Management Of Accounts';
+                }
+            }
+
+            const personalPaymentMsgs = (notesList || []).filter(m =>
+                isPaymentAlertMessage(m) && (role === 'admin' || isMessageForCurrentWorker(m, workerName, workerKey))
+            );
+
+            const scheduleInfo = computeWorkerScheduleAlert(profile, todayIso);
+            const alertCount = personalPaymentMsgs.length + (scheduleInfo && (scheduleInfo.cls === 'due-now' || scheduleInfo.cls === 'due-soon') ? 1 : 0);
+            badgeEl.innerText = `${alertCount} Alert${alertCount === 1 ? '' : 's'}`;
+
+            const entries = [];
+            if (scheduleInfo) {
+                entries.push({ cls: scheduleInfo.cls, html: escapeHtml(scheduleInfo.text) });
+            }
+            [...personalPaymentMsgs].reverse().forEach(m => {
+                const isPaid = /payroll\s*paid/i.test(String(m.message || ''));
+                const timePart = m.createdAt ? ` <span style="color:#94a3b8; font-size:0.65rem;">(${escapeHtml(m.createdAt)})</span>` : '';
+                entries.push({
+                    cls: isPaid ? 'paid-notice' : 'due-soon',
+                    html: `<strong>${isPaid ? '✓ Payout Logged:' : '⏰ Payment Alert:'}</strong> ${escapeHtml(m.message)}${timePart}`
+                });
+            });
+
+            if (entries.length > 0) {
+                previewEl.innerHTML = entries[0].html;
+                bodyEl.innerHTML = entries.map(e => `<div class="personal-alert-line ${e.cls}">${e.html}</div>`).join('');
+            } else {
+                previewEl.innerText = "No weekly or monthly payment alert messages for your account yet.";
+                bodyEl.innerHTML = `<div class="personal-alert-line">No weekly or monthly payment alert messages for your account yet.</div>`;
+            }
+        }
+
+        // Handle Staff or Admin Registration
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('regUser').value.trim();
+            const password = document.getElementById('regPass').value;
+            const role = document.getElementById('regRole').value;
+            const adminCode = document.getElementById('regAdminCode').value.trim();
+            const btn = document.getElementById('regBtn');
+
+            btn.disabled = true;
+            btn.innerText = "Registering...";
+
+            try {
+                const payload = {
+                    action: role === 'admin' ? 'register_admin' : 'register',
+                    username: username,
+                    password: password,
+                    role: role
+                };
+                if (role === 'admin') {
+                    payload.adminCode = adminCode;
+                }
+
+                let response = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+                let res = await response.json();
+
+                if (res.status === "success") {
+                    alert(role === 'admin'
+                        ? "Admin account registered! You can now log in or open the Admin Console."
+                        : "Registration complete! You can now log in.");
+                    document.getElementById('registerForm').reset();
+                    toggleAdminCodeField();
+                    authContainer.classList.remove('active');
+                } else {
+                    alert(res.message || "Registration failed.");
+                }
+            } catch (err) {
+                alert("Registration failed. Check network or confirm script permissions.");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Register Profile";
+            }
+        });
+
+        // Handle Login (supports both Staff and Admin accounts)
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUser').value.trim();
+            const password = document.getElementById('loginPass').value;
+            const btn = document.getElementById('loginBtn');
+
+            btn.disabled = true;
+            btn.innerText = "Verifying...";
+
+            try {
+                let response = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "login", username: username, password: password })
+                });
+                let res = await response.json();
+
+                if (res.status === "success") {
+                    const userRole = (res.role || "staff").toLowerCase();
+                    sessionStorage.setItem('barber_authenticated', 'true');
+                    sessionStorage.setItem('current_worker_name', res.name || username);
+                    sessionStorage.setItem('current_worker_key', res.storageKey || username);
+                    sessionStorage.setItem('current_user_role', userRole);
+
+                    if (userRole === 'admin') {
+                        sessionStorage.setItem('barber_admin_authenticated', 'true');
+                        sessionStorage.setItem('barber_admin_name', res.name || username);
+                        window.location.href = 'admin.html';
+                        return;
+                    }
+                    showMenu();
+                } else {
+                    alert(res.message || "Wrong Password or Username.");
+                }
+            } catch (err) {
+                alert("Verification failed. Check network connectivity.");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Login";
+            }
+        });
+
+        function setInboxFilter(filterMode) {
+            activeInboxFilter = filterMode;
+            document.getElementById('tabAll').classList.toggle('active', filterMode === 'ALL');
+            document.getElementById('tabAlerts').classList.toggle('active', filterMode === 'PAYMENTS');
+            document.getElementById('tabAdmin').classList.toggle('active', filterMode === 'ADMIN_NOTES');
+            renderNotesFeed(currentWorkerNotes);
+        }
+
+        function updateSyncMeta(label) {
+            const el = document.getElementById('lastSyncMeta');
+            if (el) el.innerText = `${label} • ${new Date().toLocaleTimeString()}`;
+        }
+
+        async function loadWorkerNotes(showAlertIfEmpty = false) {
+            const workerKey = sessionStorage.getItem('current_worker_key') || '';
+            const workerName = sessionStorage.getItem('current_worker_name') || '';
+            const latestEl = document.getElementById('latestAdminNotice');
+            const unreadEl = document.getElementById('unreadNotesCount');
+            if (!workerKey) return;
+
+            try {
+                const url = `${SCRIPT_API_URL}?action=fetch_worker_notes&workerKey=${encodeURIComponent(workerKey)}&_t=${Date.now()}`;
+                const resp = await fetch(url, { cache: "no-store" });
+                const res = await resp.json();
+
+                if (res.status === "success" && Array.isArray(res.data)) {
+                    const filteredForWorker = res.data.filter(m => {
+                        const senderRole = String(m.senderRole || '').toLowerCase();
+                        if (senderRole === 'admin') {
+                            return isMessageForCurrentWorker(m, workerName, workerKey);
+                        }
+                        return true;
+                    });
+
+                    try { localStorage.setItem(MSG_CACHE_KEY, JSON.stringify(res.data)); } catch (_) {}
+
+                    const incomingFromAdmin = filteredForWorker.filter(m => String(m.senderRole || '').toLowerCase() === 'admin');
+                    const unreadIncoming = incomingFromAdmin.filter(m => String(m.readStatus || '').toLowerCase() !== 'read');
+
+                    currentWorkerNotes = filteredForWorker;
+                    unreadEl.innerText = unreadIncoming.length;
+
+                    if (incomingFromAdmin.length > 0) {
+                        const latest = incomingFromAdmin[incomingFromAdmin.length - 1];
+                        const typeTag = latest.messageType ? `[${escapeHtml(latest.messageType)}] ` : '';
+                        const timeTag = latest.createdAt ? ` (${escapeHtml(latest.createdAt)})` : '';
+                        latestEl.innerHTML = `<strong style="color:#00f2fe;">${typeTag}${escapeHtml(latest.senderName || 'Admin')}${timeTag}:</strong> ${escapeHtml(latest.message)}`;
+                    } else {
+                        latestEl.innerText = "No notes or payment alerts from admin yet.";
+                        if (showAlertIfEmpty) alert("No new notes or payment alerts from admin in Google Sheets.");
+                    }
+
+                    updateSyncMeta("Live Sheet Synced");
+                    renderPersonalPaymentAlerts(filteredForWorker);
+                    renderNotesFeed(filteredForWorker);
+                } else {
+                    latestEl.innerText = "Unable to read messages from Database...";
+                }
+            } catch (err) {
+                console.error("Failed to fetch worker notes:", err);
+                const cached = JSON.parse(localStorage.getItem(MSG_CACHE_KEY) || "[]");
+                if (cached.length > 0) {
+                    const filteredCached = cached.filter(m => {
+                        if (String(m.senderRole || '').toLowerCase() === 'admin') {
+                            return isMessageForCurrentWorker(m, workerName, workerKey);
+                        }
+                        return true;
+                    });
+                    currentWorkerNotes = filteredCached;
+                    renderPersonalPaymentAlerts(filteredCached);
+                    renderNotesFeed(filteredCached);
+                } else {
+                    renderPersonalPaymentAlerts([]);
+                }
+                updateSyncMeta("Offline / Cached");
+                latestEl.innerText = "Offline — showing schedule & cached notes.";
+            }
+        }
+
+        function renderNotesFeed(notes) {
+            const feed = document.getElementById('workerNotesFeed');
+            if (!feed) return;
+
+            let list = notes || [];
+            if (activeInboxFilter === 'PAYMENTS') {
+                list = list.filter(m => isPaymentAlertMessage(m));
+            } else if (activeInboxFilter === 'ADMIN_NOTES') {
+                list = list.filter(m => String(m.senderRole || '').toLowerCase() === 'admin' && !isPaymentAlertMessage(m));
+            }
+
+            if (list.length === 0) {
+                feed.innerHTML = `<div class="note-item" style="color:#94a3b8;">No messages in this view yet.</div>`;
+                return;
+            }
+
+            const ordered = [...list].reverse();
+            feed.innerHTML = ordered.map(m => {
+                const isAdminMsg = String(m.senderRole || '').toLowerCase() === 'admin';
+                const isUnread = String(m.readStatus || '').toLowerCase() !== 'read';
+                const isPayAlert = isPaymentAlertMessage(m);
+                return `
+                    <div class="note-item ${isPayAlert ? 'payment-alert-item' : ''}">
+                        <div class="note-item-top">
+                            <span>
+                                <span class="note-type-tag">${escapeHtml(isPayAlert ? (m.messageType || 'Payment Alert') : (m.messageType || 'Note'))}</span>
+                                • ${isAdminMsg ? 'From Admin (' + escapeHtml(m.senderName || 'Admin') + ')' : 'Sent by You'}
+                            </span>
+                            <span>${escapeHtml(m.createdAt || '')}</span>
+                        </div>
+                        <div>${escapeHtml(m.message)}</div>
+                        ${isAdminMsg && isUnread ? `
+                            <div style="margin-top:5px; text-align:right;">
+                                <button type="button" class="mini-btn" onclick="markNoteAsRead('${escapeHtml(m.id)}')">Mark Read</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleNotesFeed() {
+            if (notesCardHidden) toggleNotesCardHide();
+            if (!notesCardExpanded) toggleNotesCardExpand();
+            const feed = document.getElementById('workerNotesFeed');
+            const btn = document.getElementById('toggleFeedBtn');
+            const isOpen = feed.classList.toggle('open');
+            btn.innerText = isOpen ? 'Hide All' : 'View All';
+        }
+
+        async function markNoteAsRead(msgId) {
+            if (!msgId) return;
+            try {
+                const resp = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "mark_note_read",
+                        id: msgId,
+                        readStatus: "Read"
+                    })
+                });
+                const res = await resp.json();
+                if (res.status === "success") {
+                    await loadWorkerNotes(false);
+                }
+            } catch (err) {
+                console.error("Error marking note as read:", err);
+            }
+        }
+
+        async function markAllAdminNotesRead() {
+            const unreadIds = currentWorkerNotes
+                .filter(m => String(m.senderRole || '').toLowerCase() === 'admin' && String(m.readStatus || '').toLowerCase() !== 'read' && m.id)
+                .map(m => m.id);
+            if (!unreadIds.length) return;
+            for (const id of unreadIds) {
+                try {
+                    await fetch(SCRIPT_API_URL, {
+                        method: "POST",
+                        body: JSON.stringify({ action: "mark_note_read", id, readStatus: "Read" })
+                    });
+                } catch (_) {}
+            }
+            await loadWorkerNotes(false);
+        }
+
+        function promptMessageTypeSelection() {
+            const choice = prompt(
+                "Choose message type to send to Admin:\\n1 = Greeting\\n2 = Note\\n3 = Reminder\\n\\nEnter Greeting, Note, or Reminder (or 1, 2, 3):",
+                "Note"
+            );
+            if (choice === null) return null;
+
+            const normalized = choice.trim().toLowerCase();
+            if (normalized === "1" || normalized === "greeting" || normalized === "greetings") return "Greeting";
+            if (normalized === "2" || normalized === "note" || normalized === "notes") return "Note";
+            if (normalized === "3" || normalized === "reminder" || normalized === "reminders") return "Reminder";
+
+            alert("Please enter Greeting, Note, or Reminder (or 1, 2, 3).");
+            return null;
+        }
+
+        async function sendNoteToAdmin() {
+            const input = document.getElementById('workerToAdminInput');
+            const btn = document.getElementById('sendToAdminBtn');
+            const text = input.value.trim();
+            const workerKey = sessionStorage.getItem('current_worker_key') || '';
+            const workerName = sessionStorage.getItem('current_worker_name') || workerKey;
+
+            if (!text) {
+                alert("Please type a greeting, note, or reminder before sending.");
+                return;
+            }
+            if (!workerKey) return;
+
+            const selectedType = promptMessageTypeSelection();
+            if (!selectedType) return;
+
+            btn.disabled = true;
+            try {
+                const resp = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "send_note_to_admin",
+                        workerKey: workerKey,
+                        workerName: workerName,
+                        messageType: selectedType,
+                        message: text
+                    })
+                });
+                const res = await resp.json();
+                if (res.status === "success") {
+                    input.value = "";
+                    alert(`${selectedType} sent to Admin!`);
+                    await loadWorkerNotes(false);
+                } else {
+                    alert(res.message || "Could not send message to Admin.");
+                }
+            } catch (err) {
+                alert("Network error sending message to Admin.");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function goSelectedMenuPage() {
+            const sel = document.getElementById('menuDropdownSelect');
+            if (sel && sel.value) {
+                window.location.href = sel.value;
+            } else {
+                alert("Please choose a page from the dropdown menu first.");
+            }
+        }
+
+        function toggleMenuGroup(bodyId, iconId) {
+            const body = document.getElementById(bodyId);
+            const icon = document.getElementById(iconId);
+            if (!body) return;
+            const isOpen = body.classList.toggle('open');
+            if (icon) {
+                icon.classList.toggle('fa-chevron-down', !isOpen);
+                icon.classList.toggle('fa-chevron-up', isOpen);
+            }
+        }
+
+        function setAllMenuGroups(expand) {
+            const pairs = [['grpTx', 'icoTx'], ['grpPay', 'icoPay'], ['grpAcc', 'icoAcc']];
+            pairs.forEach(([bId, iId]) => {
+                const body = document.getElementById(bId);
+                const icon = document.getElementById(iId);
+                if (body) body.classList.toggle('open', expand);
+                if (icon) {
+                    icon.classList.toggle('fa-chevron-down', !expand);
+                    icon.classList.toggle('fa-chevron-up', expand);
+                }
+            });
+        }
+
+        async function showMenu() {
+            authContainer.style.display = 'none';
+            menuSection.style.display = 'block';
+
+            const workerName = sessionStorage.getItem('current_worker_name') || 'User';
+            const userRole = (sessionStorage.getItem('current_user_role') || 'staff').toLowerCase();
+            document.getElementById('mainHeading').innerText = workerName;
+            document.getElementById('loginStatusBadgeText').innerText = userRole === 'admin'
+                ? 'ADMIN LOGGED IN • VERIFIED'
+                : 'STAFF LOGGED IN • VERIFIED';
+
+            const adminBtn = document.getElementById('adminMenuBtn');
+            if (userRole === 'admin' && adminBtn) {
+                adminBtn.style.display = 'flex';
+            }
+
+            const workerKey = sessionStorage.getItem('current_worker_key');
+            document.getElementById('dayTotal').innerText = "Loading...";
+            document.getElementById('todayCommEst').innerText = "0.00";
+
+            renderPersonalPaymentAlerts([]);
+            loadWorkerNotes(false);
+
+            try {
+                let response = await fetch(`${SCRIPT_API_URL}?action=fetch_transactions&workerKey=${encodeURIComponent(workerKey)}`);
+                let res = await response.json();
+
+                if (res.status === "success") {
+                    const today = formatIso(new Date());
+                    const total = res.data
+                        .filter(item => String(item.date || '').slice(0, 10) === today)
+                        .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+                    document.getElementById('dayTotal').innerText = total.toFixed(2);
+                    document.getElementById('todayCommEst').innerText = (total * 0.30).toFixed(2);
+                } else {
+                    document.getElementById('dayTotal').innerText = "0.00";
+                    document.getElementById('todayCommEst').innerText = "0.00";
+                }
+            } catch (err) {
+                console.error("Failed to load today's tracked live metrics:", err);
+                document.getElementById('dayTotal').innerText = "Offline";
+                document.getElementById('todayCommEst').innerText = "0.00";
+            }
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            location.reload();
+        }
+
+        if (sessionStorage.getItem('barber_authenticated') === 'true') showMenu();
+    </script>
+</body>
+</html>

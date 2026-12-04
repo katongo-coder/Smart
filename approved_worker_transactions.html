@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approved Worker Transactions & Payout Ledger</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --primary-soft: #1e293b;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--primary);
+            margin: 0;
+            padding: 20px;
+            padding-top: 68px;
+            padding-bottom: 68px;
+            min-height: 100vh;
+        }
+
+        /* Top Scrolling Header Banner */
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: #4f46e5;
+            color: white;
+            padding: 12px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .scrolling-text {
+            display: inline-block;
+            animation: scrollText 15s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Bottom Scrolling Footer Banner */
+        .scrolling-footer {
+            width: 100%;
+            overflow: hidden;
+            background: #0f172a;
+            border-top: 2px solid #00f2fe;
+            color: #00f2fe;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .scrolling-footer-text {
+            display: inline-block;
+            animation: scrollText 15s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-size: 0.84rem;
+        }
+
+        /* Rotating Footer Badge */
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section { display: flex; justify-content: center; margin-top: 2rem; margin-bottom: 1.5rem; }
+        .rotating-text {
+            display: inline-block;
+            animation: rotateTitle 15s linear infinite;
+            transform-origin: center;
+            background: #ffffff;
+            color: #4338ca;
+            padding: 14px 28px;
+            border-radius: 9999px;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.45);
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .wrap { max-width: 1240px; margin: 0 auto; }
+        .topbar {
+            background: var(--primary);
+            color: var(--white);
+            padding: 18px 22px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+            border: 1px solid #1e293b;
+        }
+        .topbar h1 { margin: 0; font-size: 1.25rem; }
+        .topbar small { color: #94a3b8; display: block; margin-top: 4px; font-size: 0.82rem; }
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 7px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(0, 242, 254, 0.14);
+            color: #00f2fe;
+            border: 1px solid rgba(0, 242, 254, 0.4);
+        }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+        button, a.btn-link {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.83rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.15s;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #059669; }
+        .btn-secondary { background: #e2e8f0; color: var(--primary); }
+        .btn-secondary:hover { background: #cbd5e1; }
+        .btn-admin { background: #f59e0b; color: #0f172a; }
+        .btn-admin:hover { background: #d97706; color: #ffffff; }
+        .btn-staff { background: #0284c7; color: #ffffff; }
+        .btn-staff:hover { background: #0369a1; }
+        .btn-warn { background: #fef3c7; color: #92400e; }
+        .btn-warn:hover { background: #fde68a; }
+
+        /* Sync Status Bar */
+        .sync-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin-bottom: 16px;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+        .sync-strip strong { color: var(--primary); }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        .stat-card small {
+            display: block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 0.04em;
+        }
+        .stat-card strong {
+            display: block;
+            font-size: 1.45rem;
+            margin-top: 6px;
+        }
+        .stat-card .sub-note {
+            display: block;
+            margin-top: 5px;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .worker-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .w-card {
+            background: var(--primary-soft);
+            color: white;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.15s;
+        }
+        .w-card.selected {
+            border-color: var(--warning);
+            background: var(--primary);
+        }
+        .w-card .w-name {
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        .w-card .w-comm {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--warning);
+        }
+        .w-card .w-meta {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+        }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        input, select {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            background: var(--white);
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th {
+            padding: 10px;
+            font-size: 0.73rem;
+            color: #64748b;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+        td {
+            padding: 10px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+        tr.row-pending {
+            background: #fffbeb;
+        }
+        .badge-approved {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .badge-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .badge-paid {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .amt-approved { color: var(--success); font-weight: 700; }
+        .amt-excluded { color: #94a3b8; font-weight: 600; }
+        .banner {
+            display: none;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .banner.ok { display: block; background: #d1fae5; color: #065f46; }
+        .banner.warn { display: block; background: #fef3c7; color: #92400e; }
+        .banner.err { display: block; background: #fee2e2; color: #991b1b; }
+
+        @media print {
+            .topbar, .toolbar, .sync-strip, .scrolling-container, .scrolling-footer, .rotating-section, .no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            .card, .stat-card, .w-card { box-shadow: none; border: 1px solid #cbd5e1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="scrolling-container no-print">
+    <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ BARBER SHOP • Cell: 0573 999 200 • Designed and Created By Mr. Katongo</div>
+</div>
+
+<div class="wrap">
+    <div class="topbar">
+        <div>
+            <h1><i class="fa-solid fa-file-invoice-dollar"></i> Approved Worker Transactions &amp; Commission Ledger</h1>
+            <small>Reads Pending &amp; Approved rows from Google Sheets (<code>transactions</code>). Only <strong>Approved</strong> entries count toward totals, commissions, and payouts.</small>
+            <div class="role-pill" id="activeRoleBadge">
+                <i class="fa-solid fa-user-check"></i> Verifying session role...
+            </div>
+        </div>
+        <div class="btn-group no-print">
+            <!-- Admin Console button ONLY appears when an admin logs in -->
+            <a href="admin.html" id="adminConsoleBtn" class="btn-link btn-admin" style="display: none;">
+                <i class="fa-solid fa-shield-halved"></i> Admin Console
+            </a>
+            <!-- Staff Portal / Menu button ONLY appears when staff logs in -->
+            <a href="index.html" id="staffPortalBtn" class="btn-link btn-staff" style="display: none;">
+                <i class="fa-solid fa-user-tie"></i> Staff Menu Panel
+            </a>
+            <button type="button" class="btn-primary" onclick="fetchSheetTransactions(true)">
+                <i class="fa-solid fa-rotate"></i> Refresh from Sheets
+            </button>
+            <button type="button" class="btn-success" onclick="exportApprovedCsv()">
+                <i class="fa-solid fa-file-csv"></i> Export Approved CSV
+            </button>
+            <button type="button" class="btn-secondary" onclick="exportApprovedJson()">
+                <i class="fa-solid fa-file-code"></i> Export Approved JSON
+            </button>
+            <button type="button" class="btn-warn" onclick="window.print()">
+                <i class="fa-solid fa-print"></i> Print / Payslip
+            </button>
+        </div>
+    </div>
+
+    <div class="sync-strip no-print">
+        <span><i class="fa-regular fa-clock"></i> <strong>Last Synced:</strong> <span id="lastSyncText">Syncing...</span></span>
+        <span><strong>Paid Out (Approved):</strong> <span id="paidSummaryText" style="color: #059669; font-weight: 700;">K0.00</span> • <strong>Unpaid Balance:</strong> <span id="unpaidSummaryText" style="color: #d97706; font-weight: 700;">K0.00</span></span>
+    </div>
+
+    <div id="liveBanner" class="banner"></div>
+
+    <!-- Summary Cards: Strictly calculated from APPROVED transactions only -->
+    <div class="summary-grid">
+        <div class="stat-card">
+            <small>Approved Transactions</small>
+            <strong id="sumApprovedCount">0</strong>
+            <span class="sub-note" id="sumPendingNote">0 pending excluded</span>
+        </div>
+        <div class="stat-card">
+            <small>Approved Gross Income</small>
+            <strong id="sumIncome" style="color: var(--success);">K0.00</strong>
+            <span class="sub-note">Approved rows only</span>
+        </div>
+        <div class="stat-card">
+            <small>Approved 30% Commission</small>
+            <strong id="sumComm" style="color: var(--accent);">K0.00</strong>
+            <span class="sub-note">Worker payout share</span>
+        </div>
+        <div class="stat-card">
+            <small>Shop Net Share (70%)</small>
+            <strong id="sumShopNet" style="color: var(--primary);">K0.00</strong>
+            <span class="sub-note">Approved rows only</span>
+        </div>
+    </div>
+
+    <!-- Worker Cards: Strictly calculated from APPROVED transactions only -->
+    <div class="worker-cards" id="workerBreakdownGrid"></div>
+
+    <div class="card">
+        <div class="toolbar">
+            <div class="filters">
+                <input type="date" id="filterStartDate" title="Start Date" onchange="renderPage()">
+                <input type="date" id="filterEndDate" title="End Date" onchange="renderPage()">
+                <select id="filterWorker" onchange="renderPage()">
+                    <option value="ALL">All Workers</option>
+                </select>
+                <select id="filterSession" onchange="renderPage()">
+                    <option value="ALL">All Shifts</option>
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                </select>
+                <select id="filterStatusView" onchange="renderPage()">
+                    <option value="ALL_LOADED">View Pending &amp; Approved</option>
+                    <option value="APPROVED_ONLY">Approved Only</option>
+                    <option value="PENDING_ONLY">Pending Only (Not Counted)</option>
+                </select>
+                <select id="filterPayout" onchange="renderPage()">
+                    <option value="ALL">All Payout States</option>
+                    <option value="PAID">Paid Only</option>
+                    <option value="UNPAID">Unpaid Approved Only</option>
+                </select>
+                <input type="text" id="searchText" placeholder="Search worker, note, TX..." oninput="renderPage()">
+            </div>
+            <div class="btn-group no-print">
+                <button type="button" class="btn-secondary" onclick="resetFilters()">Reset Filters</button>
+                <button type="button" id="markPaidBtn" class="btn-success" onclick="markFilteredApprovedPaid()" style="display: none;">
+                    <i class="fa-solid fa-check-double"></i> Mark Approved Paid
+                </button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SN</th>
+                        <th>Date</th>
+                        <th>Worker</th>
+                        <th>Shift</th>
+                        <th>Note / Service</th>
+                        <th>Amount</th>
+                        <th>30% Comm. (Approved Only)</th>
+                        <th>Status</th>
+                        <th>Approved By</th>
+                        <th>Payout</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTableBody">
+                    <tr>
+                        <td colspan="10" style="text-align:center; color:#64748b; padding:24px;">
+                            Loading Pending &amp; Approved transactions from Google Sheets...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="rotating-section no-print">
+    <div class="rotating-text" id="rotatingBadgeText">Prepared By Mr. Katongo</div>
+</footer>
+
+<div class="scrolling-footer no-print">
+    <div class="scrolling-footer-text" id="scrollingFooterText">
+        Approved Worker Transactions &amp; Commission Ledger • SMART-KATZ BARBER SHOP • Knowledge Is Power
+    </div>
+</div>
+
+<script>
+    const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+    const PAYOUT_STATE_KEY = "worker_approved_payout_state_v1";
+    const CACHE_KEY = "worker_sheet_transactions_cache_v1";
+
+    // Role & Session Detection
+    const isAdminSession =
+        sessionStorage.getItem("barber_admin_authenticated") === "true" ||
+        String(sessionStorage.getItem("current_user_role") || "").toLowerCase() === "admin";
+
+    const isStaffSession =
+        !isAdminSession &&
+        sessionStorage.getItem("barber_authenticated") === "true";
+
+    const currentWorkerKey = String(sessionStorage.getItem("current_worker_key") || "").trim();
+    const currentUserDisplayName =
+        sessionStorage.getItem("barber_admin_name") ||
+        sessionStorage.getItem("current_worker_name") ||
+        currentWorkerKey ||
+        "User";
+
+    function applyRoleVisibility() {
+        const adminBtn = document.getElementById("adminConsoleBtn");
+        const staffBtn = document.getElementById("staffPortalBtn");
+        const markPaidBtn = document.getElementById("markPaidBtn");
+        const roleBadge = document.getElementById("activeRoleBadge");
+        const rotatingBadge = document.getElementById("rotatingBadgeText");
+        const footerBanner = document.getElementById("scrollingFooterText");
+
+        if (isAdminSession) {
+            adminBtn.style.display = "inline-flex";
+            staffBtn.style.display = "none";
+            markPaidBtn.style.display = "inline-flex";
+            roleBadge.innerHTML = `<i class="fa-solid fa-shield-halved"></i> Logged in as Admin: ${escapeHtml(currentUserDisplayName)}`;
+            rotatingBadge.innerText = `Admin: ${currentUserDisplayName}`;
+            footerBanner.innerText = `Admin Console Session: ${currentUserDisplayName} • SMART-KATZ BARBER SHOP • Approved Ledger & Payouts`;
+        } else if (isStaffSession) {
+            adminBtn.style.display = "none";
+            staffBtn.style.display = "inline-flex";
+            markPaidBtn.style.display = "none";
+            roleBadge.innerHTML = `<i class="fa-solid fa-user-tie"></i> Logged in as Staff: ${escapeHtml(currentUserDisplayName)}`;
+            rotatingBadge.innerText = `Staff: ${currentUserDisplayName}`;
+            footerBanner.innerText = `Staff Ledger View: ${currentUserDisplayName} • SMART-KATZ BARBER SHOP • Approved Commission Tracker`;
+        } else {
+            // Not logged in — redirect to login gateway
+            alert("Access Denied: Please log in first.");
+            window.location.href = "index.html";
+        }
+    }
+
+    let sheetTransactions = [];
+    let staffMap = new Map();
+
+    function normalizeStatus(statusVal) {
+        const s = String(statusVal || "").trim().toLowerCase();
+        if (s === "approved") return "Approved";
+        if (s === "rejected" || s === "declined") return "Rejected";
+        return "Pending";
+    }
+
+    function isApproved(rec) {
+        return normalizeStatus(rec && rec.status) === "Approved";
+    }
+
+    function formatWorkerLabel(workerKey, workerName) {
+        if (workerName && String(workerName).trim()) {
+            return String(workerName).trim();
+        }
+        const key = String(workerKey || "").trim();
+        if (staffMap.has(key)) return staffMap.get(key);
+        return key
+            .replace(/^barber_/i, "")
+            .replace(/_+$/, "")
+            .replace(/_/g, " ")
+            .trim()
+            .toUpperCase() || "UNKNOWN WORKER";
+    }
+
+    function normalizeDateStr(val) {
+        if (!val) return "";
+        const str = String(val).trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+            return d.toISOString().split("T")[0];
+        }
+        return str;
+    }
+
+    function getPayoutMap() {
+        try {
+            return JSON.parse(localStorage.getItem(PAYOUT_STATE_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function savePayoutMap(mapObj) {
+        localStorage.setItem(PAYOUT_STATE_KEY, JSON.stringify(mapObj));
+    }
+
+    function showBanner(msg, type = "ok") {
+        const el = document.getElementById("liveBanner");
+        el.className = "banner " + type;
+        el.innerText = msg;
+    }
+
+    function updateSyncTimestamp() {
+        const now = new Date();
+        document.getElementById("lastSyncText").innerText = now.toLocaleString(undefined, {
+            weekday: "short",
+            year: "numeric",
+            month: "short",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+    }
+
+    async function fetchSheetTransactions(showFeedback = false) {
+        if (showFeedback) {
+            showBanner("Syncing Pending and Approved transactions from Database...", "warn");
+        }
+
+        try {
+            const url = `${SCRIPT_API_URL}?action=fetch_all_admin_data&_t=${Date.now()}`;
+            const response = await fetch(url, { cache: "no-store" });
+            const res = await response.json();
+
+            if (res.status === "success" && Array.isArray(res.data)) {
+                staffMap = new Map();
+                if (Array.isArray(res.staff)) {
+                    res.staff.forEach(s => {
+                        if (s.storageKey) {
+                            staffMap.set(String(s.storageKey).trim(), String(s.name || s.storageKey).trim());
+                        }
+                    });
+                }
+
+                const payoutMap = getPayoutMap();
+
+                let mapped = res.data
+                    .map((row, idx) => {
+                        const status = normalizeStatus(row.status);
+                        const workerKey = String(row.workerKey || "").trim();
+                        const workerLabel = formatWorkerLabel(workerKey, row.workerName);
+                        const amount = Number(row.amount) || 0;
+                        const date = normalizeDateStr(row.date);
+                        const timestamp = String(row.timestamp || `ROW_${idx + 1}`).trim();
+                        const txKey = `${workerKey}|${timestamp}|${date}|${amount.toFixed(2)}`;
+                        const paidOut = status === "Approved" && Boolean(payoutMap[txKey]);
+
+                        return {
+                            workerKey,
+                            workerLabel,
+                            date,
+                            session: String(row.session || "").trim() || "-",
+                            amount,
+                            note: String(row.note || "").trim() || "-",
+                            timestamp,
+                            status,
+                            approvedBy: String(row.approvedBy || "").trim(),
+                            paidOut,
+                            txKey
+                        };
+                    })
+                    .filter(r => r.status === "Approved" || r.status === "Pending");
+
+                // If logged in as Staff, scope records to that staff member's key/name
+                if (isStaffSession && currentWorkerKey) {
+                    const targetKeyLower = currentWorkerKey.toLowerCase();
+                    const targetNameLower = currentUserDisplayName.toLowerCase();
+                    mapped = mapped.filter(r =>
+                        r.workerKey.toLowerCase() === targetKeyLower ||
+                        r.workerLabel.toLowerCase() === targetNameLower
+                    );
+                }
+
+                sheetTransactions = mapped;
+                localStorage.setItem(CACHE_KEY, JSON.stringify(sheetTransactions));
+                populateWorkerDropdown();
+                renderPage();
+                updateSyncTimestamp();
+
+                const approvedTotalCount = sheetTransactions.filter(isApproved).length;
+                const pendingTotalCount = sheetTransactions.filter(r => r.status === "Pending").length;
+                if (showFeedback) {
+                    showBanner(
+                        `Synced ${sheetTransactions.length} sheet rows (${approvedTotalCount} Approved counted, ${pendingTotalCount} Pending excluded from totals).`,
+                        "ok"
+                    );
+                }
+            } else {
+                throw new Error(res.message || "Unexpected response structure from Apps Script.");
+            }
+        } catch (err) {
+            console.error("Failed to fetch from Google Sheets:", err);
+            const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+            if (cached.length > 0) {
+                sheetTransactions = cached;
+                populateWorkerDropdown();
+                renderPage();
+                showBanner("Offline / fallback mode: showing last rows. Only Approved rows are counted.", "warn");
+            } else {
+                document.getElementById("transactionsTableBody").innerHTML = `
+                    <tr>
+                        <td colspan="10" style="text-align:center; color:#991b1b; padding:24px;">
+                            Could not load transactions from Database. Verify your Apps Script deployment and URL.
+                        </td>
+                    </tr>`;
+                showBanner("Error loading transactions from Database: " + err.message, "err");
+            }
+        }
+    }
+
+    function populateWorkerDropdown() {
+        const sel = document.getElementById("filterWorker");
+        const previousVal = sel.value;
+
+        const workers = Array.from(
+            new Set(sheetTransactions.map(r => r.workerLabel).filter(Boolean))
+        ).sort((a, b) => a.localeCompare(b));
+
+        sel.innerHTML = `<option value="ALL">All Workers</option>` +
+            workers.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join("");
+
+        if (workers.includes(previousVal)) {
+            sel.value = previousVal;
+        } else {
+            sel.value = "ALL";
+        }
+    }
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function getFilteredRows() {
+        const startDate = document.getElementById("filterStartDate").value;
+        const endDate = document.getElementById("filterEndDate").value;
+        const workerVal = document.getElementById("filterWorker").value;
+        const sessionVal = document.getElementById("filterSession").value;
+        const statusView = document.getElementById("filterStatusView").value;
+        const payoutView = document.getElementById("filterPayout").value;
+        const queryVal = document.getElementById("searchText").value.trim().toLowerCase();
+
+        return sheetTransactions.filter(r => {
+            if (startDate && r.date < startDate) return false;
+            if (endDate && r.date > endDate) return false;
+            if (workerVal !== "ALL" && r.workerLabel !== workerVal) return false;
+            if (sessionVal !== "ALL" && r.session.toLowerCase() !== sessionVal.toLowerCase()) return false;
+
+            if (statusView === "APPROVED_ONLY" && !isApproved(r)) return false;
+            if (statusView === "PENDING_ONLY" && r.status !== "Pending") return false;
+
+            if (payoutView === "PAID" && !(isApproved(r) && r.paidOut)) return false;
+            if (payoutView === "UNPAID" && !(isApproved(r) && !r.paidOut)) return false;
+
+            if (queryVal) {
+                const hay = `${r.workerLabel} ${r.workerKey} ${r.note} ${r.session} ${r.timestamp} ${r.approvedBy}`.toLowerCase();
+                if (!hay.includes(queryVal)) return false;
+            }
+            return true;
+        });
+    }
+
+    function renderWorkerCards(activeWorkerFilter) {
+        const grid = document.getElementById("workerBreakdownGrid");
+        const startDate = document.getElementById("filterStartDate").value;
+        const endDate = document.getElementById("filterEndDate").value;
+
+        // Only APPROVED transactions are accounted for in worker totals & 30% commission
+        const approvedPool = sheetTransactions.filter(r => {
+            if (!isApproved(r)) return false;
+            if (startDate && r.date < startDate) return false;
+            if (endDate && r.date > endDate) return false;
+            return true;
+        });
+
+        const byWorker = new Map();
+        approvedPool.forEach(r => {
+            const name = r.workerLabel;
+            if (!byWorker.has(name)) {
+                byWorker.set(name, { name, approvedCount: 0, approvedGross: 0 });
+            }
+            const entry = byWorker.get(name);
+            entry.approvedCount += 1;
+            entry.approvedGross += Number(r.amount || 0);
+        });
+
+        const list = Array.from(byWorker.values());
+        if (list.length === 0) {
+            grid.innerHTML = "";
+            return;
+        }
+
+        grid.innerHTML = list.map(w => {
+            const comm = w.approvedGross * 0.30;
+            const isSelected = activeWorkerFilter === w.name;
+            return `
+                <div class="w-card ${isSelected ? "selected" : ""}" onclick="toggleWorkerCard('${escapeHtml(w.name)}')">
+                    <div class="w-name">${escapeHtml(w.name)}</div>
+                    <div class="w-comm">K${comm.toFixed(2)}</div>
+                    <div class="w-meta">30% Comm. (${w.approvedCount} approved) • Gross K${w.approvedGross.toFixed(2)}</div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function toggleWorkerCard(workerName) {
+        const sel = document.getElementById("filterWorker");
+        sel.value = sel.value === workerName ? "ALL" : workerName;
+        renderPage();
+    }
+
+    function renderPage() {
+        const filtered = getFilteredRows();
+        const activeWorker = document.getElementById("filterWorker").value;
+
+        // STRICT RULE: Only Approved transactions are accounted for in KPIs & commissions
+        const approvedRows = filtered.filter(isApproved);
+        const pendingRows = filtered.filter(r => r.status === "Pending");
+
+        const approvedGross = approvedRows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+        const approvedComm = approvedGross * 0.30;
+        const approvedShopNet = approvedGross * 0.70;
+
+        const paidComm = approvedRows
+            .filter(r => r.paidOut)
+            .reduce((sum, r) => sum + (Number(r.amount) || 0) * 0.30, 0);
+        const unpaidComm = approvedComm - paidComm;
+
+        document.getElementById("sumApprovedCount").innerText = approvedRows.length;
+        document.getElementById("sumPendingNote").innerText = `${pendingRows.length} pending row(s) excluded`;
+        document.getElementById("sumIncome").innerText = `K${approvedGross.toFixed(2)}`;
+        document.getElementById("sumComm").innerText = `K${approvedComm.toFixed(2)}`;
+        document.getElementById("sumShopNet").innerText = `K${approvedShopNet.toFixed(2)}`;
+        document.getElementById("paidSummaryText").innerText = `K${paidComm.toFixed(2)}`;
+        document.getElementById("unpaidSummaryText").innerText = `K${unpaidComm.toFixed(2)}`;
+
+        renderWorkerCards(activeWorker);
+
+        const tbody = document.getElementById("transactionsTableBody");
+        if (filtered.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="10" style="text-align:center; color:#64748b; padding:24px;">
+                        No Pending or Approved transactions match the selected filters.
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map((r, idx) => {
+            const approved = isApproved(r);
+            const amt = Number(r.amount) || 0;
+            const itemComm = approved ? amt * 0.30 : 0;
+
+            const statusBadge = approved
+                ? `<span class="badge-approved">Approved</span>`
+                : `<span class="badge-pending">Pending (Excluded)</span>`;
+
+            const payoutBadge = !approved
+                ? `<span style="color:#94a3b8; font-size:0.75rem;">Not Eligible</span>`
+                : (r.paidOut
+                    ? `<span class="badge-paid">Paid</span>`
+                    : `<span style="color:#64748b; font-size:0.76rem;">Unpaid</span>`);
+
+            return `
+                <tr class="${approved ? "" : "row-pending"}">
+                    <td>#${idx + 1}</td>
+                    <td>${escapeHtml(r.date || "-")}</td>
+                    <td><strong>${escapeHtml(r.workerLabel)}</strong></td>
+                    <td>${escapeHtml(r.session)}</td>
+                    <td>${escapeHtml(r.note)}</td>
+                    <td class="${approved ? "amt-approved" : "amt-excluded"}">K${amt.toFixed(2)}</td>
+                    <td class="${approved ? "" : "amt-excluded"}">${approved ? `K${itemComm.toFixed(2)}` : "K0.00"}</td>
+                    <td>${statusBadge}</td>
+                    <td>${approved ? escapeHtml(r.approvedBy || "Admin") : "-"}</td>
+                    <td>${payoutBadge}</td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    function markFilteredApprovedPaid() {
+        if (!isAdminSession) {
+            showBanner("Only Admins can mark commissions as Paid.", "err");
+            return;
+        }
+        const approvedFiltered = getFilteredRows().filter(isApproved);
+        if (approvedFiltered.length === 0) {
+            showBanner("No Approved rows are currently shown to mark as Paid (Pending rows cannot be paid out).", "warn");
+            return;
+        }
+
+        const payoutMap = getPayoutMap();
+        approvedFiltered.forEach(r => {
+            payoutMap[r.txKey] = true;
+            r.paidOut = true;
+        });
+        savePayoutMap(payoutMap);
+        renderPage();
+        showBanner(`Marked ${approvedFiltered.length} Approved transaction(s) as Paid.`, "ok");
+    }
+
+    function resetFilters() {
+        document.getElementById("filterStartDate").value = "";
+        document.getElementById("filterEndDate").value = "";
+        document.getElementById("filterWorker").value = "ALL";
+        document.getElementById("filterSession").value = "ALL";
+        document.getElementById("filterStatusView").value = "ALL_LOADED";
+        document.getElementById("filterPayout").value = "ALL";
+        document.getElementById("searchText").value = "";
+        renderPage();
+    }
+
+    function exportApprovedJson() {
+        const approvedOnly = getFilteredRows().filter(isApproved);
+        if (approvedOnly.length === 0) {
+            showBanner("No Approved transactions available to export.", "warn");
+            return;
+        }
+        const blob = new Blob([JSON.stringify(approvedOnly, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `approved_worker_ledger_${new Date().toISOString().split("T")[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function exportApprovedCsv() {
+        const approvedOnly = getFilteredRows().filter(isApproved);
+        if (approvedOnly.length === 0) {
+            showBanner("No Approved transactions available to export.", "warn");
+            return;
+        }
+        const headers = ["SN", "Date", "Worker", "WorkerKey", "Shift", "Note", "Amount_ZMW", "Commission_30pct", "Status", "ApprovedBy", "PaidOut"];
+        const rows = approvedOnly.map((r, i) => {
+            const amt = Number(r.amount) || 0;
+            const comm = (amt * 0.30).toFixed(2);
+            return [
+                i + 1,
+                r.date || "",
+                `"${String(r.workerLabel || "").replace(/"/g, '""')}"`,
+                `"${String(r.workerKey || "").replace(/"/g, '""')}"`,
+                `"${String(r.session || "").replace(/"/g, '""')}"`,
+                `"${String(r.note || "").replace(/"/g, '""')}"`,
+                amt.toFixed(2),
+                comm,
+                "Approved",
+                `"${String(r.approvedBy || "Admin").replace(/"/g, '""')}"`,
+                r.paidOut ? "Yes" : "No"
+            ].join(",");
+        });
+        const csv = [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `approved_worker_ledger_${new Date().toISOString().split("T")[0]}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    applyRoleVisibility();
+    window.addEventListener("DOMContentLoaded", () => fetchSheetTransactions(false));
+</script>
+</body>
+</html>

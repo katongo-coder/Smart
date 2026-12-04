@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Payroll &amp; Payment Status - SMART-KATZ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #061623;
+            color: #fff;
+            padding: 16px;
+            padding-top: 64px;
+            padding-bottom: 66px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes scrollText {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: #4f46e5;
+            color: #fff;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 60;
+            white-space: nowrap;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+        }
+        .scrolling-text {
+            display: inline-block;
+            animation: scrollText 18s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scrolling-footer {
+            width: 100%;
+            overflow: hidden;
+            background: #0a1118;
+            border-top: 1.5px solid #00f2fe;
+            color: #00f2fe;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 60;
+            white-space: nowrap;
+        }
+        .scrolling-footer .scrolling-text {
+            animation-duration: 20s;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        @keyframes spinBadge {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinning-badge {
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            border: 2px dashed #00f2fe;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.16) 0%, rgba(10, 17, 24, 0.96) 72%);
+            box-shadow: 0 0 18px rgba(0, 242, 254, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6px;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .spinning-badge::before {
+            content: "";
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #f59e0b;
+            border-bottom-color: #00f2fe;
+            animation: spinBadge 8s linear infinite;
+            pointer-events: none;
+        }
+        .badge-sub {
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #fbbf24;
+            font-weight: 700;
+        }
+        .badge-main {
+            font-size: 0.63rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.15;
+            margin-top: 2px;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1280px;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 28px rgba(0, 242, 254, 0.3);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+        .header-left h1 {
+            font-size: 1.42rem;
+            font-weight: 800;
+            color: #00f2fe;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-left p {
+            color: #94a3b8;
+            font-size: 0.81rem;
+            margin-top: 3px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .btn-cyan {
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-dark {
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid #334155;
+        }
+        .btn-amber {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-green {
+            background: linear-gradient(90deg, #10b981, #059669);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-purple {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            color: #fff;
+            font-weight: 700;
+        }
+        .btn-action:hover { opacity: 0.92; }
+
+        .status-bar {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+        }
+        .status-pills, .control-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .status-chip {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 4px 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+        .chip-ok { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; }
+        .chip-warn { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+
+        .select-input, .month-input {
+            background: #061623;
+            color: #00f2fe;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .profile-banner {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(6, 22, 35, 0.98));
+            border: 1px solid #00f2fe;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .profile-details h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .profile-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: #cbd5e1;
+        }
+        .meta-tag {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .kpi-card {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        .kpi-card.c-cyan { border-top: 4px solid #00f2fe; }
+        .kpi-card.c-green { border-top: 4px solid #10b981; }
+        .kpi-card.c-amber { border-top: 4px solid #f59e0b; }
+        .kpi-card.c-red { border-top: 4px solid #ef4444; }
+
+        .kpi-label {
+            font-size: 0.71rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .kpi-val {
+            font-size: 1.62rem;
+            font-weight: 900;
+            margin: 6px 0 4px;
+            color: #fff;
+        }
+        .kpi-sub { font-size: 0.73rem; color: #cbd5e1; }
+
+        .section-panel {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .section-header h2 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #00f2fe;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-note { font-size: 0.76rem; color: #94a3b8; }
+
+        .periods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .period-card {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .period-card.st-paid-card { border-top: 4px solid #10b981; }
+        .period-card.st-partial-card { border-top: 4px solid #f59e0b; }
+        .period-card.st-unpaid-card { border-top: 4px solid #ef4444; }
+        .period-card.st-zero-card { border-top: 4px solid #475569; opacity: 0.85; }
+
+        .period-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .period-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .badge-pay {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+        }
+        .bp-paid { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5); }
+        .bp-partial { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+        .bp-unpaid { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+        .bp-none { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid #475569; }
+
+        .period-dates {
+            font-size: 0.73rem;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+        .period-stats {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 9px 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            font-size: 0.73rem;
+            margin-bottom: 10px;
+        }
+        .period-stats div span {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.64rem;
+        }
+        .period-stats div strong {
+            font-size: 0.82rem;
+            color: #fff;
+        }
+
+        .period-actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+        .btn-mini {
+            border: none;
+            border-radius: 7px;
+            padding: 6px 9px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex: 1;
+            justify-content: center;
+        }
+        .btn-remind { background: rgba(245, 158, 11, 0.18); border: 1px solid #f59e0b; color: #fbbf24; }
+        .btn-slip { background: #1e293b; border: 1px solid #475569; color: #e2e8f0; }
+
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.79rem;
+        }
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+        }
+        th {
+            background: rgba(0, 242, 254, 0.08);
+            color: #00f2fe;
+            font-size: 0.69rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+        }
+        .form-group { margin-bottom: 10px; }
+        .form-group label {
+            display: block;
+            font-size: 0.73rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .form-group select, .form-group textarea {
+            width: 100%;
+            background: #061623;
+            border: 1px solid #44535e;
+            color: #fff;
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 0.8rem;
+            outline: none;
+        }
+        .form-group textarea {
+            min-height: 92px;
+            resize: vertical;
+        }
+
+        .feed-list {
+            max-height: 290px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .feed-item {
+            background: #061623;
+            border: 1px solid #1e293b;
+            border-left: 3px solid #10b981;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 0.77rem;
+        }
+        .feed-item.rem { border-left-color: #f59e0b; }
+        .feed-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            margin-bottom: 3px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 8, 15, 0.84);
+            z-index: 95;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            width: 100%;
+            max-width: 540px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 0 32px rgba(0, 242, 254, 0.35);
+        }
+        .payslip-sheet {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        .payslip-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #1e293b;
+        }
+
+        @media print {
+            .no-print, .scrolling-container, .scrolling-footer { display: none !important; }
+            body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+            .app-shell { border: none; box-shadow: none; background: #fff; color: #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ WORKER PERSONAL PAYROLL &amp; PAYMENT TRACKER • CHECK PAID WEEKS / MONTHS • VIEW REMAINING BALANCE • SEND POLITE REMINDER TO ADMIN • Cell: 0573 999 200</div>
+    </div>
+
+    <div class="app-shell">
+        <div class="top-header">
+            <div class="header-left">
+                <h1><i class="fa-solid fa-wallet"></i> <span id="pageMainTitle">My Personal Worker Payroll</span></h1>
+                <p id="pageSubTitle">Personalized Pay Schedule, Paid Status &amp; Remaining Balance • Synced with Database...</p>
+            </div>
+
+            <div class="header-right no-print">
+                <div class="spinning-badge" title="Worker Payroll Profile">
+                    <span class="badge-sub">Worker</span>
+                    <span class="badge-main" id="spinningWorkerBadge">Staff</span>
+                </div>
+                <button type="button" class="btn-action btn-cyan" id="syncBtn" onclick="syncWorkerPayroll()">
+                    <i class="fa-solid fa-rotate"></i> Sync Messages
+                </button>
+                <button type="button" class="btn-action btn-dark" onclick="exportPersonalCsv()">
+                    <i class="fa-solid fa-file-csv"></i> Export CSV
+                </button>
+                <button type="button" class="btn-action btn-dark" onclick="window.print()">
+                    <i class="fa-solid fa-print"></i> Print
+                </button>
+                <button type="button" class="btn-action btn-amber" onclick="window.location.href='index.html'">
+                    <i class="fa-solid fa-house"></i> Portal Menu
+                </button>
+            </div>
+        </div>
+
+        <div class="status-bar no-print">
+            <div class="status-pills">
+                <span class="status-chip chip-warn" id="syncChip">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> <span id="syncStatusText">Reading Data from Database &amp; Messages...</span>
+                </span>
+                <span class="status-chip" id="payMsgCountChip">
+                    <i class="fa-solid fa-envelope-circle-check" style="color:#34d399;"></i> <span id="payMsgCountText">0 PAYROLL PAID messages matched</span>
+                </span>
+            </div>
+
+            <div class="control-bar">
+                <span id="workerSwitcherWrap" style="display:inline-flex; align-items:center; gap:6px;">
+                    <label style="color:#94a3b8; font-weight:600;">Worker:</label>
+                    <select id="workerSelect" class="select-input" onchange="onWorkerChange()">
+                        <option value="chanda-cephas">Chanda Cephas (Weekly)</option>
+                        <option value="chongo-james">Chongo James (Weekly)</option>
+                        <option value="kabange-george">Kabange George (Monthly)</option>
+                        <option value="mwansa-royd">Mwansa Royd (Monthly)</option>
+                    </select>
+                </span>
+                <label style="color:#94a3b8; font-weight:600;" id="periodPickerLabel">Month:</label>
+                <input type="month" id="monthPicker" class="month-input" onchange="rebuildPersonalSchedule()">
+                <select id="yearPicker" class="select-input" style="display:none;" onchange="rebuildPersonalSchedule()"></select>
+            </div>
+        </div>
+
+        <div class="profile-banner">
+            <div class="profile-details">
+                <h2><i class="fa-solid fa-id-badge" style="color:#00f2fe;"></i> <span id="bannerWorkerName">Worker Name</span></h2>
+                <div class="profile-meta" id="bannerWorkerMeta"></div>
+            </div>
+            <div style="text-align:right;">
+                <div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">Commission Rate</div>
+                <div style="font-size:1.35rem; font-weight:900; color:#34d399;">30% Worker Share</div>
+                <div style="font-size:0.72rem; color:#fbbf24;" id="bannerScheduleNote">Schedule Info</div>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card c-cyan">
+                <div class="kpi-label"><span>Total Commission Earned</span><i class="fa-solid fa-coins" style="color:#00f2fe;"></i></div>
+                <div class="kpi-val">K<span id="kpiTotalEarned">0.00</span></div>
+                <div class="kpi-sub" id="kpiEarnedSub">From recorded transactions</div>
+            </div>
+            <div class="kpi-card c-green">
+                <div class="kpi-label"><span>Total Paid By Admin</span><i class="fa-solid fa-circle-check" style="color:#10b981;"></i></div>
+                <div class="kpi-val" style="color:#34d399;">K<span id="kpiTotalPaid">0.00</span></div>
+                <div class="kpi-sub" id="kpiPaidSub">Confirmed via PAYROLL PAID notes</div>
+            </div>
+            <div class="kpi-card c-red">
+                <div class="kpi-label"><span>Remaining Balance Due</span><i class="fa-solid fa-hourglass-half" style="color:#ef4444;"></i></div>
+                <div class="kpi-val" style="color:#fca5a5;">K<span id="kpiTotalBalance">0.00</span></div>
+                <div class="kpi-sub" id="kpiBalanceSub">Unpaid &amp; partial balances</div>
+            </div>
+            <div class="kpi-card c-amber">
+                <div class="kpi-label"><span id="kpiPeriodsTitle">Paid / Unpaid Periods</span><i class="fa-solid fa-list-check" style="color:#f59e0b;"></i></div>
+                <div class="kpi-val" id="kpiPeriodRatio">0 / 0</div>
+                <div class="kpi-sub" id="kpiPeriodSub">Period payment completion</div>
+            </div>
+        </div>
+
+        <div class="section-panel">
+            <div class="section-header">
+                <div>
+                    <h2><i class="fa-solid fa-calendar-check"></i> <span id="scheduleSectionTitle">Weekly Payment Breakdown</span></h2>
+                    <div class="section-note" id="scheduleSectionNote">Shows only your assigned payment cycle, marking Paid, Partly Paid, or Unpaid with exact remaining balances.</div>
+                </div>
+            </div>
+
+            <div class="periods-grid" id="periodCardsContainer"></div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th id="colPeriodHeader">Week / Period</th>
+                            <th>Date Window</th>
+                            <th>Payday</th>
+                            <th>Gross Sales</th>
+                            <th id="colTargetHeader">Target / Rate</th>
+                            <th>Commission Due</th>
+                            <th>Paid By Admin</th>
+                            <th>Remaining Balance</th>
+                            <th>Status</th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="periodTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div class="section-panel no-print">
+                <div class="section-header">
+                    <div>
+                        <h2><i class="fa-solid fa-paper-plane"></i> Send Polite Payment / Balance Reminder to Admin</h2>
+                        <div class="section-note">Select an unpaid or partly paid period to politely remind Mr. Katongo via messages.</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Unpaid / Partly Paid Period</label>
+                    <select id="reminderPeriodSelect" onchange="prefillPoliteReminder()"></select>
+                </div>
+
+                <div class="form-group">
+                    <label>Polite Message to Admin (Mr. Katongo)</label>
+                    <textarea id="reminderMessageInput" placeholder="Good day Boss, I am politely following up on my unpaid balance..."></textarea>
+                </div>
+
+                <button type="button" class="btn-action btn-amber" id="sendReminderBtn" onclick="sendPoliteReminderToAdmin()">
+                    <i class="fa-solid fa-bell"></i> Send Polite Reminder to Admin
+                </button>
+                <div id="reminderFeedback" style="font-size:0.76rem; margin-top:8px; display:none;"></div>
+            </div>
+
+            <div class="section-panel">
+                <div class="section-header">
+                    <div>
+                        <h2><i class="fa-solid fa-envelope-open-text"></i> My PAYROLL PAID Receipts &amp; Admin Notices</h2>
+                        <div class="section-note">Live feed of <code>PAYROLL PAID</code> records from the Google Sheets <code>messages</code> tab.</div>
+                    </div>
+                </div>
+                <div class="feed-list" id="payrollMessagesFeed">
+                    <div class="feed-item">Syncing PAYROLL PAID messages from Database...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="payslipModal" onclick="if(event.target===this) closePayslipModal()">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid #1e293b; padding-bottom:10px;">
+                <h3 style="color:#00f2fe; font-size:1.05rem;"><i class="fa-solid fa-file-invoice-dollar"></i> Personal Worker Statement</h3>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-action btn-cyan" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+                    <button type="button" class="btn-action btn-dark" onclick="closePayslipModal()"><i class="fa-solid fa-xmark"></i> Close</button>
+                </div>
+            </div>
+            <div id="payslipBody"></div>
+        </div>
+    </div>
+
+    <div class="scrolling-footer no-print">
+        <div class="scrolling-text">Prepared by Mr. Katongo • SMART-KATZ BARBER SHOP &amp; COMPUTER SERVICES • Worker Personal Payroll &amp; Balance Statement • Prepared by Mr. Katongo</div>
+    </div>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+        const TX_CACHE_KEY = "worker_sheet_transactions_cache_v1";
+        const MSG_CACHE_KEY = "smart_katz_messages_cache_v1";
+
+        const WORKERS = {
+            "chanda-cephas": {
+                id: "chanda-cephas",
+                name: "Chanda Cephas",
+                aliases: ["chanda cephas", "chanda", "cephas"],
+                department: "Barber / Operations",
+                frequency: "WEEKLY",
+                cycleLabel: "Friday → Thursday",
+                paydayLabel: "Every Thursday",
+                weeklyTarget: 500.00,
+                targetReward: 150.00,
+                rate: 0.30
+            },
+            "chongo-james": {
+                id: "chongo-james",
+                name: "Chongo James",
+                aliases: ["chongo james", "chongo", "james"],
+                department: "Barber / Operations",
+                frequency: "WEEKLY",
+                cycleLabel: "Monday → Sunday",
+                paydayLabel: "Every Sunday",
+                weeklyTarget: 500.00,
+                targetReward: 150.00,
+                rate: 0.30
+            },
+            "kabange-george": {
+                id: "kabange-george",
+                name: "Kabange George",
+                aliases: ["kabange george", "george kabange", "kabange", "george"],
+                department: "Computer Services",
+                frequency: "MONTHLY",
+                cycleLabel: "1st → End of Month",
+                paydayLabel: "1st of Next Month",
+                weeklyTarget: 0,
+                targetReward: 0,
+                rate: 0.30
+            },
+            "mwansa-royd": {
+                id: "mwansa-royd",
+                name: "Mwansa Royd",
+                aliases: ["mwansa royd", "royd mwansa", "mwansa", "royd"],
+                department: "Barber Shop",
+                frequency: "MONTHLY",
+                cycleLabel: "1st → End of Month",
+                paydayLabel: "1st of Next Month",
+                weeklyTarget: 0,
+                targetReward: 0,
+                rate: 0.30
+            }
+        };
+
+        let activeWorkerId = "chanda-cephas";
+        let allTransactions = [];
+        let allMessages = [];
+        let parsedPayReceipts = [];
+        let periodRows = [];
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatIso(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function parseLocalDate(isoStr) {
+            const parts = String(isoStr || '').slice(0, 10).split('-').map(Number);
+            if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+                return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+            }
+            return new Date();
+        }
+
+        function normalizeDateIso(raw) {
+            if (!raw) return '';
+            if (raw instanceof Date && !isNaN(raw.getTime())) return formatIso(raw);
+            const s = String(raw).trim();
+            const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (m) return m[1];
+            const parsed = new Date(s);
+            return !isNaN(parsed.getTime()) ? formatIso(parsed) : s.slice(0, 10);
+        }
+
+        function resolveWorkerIdFromName(rawName) {
+            const clean = String(rawName || '')
+                .replace(/^barber_|^admin_/i, '')
+                .replace(/_/g, ' ')
+                .trim()
+                .toLowerCase();
+            if (!clean) return null;
+            for (const key of Object.keys(WORKERS)) {
+                if (WORKERS[key].aliases.some(a => clean === a || clean.includes(a))) {
+                    return key;
+                }
+            }
+            return null;
+        }
+
+        function initWorkerContext() {
+            const sessionName = sessionStorage.getItem('current_worker_name') || '';
+            const sessionKey = sessionStorage.getItem('current_worker_key') || '';
+            const role = (sessionStorage.getItem('current_user_role') || '').toLowerCase();
+
+            const matchedId = resolveWorkerIdFromName(sessionName) || resolveWorkerIdFromName(sessionKey);
+            const selectEl = document.getElementById('workerSelect');
+
+            if (matchedId) {
+                activeWorkerId = matchedId;
+                selectEl.value = matchedId;
+                if (role !== 'admin') {
+                    document.getElementById('workerSwitcherWrap').style.display = 'none';
+                }
+            } else {
+                activeWorkerId = selectEl.value;
+            }
+
+            const now = new Date();
+            document.getElementById('monthPicker').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+            const yearSelect = document.getElementById('yearPicker');
+            const curYear = now.getFullYear();
+            yearSelect.innerHTML = [curYear - 1, curYear, curYear + 1]
+                .map(y => `<option value="${y}" ${y === curYear ? 'selected' : ''}>${y}</option>`)
+                .join('');
+        }
+
+        function onWorkerChange() {
+            activeWorkerId = document.getElementById('workerSelect').value;
+            rebuildPersonalSchedule();
+        }
+
+        // Parse messages such as:
+        // "PAYROLL PAID (Mwansa Royd): K2.40 paid for period 2026-12-01 to 2026-12-31 (Payday: 2027-01-01)."
+        // "PAYROLL PAID (Chongo James): K24.30 paid for period 2026-11-30 to 2026-12-06 (Payday: 2026-12-06)."
+        function extractPayrollPaidReceipts(messagesList) {
+            const receipts = [];
+            const regex = /PAYROLL\s+PAID\s*\(([^)]+)\)\s*:\s*K\s*([0-9]+(?:\.[0-9]+)?)\s*paid\s+for\s+period\s+(\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})(?:\s*\(Payday:\s*(\d{4}-\d{2}-\d{2})\))?/i;
+
+            (messagesList || []).forEach((msgObj, idx) => {
+                const rawText = typeof msgObj === 'string'
+                    ? msgObj
+                    : String(msgObj.message || msgObj.text || msgObj.body || '');
+                const m = rawText.match(regex);
+                if (!m) return;
+
+                const recipient = m[1].trim();
+                const amount = parseFloat(m[2]);
+                const startIso = m[3];
+                const endIso = m[4];
+                const paydayIso = m[5] || endIso;
+                const workerId = resolveWorkerIdFromName(recipient);
+
+                if (!isNaN(amount) && workerId) {
+                    receipts.push({
+                        id: msgObj.id || `paid-msg-${idx}`,
+                        workerId,
+                        recipient,
+                        amount,
+                        startIso,
+                        endIso,
+                        paydayIso,
+                        timestamp: msgObj.timestamp || msgObj.date || msgObj.createdAt || '',
+                        rawMessage: rawText
+                    });
+                }
+            });
+
+            return receipts;
+        }
+
+        // Generate all pay weeks belonging to a selected YYYY-MM month for a weekly worker
+        function buildWeeksForMonth(year, monthIndex, profile) {
+            const monthStart = new Date(year, monthIndex, 1, 12, 0, 0);
+            const monthEnd = new Date(year, monthIndex + 1, 0, 12, 0, 0);
+
+            // Chanda Cephas starts Friday (5); Chongo James starts Monday (1)
+            const startDow = profile.id === "chanda-cephas" ? 5 : 1;
+
+            let cursor = new Date(monthStart);
+            const diff = (cursor.getDay() - startDow + 7) % 7;
+            cursor.setDate(cursor.getDate() - diff);
+
+            const weeks = [];
+            let weekNum = 1;
+            while (cursor <= monthEnd) {
+                const wStart = new Date(cursor);
+                const wEnd = new Date(cursor);
+                wEnd.setDate(wStart.getDate() + 6);
+
+                // Include week if its payday (wEnd) falls in this month OR majority of days overlap this month
+                const overlapsMonth = (wEnd >= monthStart && wStart <= monthEnd);
+                if (overlapsMonth) {
+                    weeks.push({
+                        label: `Week ${weekNum}`,
+                        startIso: formatIso(wStart),
+                        endIso: formatIso(wEnd),
+                        paydayIso: formatIso(wEnd)
+                    });
+                    weekNum++;
+                }
+                cursor.setDate(cursor.getDate() + 7);
+            }
+            return weeks;
+        }
+
+        // Generate all 12 calendar months of a selected year for a monthly worker
+        function buildMonthsForYear(year) {
+            const months = [];
+            for (let m = 0; m < 12; m++) {
+                const firstDay = new Date(year, m, 1, 12, 0, 0);
+                const lastDay = new Date(year, m + 1, 0, 12, 0, 0);
+                const nextFirst = new Date(year, m + 1, 1, 12, 0, 0);
+                months.push({
+                    label: firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+                    startIso: formatIso(firstDay),
+                    endIso: formatIso(lastDay),
+                    paydayIso: formatIso(nextFirst)
+                });
+            }
+            return months;
+        }
+
+        function matchesWorkerTx(tx, profile) {
+            const raw = String(tx.workerName || tx.worker || tx.workerKey || tx.username || '')
+                .replace(/^barber_|^admin_/i, '')
+                .replace(/_/g, ' ')
+                .trim()
+                .toLowerCase();
+            if (!raw) return false;
+            return profile.aliases.some(alias => raw === alias || raw.includes(alias));
+        }
+
+        function getPaidAmountForPeriod(workerId, startIso, endIso) {
+            // Sum all PAYROLL PAID messages matching this worker and overlapping/matching period
+            const matched = parsedPayReceipts.filter(r =>
+                r.workerId === workerId &&
+                r.startIso <= endIso &&
+                r.endIso >= startIso
+            );
+            const sum = matched.reduce((acc, r) => acc + r.amount, 0);
+            return {
+                paidAmount: Number(sum.toFixed(2)),
+                receipts: matched
+            };
+        }
+
+        function rebuildPersonalSchedule() {
+            const profile = WORKERS[activeWorkerId] || WORKERS["chanda-cephas"];
+            const isWeekly = profile.frequency === "WEEKLY";
+
+            // Toggle Month vs Year picker depending on whether worker is Weekly or Monthly
+            document.getElementById('periodPickerLabel').innerText = isWeekly ? "Month:" : "Year:";
+            document.getElementById('monthPicker').style.display = isWeekly ? "inline-block" : "none";
+            document.getElementById('yearPicker').style.display = isWeekly ? "none" : "inline-block";
+
+            // Update header & profile banner
+            document.getElementById('pageMainTitle').innerText = `${profile.name} — Personal Payroll`;
+            document.getElementById('pageSubTitle').innerText = isWeekly
+                ? `Weekly Payment Schedule (${profile.cycleLabel} • Paid ${profile.paydayLabel}) • Target K500 = K150 (30%)`
+                : `Monthly Payment Schedule (${profile.cycleLabel} • Paid ${profile.paydayLabel}) • 30% Commission`;
+            document.getElementById('spinningWorkerBadge').innerText = profile.name;
+            document.getElementById('bannerWorkerName').innerText = profile.name;
+            document.getElementById('bannerScheduleNote').innerText = isWeekly
+                ? `${profile.cycleLabel} • Paid ${profile.paydayLabel}`
+                : `Monthly • Paid on 1st of Next Month`;
+
+            document.getElementById('bannerWorkerMeta').innerHTML = `
+                <span class="meta-tag"><i class="fa-solid fa-briefcase" style="color:#00f2fe;"></i> ${escapeHtml(profile.department)}</span>
+                <span class="meta-tag"><i class="fa-solid fa-clock" style="color:#fbbf24;"></i> ${profile.frequency} Pay Cycle</span>
+                <span class="meta-tag"><i class="fa-solid fa-calendar-day" style="color:#34d399;"></i> Payday: ${escapeHtml(profile.paydayLabel)}</span>
+                ${isWeekly ? '<span class="meta-tag"><i class="fa-solid fa-bullseye" style="color:#a78bfa;"></i> Weekly Target: K500.00 → K150.00</span>' : ''}
+            `;
+
+            document.getElementById('scheduleSectionTitle').innerText = isWeekly
+                ? `Weekly Payments Breakdown (${document.getElementById('monthPicker').value})`
+                : `Monthly Payments Breakdown (${document.getElementById('yearPicker').value})`;
+            document.getElementById('scheduleSectionNote').innerText = isWeekly
+                ? `Showing only weekly schedules (${profile.cycleLabel}) for ${profile.name}. Paid weeks are marked Paid; partial payments show Remaining Balance.`
+                : `Showing only monthly schedules (paid on the 1st of the following month) for ${profile.name}.`;
+            document.getElementById('colPeriodHeader').innerText = isWeekly ? "Week" : "Month";
+            document.getElementById('colTargetHeader').innerText = isWeekly ? "Weekly Target (K500)" : "Commission Rate";
+
+            let rawPeriods = [];
+            if (isWeekly) {
+                const [yStr, mStr] = (document.getElementById('monthPicker').value || formatIso(new Date()).slice(0, 7)).split('-');
+                rawPeriods = buildWeeksForMonth(Number(yStr), Number(mStr) - 1, profile);
+            } else {
+                const yr = Number(document.getElementById('yearPicker').value || new Date().getFullYear());
+                rawPeriods = buildMonthsForYear(yr);
+            }
+
+            periodRows = rawPeriods.map(p => {
+                const txs = allTransactions.filter(tx => {
+                    if (!matchesWorkerTx(tx, profile)) return false;
+                    const d = normalizeDateIso(tx.date || tx.entryDate || tx.timestamp);
+                    return d && d >= p.startIso && d <= p.endIso;
+                });
+
+                const gross = Number(txs.reduce((s, tx) => {
+                    const n = parseFloat(String(tx.amount || tx.gross || 0).replace(/[^0-9.-]/g, ''));
+                    return s + (isNaN(n) ? 0 : n);
+                }, 0).toFixed(2));
+
+                const commissionDue = Number((gross * profile.rate).toFixed(2));
+                const hitTarget = isWeekly ? (gross >= profile.weeklyTarget - 0.005) : (gross > 0);
+                const { paidAmount, receipts } = getPaidAmountForPeriod(profile.id, p.startIso, p.endIso);
+                const remainingBalance = Math.max(0, Number((commissionDue - paidAmount).toFixed(2)));
+
+                let statusCode = "NO_EARNINGS";
+                let statusLabel = "No Sales Yet";
+                if (commissionDue <= 0 && paidAmount <= 0) {
+                    statusCode = "NO_EARNINGS";
+                    statusLabel = "No Earnings";
+                } else if (remainingBalance <= 0.009 && paidAmount > 0) {
+                    statusCode = "PAID";
+                    statusLabel = "Paid";
+                } else if (paidAmount > 0 && remainingBalance > 0.009) {
+                    statusCode = "PARTIAL";
+                    statusLabel = "Partly Paid";
+                } else {
+                    statusCode = "UNPAID";
+                    statusLabel = "Unpaid";
+                }
+
+                return {
+                    ...p,
+                    profile,
+                    txCount: txs.length,
+                    gross,
+                    commissionDue,
+                    hitTarget,
+                    paidAmount,
+                    remainingBalance,
+                    receipts,
+                    statusCode,
+                    statusLabel
+                };
+            });
+
+            // KPI summaries
+            const totalEarned = periodRows.reduce((s, r) => s + r.commissionDue, 0);
+            const totalPaid = periodRows.reduce((s, r) => s + r.paidAmount, 0);
+            const totalBalance = periodRows.reduce((s, r) => s + r.remainingBalance, 0);
+            const activePeriods = periodRows.filter(r => r.commissionDue > 0 || r.paidAmount > 0);
+            const fullyPaidCount = activePeriods.filter(r => r.statusCode === "PAID").length;
+
+            document.getElementById('kpiTotalEarned').innerText = totalEarned.toFixed(2);
+            document.getElementById('kpiEarnedSub').innerText = isWeekly ? "30% of weekly sales" : "30% of monthly sales";
+            document.getElementById('kpiTotalPaid').innerText = totalPaid.toFixed(2);
+            document.getElementById('kpiPaidSub').innerText = `From ${parsedPayReceipts.filter(r => r.workerId === profile.id).length} PAYROLL PAID message(s)`;
+            document.getElementById('kpiTotalBalance').innerText = totalBalance.toFixed(2);
+            document.getElementById('kpiBalanceSub').innerText = totalBalance > 0 ? "Action: Polite reminder available" : "All earned periods settled";
+            document.getElementById('kpiPeriodsTitle').innerText = isWeekly ? "Paid Weeks" : "Paid Months";
+            document.getElementById('kpiPeriodRatio').innerText = `${fullyPaidCount} / ${activePeriods.length}`;
+            document.getElementById('kpiPeriodSub').innerText = isWeekly ? "Weeks with earnings settled" : "Months with earnings settled";
+
+            renderPeriodCards();
+            renderPeriodTable();
+            populateReminderDropdown();
+            renderWorkerMessagesFeed();
+        }
+
+        function renderPeriodCards() {
+            const container = document.getElementById('periodCardsContainer');
+            container.innerHTML = periodRows.map((r, idx) => {
+                let cardCls = "st-zero-card";
+                let badgeHtml = `<span class="badge-pay bp-none"><i class="fa-regular fa-circle"></i> ${r.statusLabel}</span>`;
+                if (r.statusCode === "PAID") {
+                    cardCls = "st-paid-card";
+                    badgeHtml = `<span class="badge-pay bp-paid"><i class="fa-solid fa-circle-check"></i> Paid</span>`;
+                } else if (r.statusCode === "PARTIAL") {
+                    cardCls = "st-partial-card";
+                    badgeHtml = `<span class="badge-pay bp-partial"><i class="fa-solid fa-circle-half-stroke"></i> Partly Paid</span>`;
+                } else if (r.statusCode === "UNPAID") {
+                    cardCls = "st-unpaid-card";
+                    badgeHtml = `<span class="badge-pay bp-unpaid"><i class="fa-solid fa-clock"></i> Unpaid</span>`;
+                }
+
+                const remindBtn = (r.statusCode === "UNPAID" || r.statusCode === "PARTIAL")
+                    ? `<button type="button" class="btn-mini btn-remind" onclick="quickSelectReminder(${idx})"><i class="fa-solid fa-bell"></i> Remind Admin</button>`
+                    : '';
+
+                return `
+                    <div class="period-card ${cardCls}">
+                        <div>
+                            <div class="period-head">
+                                <span class="period-title">${escapeHtml(r.label)}</span>
+                                ${badgeHtml}
+                            </div>
+                            <div class="period-dates">${r.startIso} → ${r.endIso} • Payday: <strong>${r.paydayIso}</strong></div>
+
+                            <div class="period-stats">
+                                <div><span>Gross Sales</span><strong>K${r.gross.toFixed(2)}</strong></div>
+                                <div><span>Commission (30%)</span><strong style="color:#00f2fe;">K${r.commissionDue.toFixed(2)}</strong></div>
+                                <div><span>Paid By Admin</span><strong style="color:#34d399;">K${r.paidAmount.toFixed(2)}</strong></div>
+                                <div><span>Remaining Balance</span><strong style="color:${r.remainingBalance > 0 ? '#fca5a5' : '#cbd5e1'};">K${r.remainingBalance.toFixed(2)}</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="period-actions no-print">
+                            ${remindBtn}
+                            <button type="button" class="btn-mini btn-slip" onclick="openStatementModal(${idx})">
+                                <i class="fa-solid fa-file-invoice"></i> Statement
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPeriodTable() {
+            const tbody = document.getElementById('periodTableBody');
+            tbody.innerHTML = periodRows.map((r, idx) => {
+                const isWeekly = r.profile.frequency === "WEEKLY";
+                const targetInfo = isWeekly
+                    ? (r.hitTarget ? '<span style="color:#34d399; font-weight:700;">Hit K500 (K150+)</span>' : `K${r.gross.toFixed(2)} / K500`)
+                    : '30% Monthly';
+
+                let badgeHtml = `<span class="badge-pay bp-none">No Earnings</span>`;
+                if (r.statusCode === "PAID") badgeHtml = `<span class="badge-pay bp-paid">Paid</span>`;
+                else if (r.statusCode === "PARTIAL") badgeHtml = `<span class="badge-pay bp-partial">Partly Paid</span>`;
+                else if (r.statusCode === "UNPAID") badgeHtml = `<span class="badge-pay bp-unpaid">Unpaid</span>`;
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(r.label)}</strong></td>
+                        <td>${r.startIso} to ${r.endIso}</td>
+                        <td>${r.paydayIso}</td>
+                        <td>K${r.gross.toFixed(2)}</td>
+                        <td>${targetInfo}</td>
+                        <td style="color:#00f2fe; font-weight:700;">K${r.commissionDue.toFixed(2)}</td>
+                        <td style="color:#34d399; font-weight:700;">K${r.paidAmount.toFixed(2)}</td>
+                        <td style="color:${r.remainingBalance > 0 ? '#fca5a5' : '#cbd5e1'}; font-weight:800;">K${r.remainingBalance.toFixed(2)}</td>
+                        <td>${badgeHtml}</td>
+                        <td class="no-print" style="white-space:nowrap;">
+                            ${(r.statusCode === "UNPAID" || r.statusCode === "PARTIAL")
+                                ? `<button type="button" class="btn-action btn-amber" style="padding:4px 8px; font-size:0.7rem;" onclick="quickSelectReminder(${idx})"><i class="fa-solid fa-bell"></i> Remind</button>`
+                                : ''}
+                            <button type="button" class="btn-action btn-dark" style="padding:4px 8px; font-size:0.7rem;" onclick="openStatementModal(${idx})">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function populateReminderDropdown() {
+            const select = document.getElementById('reminderPeriodSelect');
+            const dueList = periodRows
+                .map((r, idx) => ({ r, idx }))
+                .filter(x => x.r.statusCode === "UNPAID" || x.r.statusCode === "PARTIAL");
+
+            if (!dueList.length) {
+                select.innerHTML = '<option value="">No unpaid or partly paid periods in this view</option>';
+                document.getElementById('reminderMessageInput').value =
+                    `Good day Boss, thank you — all my commissions for the current schedule are up to date.`;
+                return;
+            }
+
+            select.innerHTML = dueList.map(({ r, idx }) =>
+                `<option value="${idx}">${r.label} (${r.startIso} to ${r.endIso}) — ${r.statusLabel} | Balance: K${r.remainingBalance.toFixed(2)}</option>`
+            ).join('');
+            prefillPoliteReminder();
+        }
+
+        function quickSelectReminder(idx) {
+            const select = document.getElementById('reminderPeriodSelect');
+            select.value = String(idx);
+            prefillPoliteReminder();
+            document.getElementById('reminderMessageInput').focus();
+            document.getElementById('reminderMessageInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function prefillPoliteReminder() {
+            const select = document.getElementById('reminderPeriodSelect');
+            const idx = Number(select.value);
+            const r = periodRows[idx];
+            if (!r) return;
+
+            if (r.statusCode === "PARTIAL") {
+                document.getElementById('reminderMessageInput').value =
+                    `Good day Boss, I am politely following up on my ${r.label} (${r.startIso} to ${r.endIso}) payment. Out of K${r.commissionDue.toFixed(2)} earned, K${r.paidAmount.toFixed(2)} was paid, leaving a remaining balance of K${r.remainingBalance.toFixed(2)}. Thank you.`;
+            } else {
+                document.getElementById('reminderMessageInput').value =
+                    `Good day Boss, I am politely reminding you about my unpaid ${r.label} (${r.startIso} to ${r.endIso}) commission of K${r.commissionDue.toFixed(2)} (Payday: ${r.paydayIso}). Thank you.`;
+            }
+        }
+
+        async function sendPoliteReminderToAdmin() {
+            const profile = WORKERS[activeWorkerId];
+            const msgText = (document.getElementById('reminderMessageInput').value || '').trim();
+            const btn = document.getElementById('sendReminderBtn');
+            const fb = document.getElementById('reminderFeedback');
+
+            if (!msgText) {
+                alert("Please enter a polite message before sending.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending to Admin...';
+
+            try {
+                await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "send_admin_note",
+                        workerKey: profile.name,
+                        workerName: profile.name,
+                        senderName: profile.name,
+                        senderRole: "worker",
+                        messageType: "Reminder",
+                        confidential: true,
+                        message: msgText
+                    })
+                });
+
+                allMessages.push({
+                    senderName: profile.name,
+                    messageType: "Reminder",
+                    message: msgText,
+                    timestamp: new Date().toLocaleString()
+                });
+                try { localStorage.setItem(MSG_CACHE_KEY, JSON.stringify(allMessages)); } catch (_) {}
+
+                fb.style.display = "block";
+                fb.style.color = "#34d399";
+                fb.innerText = "Polite reminder sent to Mr. Katongo.";
+                renderWorkerMessagesFeed();
+            } catch (err) {
+                fb.style.display = "block";
+                fb.style.color = "#fca5a5";
+                fb.innerText = "Could not reach Database right now. Please try again when online.";
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-bell"></i> Send Polite Reminder to Admin';
+            }
+        }
+
+        function renderWorkerMessagesFeed() {
+            const profile = WORKERS[activeWorkerId];
+            const feed = document.getElementById('payrollMessagesFeed');
+            const myPaid = parsedPayReceipts.filter(r => r.workerId === profile.id);
+            const myReminders = allMessages.filter(m => {
+                const txt = String(m.message || '');
+                const sender = String(m.senderName || '');
+                return (sender.toLowerCase().includes(profile.name.toLowerCase()) ||
+                    txt.toLowerCase().includes(profile.name.toLowerCase())) &&
+                    !/PAYROLL\s+PAID/i.test(txt);
+            });
+
+            document.getElementById('payMsgCountText').innerText = `${myPaid.length} PAYROLL PAID receipt(s) matched`;
+
+            if (!myPaid.length && !myReminders.length) {
+                feed.innerHTML = `<div class="feed-item">No <code>PAYROLL PAID</code> messages found for ${escapeHtml(profile.name)} yet.</div>`;
+                return;
+            }
+
+            const paidHtml = myPaid.slice().reverse().map(r => `
+                <div class="feed-item">
+                    <div class="feed-top">
+                        <span><strong style="color:#34d399;">PAYROLL PAID</strong> • ${escapeHtml(r.startIso)} to ${escapeHtml(r.endIso)}</span>
+                        <span>Payday: ${escapeHtml(r.paydayIso)}</span>
+                    </div>
+                    <div>${escapeHtml(r.rawMessage)}</div>
+                </div>
+            `).join('');
+
+            const remHtml = myReminders.slice().reverse().slice(0, 10).map(m => `
+                <div class="feed-item rem">
+                    <div class="feed-top">
+                        <span><strong style="color:#fbbf24;">${escapeHtml(m.messageType || 'Reminder')}</strong> • ${escapeHtml(m.senderName || profile.name)}</span>
+                        <span>${escapeHtml(m.timestamp || '')}</span>
+                    </div>
+                    <div>${escapeHtml(m.message || '')}</div>
+                </div>
+            `).join('');
+
+            feed.innerHTML = paidHtml + remHtml;
+        }
+
+        function openStatementModal(idx) {
+            const r = periodRows[idx];
+            if (!r) return;
+
+            const receiptsList = r.receipts.length
+                ? r.receipts.map(rec => `<li>K${rec.amount.toFixed(2)} — ${escapeHtml(rec.rawMessage)}</li>`).join('')
+                : '<li>No PAYROLL PAID entries recorded yet for this period.</li>';
+
+            document.getElementById('payslipBody').innerHTML = `
+                <div class="payslip-sheet">
+                    <div style="text-align:center; border-bottom:1px solid #1e293b; padding-bottom:10px; margin-bottom:10px;">
+                        <strong style="color:#00f2fe; font-size:0.95rem;">SMART-KATZ BARBER SHOP &amp; COMPUTER SERVICES</strong><br>
+                        <span style="color:#94a3b8; font-size:0.72rem;">Prepared by Mr. Katongo • Worker Personal Payment Statement</span>
+                    </div>
+                    <div class="payslip-row"><span>Worker:</span><strong>${escapeHtml(r.profile.name)}</strong></div>
+                    <div class="payslip-row"><span>Period:</span><strong>${escapeHtml(r.label)} (${r.startIso} to ${r.endIso})</strong></div>
+                    <div class="payslip-row"><span>Payday:</span><strong>${r.paydayIso}</strong></div>
+                    <div class="payslip-row"><span>Gross Sales (${r.txCount} entries):</span><strong>K${r.gross.toFixed(2)}</strong></div>
+                    <div class="payslip-row"><span>30% Commission Earned:</span><strong style="color:#00f2fe;">K${r.commissionDue.toFixed(2)}</strong></div>
+                    <div class="payslip-row"><span>Paid By Admin:</span><strong style="color:#34d399;">K${r.paidAmount.toFixed(2)}</strong></div>
+                    <div class="payslip-row"><span>Remaining Balance:</span><strong style="color:${r.remainingBalance > 0 ? '#fca5a5' : '#34d399'};">K${r.remainingBalance.toFixed(2)}</strong></div>
+                    <div class="payslip-row"><span>Payment Status:</span><strong>${r.statusLabel}</strong></div>
+                    <div style="margin-top:10px; font-size:0.74rem; color:#cbd5e1;">
+                        <strong>Matched Data and Record Receipts:</strong>
+                        <ul style="margin-left:16px; margin-top:4px;">${receiptsList}</ul>
+                    </div>
+                </div>
+            `;
+            document.getElementById('payslipModal').classList.add('open');
+        }
+
+        function closePayslipModal() {
+            document.getElementById('payslipModal').classList.remove('open');
+        }
+
+        function exportPersonalCsv() {
+            const profile = WORKERS[activeWorkerId];
+            const rows = [['Worker', 'Period', 'Start', 'End', 'Payday', 'Gross_K', 'Commission_Due_K', 'Paid_K', 'Remaining_Balance_K', 'Status']];
+            periodRows.forEach(r => {
+                rows.push([
+                    profile.name, r.label, r.startIso, r.endIso, r.paydayIso,
+                    r.gross.toFixed(2), r.commissionDue.toFixed(2), r.paidAmount.toFixed(2),
+                    r.remainingBalance.toFixed(2), r.statusLabel
+                ]);
+            });
+            const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${profile.id}-personal-payroll.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function syncWorkerPayroll() {
+            const chip = document.getElementById('syncChip');
+            const statusText = document.getElementById('syncStatusText');
+            const btn = document.getElementById('syncBtn');
+            chip.className = "status-chip chip-warn";
+            statusText.innerText = "Syncing transactions & messages from Database...";
+            btn.disabled = true;
+
+            try {
+                const [txResp, msgResp] = await Promise.all([
+                    fetch(`${SCRIPT_API_URL}?action=fetch_all_transactions&_t=${Date.now()}`, { cache: "no-store", redirect: "follow" }),
+                    fetch(`${SCRIPT_API_URL}?action=fetch_admin_notes&_t=${Date.now()}`, { cache: "no-store", redirect: "follow" })
+                ]);
+
+                const txJson = JSON.parse(await txResp.text());
+                const msgJson = JSON.parse(await msgResp.text());
+
+                const txList = Array.isArray(txJson.data) ? txJson.data : (txJson.summary && Array.isArray(txJson.summary.transactions) ? txJson.summary.transactions : []);
+                const msgList = Array.isArray(msgJson.notes) ? msgJson.notes : (Array.isArray(msgJson.data) ? msgJson.data : (Array.isArray(msgJson.messages) ? msgJson.messages : []));
+
+                allTransactions = txList;
+                allMessages = msgList;
+
+                try {
+                    localStorage.setItem(TX_CACHE_KEY, JSON.stringify(allTransactions));
+                    localStorage.setItem(MSG_CACHE_KEY, JSON.stringify(allMessages));
+                } catch (_) {}
+
+                chip.className = "status-chip chip-ok";
+                statusText.innerText = `Live Data Entered • ${allTransactions.length} Tx • ${allMessages.length} Messages`;
+            } catch (_) {
+                allTransactions = JSON.parse(localStorage.getItem(TX_CACHE_KEY) || "[]");
+                allMessages = JSON.parse(localStorage.getItem(MSG_CACHE_KEY) || "[]");
+                chip.className = "status-chip chip-warn";
+                statusText.innerText = `Cached Mode • ${allTransactions.length} Tx • ${allMessages.length} Messages`;
+            } finally {
+                parsedPayReceipts = extractPayrollPaidReceipts(allMessages);
+                rebuildPersonalSchedule();
+                btn.disabled = false;
+            }
+        }
+
+        initWorkerContext();
+        rebuildPersonalSchedule();
+        syncWorkerPayroll();
+    </script>
+</body>
+</html>

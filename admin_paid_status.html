@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Paid, Partly Paid &amp; Unpaid Payroll Portal - SMART-KATZ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #061623;
+            color: #fff;
+            padding: 16px;
+            padding-top: 64px;
+            padding-bottom: 66px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes scrollText {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: #4f46e5;
+            color: #fff;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 60;
+            white-space: nowrap;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+        }
+        .scrolling-text {
+            display: inline-block;
+            animation: scrollText 18s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scrolling-footer {
+            width: 100%;
+            overflow: hidden;
+            background: #0a1118;
+            border-top: 1.5px solid #00f2fe;
+            color: #00f2fe;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 60;
+            white-space: nowrap;
+        }
+        .scrolling-footer .scrolling-text {
+            animation-duration: 20s;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        @keyframes spinBadge {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinning-badge {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            border: 2px dashed #00f2fe;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.16) 0%, rgba(10, 17, 24, 0.96) 72%);
+            box-shadow: 0 0 18px rgba(0, 242, 254, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6px;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .spinning-badge::before {
+            content: "";
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #f59e0b;
+            border-bottom-color: #00f2fe;
+            animation: spinBadge 8s linear infinite;
+            pointer-events: none;
+        }
+        .badge-sub {
+            font-size: 0.52rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #fbbf24;
+            font-weight: 700;
+        }
+        .badge-main {
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.15;
+            margin-top: 2px;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1340px;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 28px rgba(0, 242, 254, 0.3);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+        .header-left h1 {
+            font-size: 1.42rem;
+            font-weight: 800;
+            color: #00f2fe;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-left p {
+            color: #94a3b8;
+            font-size: 0.81rem;
+            margin-top: 3px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .btn-cyan {
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-dark {
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid #334155;
+        }
+        .btn-amber {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-green {
+            background: linear-gradient(90deg, #10b981, #059669);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-red {
+            background: linear-gradient(90deg, #ef4444, #b91c1c);
+            color: #fff;
+            font-weight: 700;
+        }
+        .btn-purple {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            color: #fff;
+            font-weight: 700;
+        }
+        .btn-action:hover { opacity: 0.92; }
+        .btn-action:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .status-bar {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+        }
+        .status-pills, .control-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .status-chip {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 4px 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+        .chip-ok { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; }
+        .chip-warn { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+        .chip-err { border-color: rgba(239, 68, 68, 0.65); color: #fca5a5; }
+
+        .date-input, .select-input {
+            background: #061623;
+            color: #00f2fe;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            outline: none;
+        }
+
+        /* PAYDAY ALERTS BANNER */
+        .alerts-banner {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(239, 68, 68, 0.12));
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+        .alerts-banner-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .alerts-banner-head h3 {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .alerts-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 10px;
+        }
+        .alert-pill-card {
+            background: #061623;
+            border: 1px solid #334155;
+            border-left: 4px solid #f59e0b;
+            border-radius: 9px;
+            padding: 10px 12px;
+            font-size: 0.75rem;
+        }
+        .alert-pill-card.overdue { border-left-color: #ef4444; }
+        .alert-pill-card.due-today { border-left-color: #f59e0b; }
+        .alert-pill-card.almost-due { border-left-color: #38bdf8; }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .kpi-card {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        .kpi-card.c-green { border-top: 4px solid #10b981; }
+        .kpi-card.c-amber { border-top: 4px solid #f59e0b; }
+        .kpi-card.c-red { border-top: 4px solid #ef4444; }
+        .kpi-card.c-cyan { border-top: 4px solid #00f2fe; }
+
+        .kpi-label {
+            font-size: 0.71rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .kpi-val {
+            font-size: 1.62rem;
+            font-weight: 900;
+            margin: 6px 0 4px;
+            color: #fff;
+        }
+        .kpi-sub { font-size: 0.73rem; color: #cbd5e1; }
+
+        .section-panel {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .section-panel.panel-paid { border-color: rgba(16, 185, 129, 0.55); }
+        .section-panel.panel-partial { border-color: rgba(245, 158, 11, 0.55); }
+        .section-panel.panel-unpaid { border-color: rgba(239, 68, 68, 0.55); }
+        .section-panel.panel-inbox { border-color: rgba(99, 102, 241, 0.6); }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .section-header h2 {
+            font-size: 1.06rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .h-green { color: #34d399; }
+        .h-amber { color: #fbbf24; }
+        .h-red { color: #fca5a5; }
+        .h-cyan { color: #00f2fe; }
+        .h-purple { color: #c4b5fd; }
+        .section-note { font-size: 0.76rem; color: #94a3b8; }
+
+        .cycle-split {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            gap: 16px;
+        }
+        @media (max-width: 540px) {
+            .cycle-split { grid-template-columns: 1fr; }
+        }
+        .cycle-group-box {
+            background: rgba(6, 22, 35, 0.75);
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 13px;
+        }
+        .cycle-group-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #1e293b;
+        }
+        .cards-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+            gap: 12px;
+        }
+
+        .worker-card {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 11px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .worker-card.wc-paid { border-left: 4px solid #10b981; }
+        .worker-card.wc-partial { border-left: 4px solid #f59e0b; }
+        .worker-card.wc-unpaid { border-left: 4px solid #ef4444; }
+
+        .wc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .wc-name {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .wc-window {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.67rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .bp-paid { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5); }
+        .bp-partial { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+        .bp-unpaid { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+        .bp-due-now { background: rgba(239, 68, 68, 0.24); color: #fca5a5; border: 1px solid #ef4444; }
+        .bp-due-soon { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid #f59e0b; }
+        .bp-not-due { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+
+        .wc-metrics {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            font-size: 0.72rem;
+            margin-bottom: 8px;
+        }
+        .wc-metrics div span {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.63rem;
+        }
+        .wc-metrics div strong {
+            font-size: 0.81rem;
+            color: #fff;
+        }
+
+        .wc-note {
+            font-size: 0.71rem;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            line-height: 1.35;
+        }
+
+        /* INLINE QUICK AMOUNT ENTRY ON CARD */
+        .quick-pay-box {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 7px 8px;
+            margin-bottom: 8px;
+        }
+        .quick-pay-box label {
+            display: block;
+            font-size: 0.64rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .quick-pay-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .quick-pay-row input {
+            width: 100%;
+            min-width: 80px;
+            background: #061623;
+            border: 1px solid #475569;
+            color: #00f2fe;
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .wc-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .btn-mini {
+            border: none;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 0.69rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            flex: 1;
+        }
+        .btn-m-green { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #34d399; }
+        .btn-m-amber { background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; color: #fbbf24; }
+        .btn-m-purple { background: rgba(139, 92, 246, 0.22); border: 1px solid #8b5cf6; color: #d8b4fe; }
+        .btn-m-dark { background: #1e293b; border: 1px solid #475569; color: #e2e8f0; }
+
+        .empty-slot {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.78rem;
+            padding: 18px 10px;
+            border: 1px dashed #334155;
+            border-radius: 8px;
+        }
+
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+        }
+        th, td {
+            padding: 9px 8px;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+        }
+        th {
+            background: rgba(0, 242, 254, 0.08);
+            color: #00f2fe;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+        }
+        .form-group { margin-bottom: 10px; }
+        .form-group label {
+            display: block;
+            font-size: 0.73rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            background: #061623;
+            border: 1px solid #44535e;
+            color: #fff;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            outline: none;
+        }
+        .form-group textarea {
+            min-height: 86px;
+            resize: vertical;
+        }
+
+        .feed-list {
+            max-height: 310px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .feed-item {
+            background: #061623;
+            border: 1px solid #1e293b;
+            border-left: 3px solid #10b981;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 0.77rem;
+        }
+        .feed-item.apology { border-left-color: #f59e0b; }
+        .feed-item.worker-msg { border-left-color: #8b5cf6; }
+        .feed-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 8, 15, 0.85);
+            z-index: 95;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            width: 100%;
+            max-width: 520px;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 0 32px rgba(0, 242, 254, 0.35);
+        }
+        .modal-card h3 {
+            font-size: 1.06rem;
+            color: #00f2fe;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-summary {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 9px;
+            padding: 10px 12px;
+            font-size: 0.78rem;
+            margin-bottom: 12px;
+            line-height: 1.45;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        @media print {
+            .no-print, .scrolling-container, .scrolling-footer, .modal-backdrop { display: none !important; }
+            body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+            .app-shell { border: none; box-shadow: none; background: #fff; color: #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ ADMIN PAID, PARTLY PAID &amp; UNPAID TRACKER • VERIFIED PAYOUTS • PARTIAL BALANCE SETTLEMENT • PAYDAY DUE ALERTS • WORKER &amp; ADMIN MESSAGES • Cell: 0573 999 200</div>
+    </div>
+
+    <div class="app-shell">
+        <div class="top-header">
+            <div class="header-left">
+                <h1><i class="fa-solid fa-money-bill-transfer"></i> Admin Paid, Partly Paid &amp; Unpaid Tracker</h1>
+                <p>Separate Weekly &amp; Monthly Status Cards • Payday Due Alerts • Verified Full &amp; Partial Payouts • Worker Payment Messages &amp; Admin Notices</p>
+            </div>
+
+            <div class="header-right no-print">
+                <div class="spinning-badge" title="Admin Payment Control">
+                    <span class="badge-sub">Admin</span>
+                    <span class="badge-main">Mr. Katongo</span>
+                </div>
+                <button type="button" class="btn-action btn-cyan" id="syncBtn" onclick="syncAllData()">
+                    <i class="fa-solid fa-rotate"></i> Sync Data &amp; Messages
+                </button>
+                <button type="button" class="btn-action btn-purple" id="triggerAlertsBtn" onclick="triggerPaydayAlertsNow()">
+                    <i class="fa-solid fa-bell"></i> Check &amp; Send Due Alerts
+                </button>
+                <button type="button" class="btn-action btn-dark" onclick="exportStatusCsv()">
+                    <i class="fa-solid fa-file-csv"></i> Export CSV
+                </button>
+                <button type="button" class="btn-action btn-dark" onclick="window.print()">
+                    <i class="fa-solid fa-print"></i> Print
+                </button>
+                <button type="button" class="btn-action btn-amber" onclick="window.location.href='admin.html'">
+                    <i class="fa-solid fa-house"></i> Portal Menu
+                </button>
+            </div>
+        </div>
+
+        <div class="status-bar no-print">
+            <div class="status-pills">
+                <span class="status-chip chip-warn" id="syncChip">
+                    <i class="fa-solid fa-database"></i> <span id="syncStatusText">Ready to sync Database...</span>
+                </span>
+                <span class="status-chip">
+                    <i class="fa-regular fa-calendar-check" style="color:#00f2fe;"></i> <span id="dueSummaryChip">Checking due dates...</span>
+                </span>
+            </div>
+
+            <div class="control-bar">
+                <label style="color:#94a3b8; font-weight:600;">Pay Period Date:</label>
+                <input type="date" id="refDateInput" class="date-input" onchange="recomputeAllStatuses()">
+                <select id="txScopeSelect" class="select-input" onchange="recomputeAllStatuses()">
+                    <option value="ALL">All Recorded Entries</option>
+                    <option value="APPROVED_ONLY">Approved Entries Only</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- PAYDAY ALERTS BANNER (BEFORE & ON PAYDAY FOR WEEKLY & 3 DAYS BEFORE + ON PAYDAY FOR MONTHLY) -->
+        <div class="alerts-banner" id="paydayAlertsBanner">
+            <div class="alerts-banner-head">
+                <h3><i class="fa-solid fa-triangle-exclamation"></i> Payday Alerts &amp; Upcoming / Due Payment Notices</h3>
+                <span style="font-size:0.72rem; color:#cbd5e1;">Weekly alerts: 1 day before &amp; on payday • Monthly alerts: 3 days before &amp; on payday</span>
+            </div>
+            <div class="alerts-list" id="paydayAlertsList"></div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card c-green">
+                <div class="kpi-label"><span>Paid Workers (Settled)</span><i class="fa-solid fa-circle-check" style="color:#10b981;"></i></div>
+                <div class="kpi-val" id="kpiPaidCount">0</div>
+                <div class="kpi-sub" id="kpiPaidAmountSub">Total Paid: K0.00</div>
+            </div>
+            <div class="kpi-card c-amber">
+                <div class="kpi-label"><span>Partly Paid Workers</span><i class="fa-solid fa-circle-half-stroke" style="color:#f59e0b;"></i></div>
+                <div class="kpi-val" id="kpiPartialCount">0</div>
+                <div class="kpi-sub" id="kpiPartialBalSub">Remaining Balance: K0.00</div>
+            </div>
+            <div class="kpi-card c-red">
+                <div class="kpi-label"><span>Unpaid Workers</span><i class="fa-solid fa-clock" style="color:#ef4444;"></i></div>
+                <div class="kpi-val" id="kpiUnpaidCount">0</div>
+                <div class="kpi-sub" id="kpiUnpaidBalSub">Pending Payout: K0.00</div>
+            </div>
+            <div class="kpi-card c-cyan">
+                <div class="kpi-label"><span>Total Remaining Balance</span><i class="fa-solid fa-scale-balanced" style="color:#00f2fe;"></i></div>
+                <div class="kpi-val">K<span id="kpiTotalRemaining">0.00</span></div>
+                <div class="kpi-sub">Combined Weekly &amp; Monthly Balance</div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: PAID WORKERS ONLY -->
+        <div class="section-panel panel-paid">
+            <div class="section-header">
+                <div>
+                    <h2 class="h-green"><i class="fa-solid fa-circle-check"></i> Paid Workers (Settled Full Commission)</h2>
+                    <div class="section-note">Only workers whose commission for the active period is 100% settled appear in these cards.</div>
+                </div>
+            </div>
+
+            <div class="cycle-split">
+                <div class="cycle-group-box">
+                    <div class="cycle-group-title" style="color:#00f2fe;">
+                        <span><i class="fa-solid fa-calendar-week"></i> Weekly Paid Workers</span>
+                        <span id="paidWeeklyBadge">0</span>
+                    </div>
+                    <div class="cards-stack" id="paidWeeklyCards"></div>
+                </div>
+
+                <div class="cycle-group-box">
+                    <div class="cycle-group-title" style="color:#c4b5fd;">
+                        <span><i class="fa-solid fa-calendar-days"></i> Monthly Paid Workers</span>
+                        <span id="paidMonthlyBadge">0</span>
+                    </div>
+                    <div class="cards-stack" id="paidMonthlyCards"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: PARTLY PAID WORKERS & REMAINING BALANCES -->
+        <div class="section-panel panel-partial">
+            <div class="section-header">
+                <div>
+                    <h2 class="h-amber"><i class="fa-solid fa-circle-half-stroke"></i> Partly Paid Workers &amp; Remaining Balances</h2>
+                    <div class="section-note">Enter an amount directly on the card or verify to pay the remaining balance or another partial top-up.</div>
+                </div>
+            </div>
+
+            <div class="cycle-split">
+                <div class="cycle-group-box">
+                    <div class="cycle-group-title" style="color:#00f2fe;">
+                        <span><i class="fa-solid fa-calendar-week"></i> Weekly Partly Paid</span>
+                        <span id="partialWeeklyBadge">0</span>
+                    </div>
+                    <div class="cards-stack" id="partialWeeklyCards"></div>
+                </div>
+
+                <div class="cycle-group-box">
+                    <div class="cycle-group-title" style="color:#c4b5fd;">
+                        <span><i class="fa-solid fa-calendar-days"></i> Monthly Partly Paid</span>
+                        <span id="partialMonthlyBadge">0</span>
+                    </div>
+                    <div class="cards-stack" id="partialMonthlyCards"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: UNPAID WORKERS & DUE DATE TRACKER -->
+        <div class="section-panel panel-unpaid">
+            <div class="section-header">
+                <div>
+                    <h2 class="h-red"><i class="fa-solid fa-hourglass-half"></i> Unpaid Workers &amp; Payday Due Status</h2>
+                    <div class="section-note">Write an amount directly on any worker card to mark Paid in Full or Partly Paid (with Admin verification), or send a polite delay apology.</div>
+                </div>
+            </div>
+
+            <div class="cycle-split">
+                <div class="cycle-group-box">
+                    <div class="cycle-group-title" style="color:#00f2fe;">
+                        <span><i class="fa-solid fa-calendar-week"></i> Weekly Unpaid</span>
+                        <span id="unpaidWeeklyBadge">0</span>
+                    </div>
+                    <div class="cards-stack" id="unpaidWeeklyCards"></div>
+                </div>
+
+                <div class="cycle-group-box">
+                    <div class="cycle-group-title" style="color:#c4b5fd;">
+                        <span><i class="fa-solid fa-calendar-days"></i> Monthly Unpaid</span>
+                        <span id="unpaidMonthlyBadge">0</span>
+                    </div>
+                    <div class="cards-stack" id="unpaidMonthlyCards"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORKER MESSAGES & REMINDERS FOR ADMIN ATTENTION -->
+        <div class="section-panel panel-inbox">
+            <div class="section-header">
+                <div>
+                    <h2 class="h-purple"><i class="fa-solid fa-inbox"></i> Worker Payment Messages &amp; Reminders (For Admin Attention)</h2>
+                    <div class="section-note">Messages and polite balance reminders sent by workers from their payroll portal, plus automated payday alerts.</div>
+                </div>
+                <span class="status-chip" id="workerInboxCountChip">0 worker message(s)</span>
+            </div>
+            <div class="feed-list" id="workerAttentionFeed">
+                <div class="feed-item worker-msg">Waiting to sync worker messages...</div>
+            </div>
+        </div>
+
+        <!-- MASTER DUE & SETTLEMENT TABLE -->
+        <div class="section-panel">
+            <div class="section-header">
+                <div>
+                    <h2 class="h-cyan"><i class="fa-solid fa-table-list"></i> Master Payment &amp; Due Date Schedule</h2>
+                    <div class="section-note">Complete breakdown of earned 30% commission, amount paid, remaining balance, and payday due indicator.</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Worker</th>
+                            <th>Cycle</th>
+                            <th>Period Window</th>
+                            <th>Payday</th>
+                            <th>Due Status</th>
+                            <th>Gross</th>
+                            <th>30% Earned</th>
+                            <th>Paid So Far</th>
+                            <th>Remaining Bal.</th>
+                            <th>Payment Status</th>
+                            <th class="no-print">Verified Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="masterScheduleBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ADMIN MESSAGING & RECEIPTS PANEL -->
+        <div class="two-col">
+            <div class="section-panel no-print">
+                <div class="section-header">
+                    <div>
+                        <h2 class="h-amber"><i class="fa-solid fa-envelope-open-text"></i> Send Full / Partial Payment Update or Apology to Worker</h2>
+                        <div class="section-note">Send a full payment confirmation, partial payment balance update, or polite delay apology to any worker via Database.</div>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="form-group">
+                        <label>Select Worker</label>
+                        <select id="msgWorkerSelect" onchange="prefillAdminWorkerMessage()">
+                            <option value="chanda-cephas">Chanda Cephas (Weekly: Fri–Thu)</option>
+                            <option value="chongo-james">Chongo James (Weekly: Mon–Sun)</option>
+                            <option value="kabange-george">Kabange George (Monthly: 1st)</option>
+                            <option value="mwansa-royd">Mwansa Royd (Monthly: 1st)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Message Purpose</label>
+                        <select id="msgPurposeSelect" onchange="prefillAdminWorkerMessage()">
+                            <option value="APOLOGY_UNPAID">Apology for Unpaid / Delayed Payment</option>
+                            <option value="PARTIAL_UPDATE">Partial Payment &amp; Balance Update</option>
+                            <option value="PAID_CONFIRM">Full Payment Completed Confirmation</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Message to Worker (Saved to Database <code>messages</code>)</label>
+                    <textarea id="adminMsgText"></textarea>
+                </div>
+
+                <button type="button" class="btn-action btn-amber" id="sendMsgBtn" onclick="sendAdminMessageToWorker()">
+                    <i class="fa-solid fa-paper-plane"></i> Send Message to Worker
+                </button>
+                <div id="msgSendStatus" style="font-size:0.76rem; margin-top:8px; display:none;"></div>
+            </div>
+
+            <div class="section-panel">
+                <div class="section-header">
+                    <div>
+                        <h2 class="h-green"><i class="fa-solid fa-receipt"></i> Database <code>PAYROLL PAID</code> &amp; Admin Sent Log</h2>
+                        <div class="section-note">Live payout receipts and admin notices recorded in Database...</div>
+                    </div>
+                </div>
+                <div class="feed-list" id="sheetLogFeed">
+                    <div class="feed-item">Syncing messages from Database...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VERIFICATION MODAL FOR FULL OR PARTIAL PAYMENT -->
+    <div class="modal-backdrop" id="verifyPayModal" onclick="if(event.target===this) closeVerifyModal()">
+        <div class="modal-card">
+            <h3 id="verifyModalTitle"><i class="fa-solid fa-shield-check"></i> Verify Worker Payment</h3>
+            <div class="modal-summary" id="verifyModalSummary"></div>
+
+            <div class="form-group">
+                <label id="verifyAmountLabel">Amount to Pay Now (ZMW / K)</label>
+                <input type="number" step="0.01" min="0.01" id="verifyPayAmountInput" oninput="updateVerifyLivePreview()">
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method (Cash, Airtel Money, MTN MoMo, Zamtel)</label>
+                <select id="verifyPayMethodInput">
+                    <option value="Cash">Cash</option>
+                    <option value="Airtel Money">Airtel Money</option>
+                    <option value="MTN MoMo">MTN MoMo</option>
+                    <option value="Zamtel Kwacha">Zamtel Kwacha</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Admin Note / Balance Message</label>
+                <input type="text" id="verifyPayNoteInput" placeholder="e.g. Verified payout by Mr. Katongo">
+            </div>
+
+            <div id="verifyRemainingPreview" style="font-size:0.76rem; color:#fcd34d; margin-bottom:10px; font-weight:700;"></div>
+
+            <div class="form-group">
+                <label>Type <strong>PAY</strong> to verify and post <code>PAYROLL PAID</code> to Database</label>
+                <input type="text" id="verifyConfirmCodeInput" placeholder="Type PAY">
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-action btn-dark" onclick="closeVerifyModal()">Cancel</button>
+                <button type="button" class="btn-action btn-green" id="confirmVerifyPayBtn" onclick="submitVerifiedPayment()">
+                    <i class="fa-solid fa-check-double"></i> Confirm &amp; Post Payment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="scrolling-footer no-print">
+        <div class="scrolling-text">Prepared by Mr. Katongo • SMART-KATZ BARBER SHOP &amp; COMPUTER SERVICES • Admin Paid, Partly Paid &amp; Unpaid Worker Tracker • Prepared by Mr. Katongo</div>
+    </div>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+        const TX_CACHE_KEY = "worker_sheet_transactions_cache_v1";
+        const MSG_CACHE_KEY = "smart_katz_messages_cache_v1";
+
+        const WORKERS = [
+            {
+                id: "chanda-cephas",
+                name: "Chanda Cephas",
+                aliases: ["chanda cephas", "chanda", "cephas"],
+                frequency: "WEEKLY",
+                cycleLabel: "Friday → Thursday",
+                paydayLabel: "Thursday",
+                weeklyTarget: 500.00,
+                rate: 0.30
+            },
+            {
+                id: "chongo-james",
+                name: "Chongo James",
+                aliases: ["chongo james", "chongo", "james"],
+                frequency: "WEEKLY",
+                cycleLabel: "Monday → Sunday",
+                paydayLabel: "Sunday",
+                weeklyTarget: 500.00,
+                rate: 0.30
+            },
+            {
+                id: "kabange-george",
+                name: "Kabange George",
+                aliases: ["kabange george", "george kabange", "kabange", "george"],
+                frequency: "MONTHLY",
+                cycleLabel: "1st → End of Month",
+                paydayLabel: "1st of Next Month",
+                weeklyTarget: 0,
+                rate: 0.30
+            },
+            {
+                id: "mwansa-royd",
+                name: "Mwansa Royd",
+                aliases: ["mwansa royd", "royd mwansa", "mwansa", "royd"],
+                frequency: "MONTHLY",
+                cycleLabel: "1st → End of Month",
+                paydayLabel: "1st of Next Month",
+                weeklyTarget: 0,
+                rate: 0.30
+            }
+        ];
+
+        let allTransactions = [];
+        let allMessages = [];
+        let parsedPaidReceipts = [];
+        let workerStatuses = [];
+        let activeModalContext = null;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatIso(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function parseLocalDate(isoStr) {
+            const parts = String(isoStr || '').slice(0, 10).split('-').map(Number);
+            if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+                return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+            }
+            return new Date();
+        }
+
+        function daysBetweenIso(fromIso, toIso) {
+            const d1 = parseLocalDate(fromIso);
+            const d2 = parseLocalDate(toIso);
+            return Math.round((d2.getTime() - d1.getTime()) / 86400000);
+        }
+
+        function normalizeDateIso(raw) {
+            if (!raw) return '';
+            if (raw instanceof Date && !isNaN(raw.getTime())) return formatIso(raw);
+            const s = String(raw).trim();
+            const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (m) return m[1];
+            const parsed = new Date(s);
+            return !isNaN(parsed.getTime()) ? formatIso(parsed) : s.slice(0, 10);
+        }
+
+        function resolveWorkerId(rawName) {
+            const clean = String(rawName || '')
+                .replace(/^barber_|^admin_/i, '')
+                .replace(/_/g, ' ')
+                .trim()
+                .toLowerCase();
+            if (!clean) return null;
+            const found = WORKERS.find(w => w.aliases.some(a => clean === a || clean.includes(a)));
+            return found ? found.id : null;
+        }
+
+        // Chanda Cephas: Friday (5) -> Thursday (4)
+        function getFridayToThursdayWindow(anchorIso) {
+            const d = parseLocalDate(anchorIso);
+            const dow = d.getDay();
+            const diffToFri = dow >= 5 ? (5 - dow) : -(dow + 2);
+            const fri = new Date(d);
+            fri.setDate(d.getDate() + diffToFri);
+            const thu = new Date(fri);
+            thu.setDate(fri.getDate() + 6);
+            return { startIso: formatIso(fri), endIso: formatIso(thu), paydayIso: formatIso(thu) };
+        }
+
+        // Chongo James: Monday (1) -> Sunday (0)
+        function getMondayToSundayWindow(anchorIso) {
+            const d = parseLocalDate(anchorIso);
+            const dow = d.getDay();
+            const diffToMon = dow === 0 ? -6 : (1 - dow);
+            const mon = new Date(d);
+            mon.setDate(d.getDate() + diffToMon);
+            const sun = new Date(mon);
+            sun.setDate(mon.getDate() + 6);
+            return { startIso: formatIso(mon), endIso: formatIso(sun), paydayIso: formatIso(sun) };
+        }
+
+        // Kabange George & Mwansa Royd: 1st -> Last day of month, Payday 1st of next month
+        function getMonthlyWindow(anchorIso) {
+            const d = parseLocalDate(anchorIso);
+            const y = d.getFullYear();
+            const m = d.getMonth();
+            const first = new Date(y, m, 1, 12, 0, 0);
+            const last = new Date(y, m + 1, 0, 12, 0, 0);
+            const nextFirst = new Date(y, m + 1, 1, 12, 0, 0);
+            return { startIso: formatIso(first), endIso: formatIso(last), paydayIso: formatIso(nextFirst) };
+        }
+
+        function extractPayrollPaidReceipts(messagesList) {
+            const receipts = [];
+            const regex = /PAYROLL\s+PAID\s*\(([^)]+)\)\s*:\s*K\s*([0-9]+(?:\.[0-9]+)?)\s*paid\s+for\s+period\s+(\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})(?:\s*\(Payday:\s*(\d{4}-\d{2}-\d{2})\))?/i;
+
+            (messagesList || []).forEach((msgObj, idx) => {
+                const rawText = typeof msgObj === 'string'
+                    ? msgObj
+                    : String(msgObj.message || msgObj.text || msgObj.body || '');
+                const m = rawText.match(regex);
+                if (!m) return;
+
+                const recipient = m[1].trim();
+                const amount = parseFloat(m[2]);
+                const startIso = m[3];
+                const endIso = m[4];
+                const paydayIso = m[5] || endIso;
+                const workerId = resolveWorkerId(recipient);
+
+                if (!isNaN(amount) && workerId) {
+                    receipts.push({
+                        id: msgObj.id || `paid-${idx}`,
+                        workerId,
+                        recipient,
+                        amount,
+                        startIso,
+                        endIso,
+                        paydayIso,
+                        timestamp: msgObj.createdAt || msgObj.timestamp || msgObj.date || '',
+                        rawMessage: rawText
+                    });
+                }
+            });
+
+            return receipts;
+        }
+
+        function computeDueBadge(paydayIso, todayIso, isFullyPaid, frequency) {
+            if (isFullyPaid) {
+                return { code: "SETTLED", label: "Settled", cls: "bp-paid", daysLeft: 0 };
+            }
+            const daysLeft = daysBetweenIso(todayIso, paydayIso);
+            if (daysLeft < 0) {
+                return { code: "OVERDUE", label: `Overdue (${Math.abs(daysLeft)}d)`, cls: "bp-due-now", daysLeft };
+            }
+            if (daysLeft === 0) {
+                return { code: "DUE_TODAY", label: "Due Today (Payday)", cls: "bp-due-soon", daysLeft };
+            }
+            if ((frequency === "WEEKLY" && daysLeft <= 1) || (frequency === "MONTHLY" && daysLeft <= 3)) {
+                return { code: "ALMOST_DUE", label: `Almost Due (${daysLeft}d left)`, cls: "bp-due-soon", daysLeft };
+            }
+            return { code: "NOT_DUE", label: `Not Due Yet (${paydayIso})`, cls: "bp-not-due", daysLeft };
+        }
+
+        function recomputeAllStatuses() {
+            const refIso = document.getElementById('refDateInput').value || formatIso(new Date());
+            const scope = document.getElementById('txScopeSelect').value;
+            const todayIso = formatIso(new Date());
+
+            const friThu = getFridayToThursdayWindow(refIso);
+            const monSun = getMondayToSundayWindow(refIso);
+            const monthWin = getMonthlyWindow(refIso);
+
+            workerStatuses = WORKERS.map(w => {
+                const win = w.id === "chanda-cephas" ? friThu : (w.id === "chongo-james" ? monSun : monthWin);
+
+                const matchingTx = allTransactions.filter(tx => {
+                    const wid = resolveWorkerId(tx.workerName || tx.worker || tx.workerKey || tx.username);
+                    if (wid !== w.id) return false;
+                    const d = normalizeDateIso(tx.date || tx.entryDate || tx.timestamp);
+                    if (!d || d < win.startIso || d > win.endIso) return false;
+                    if (scope === "APPROVED_ONLY" && String(tx.status || '').toLowerCase() !== 'approved') return false;
+                    return true;
+                });
+
+                const gross = Number(matchingTx.reduce((s, tx) => {
+                    const n = parseFloat(String(tx.amount || tx.gross || 0).replace(/[^0-9.-]/g, ''));
+                    return s + (isNaN(n) ? 0 : n);
+                }, 0).toFixed(2));
+
+                const earned = Number((gross * w.rate).toFixed(2));
+
+                const matchingReceipts = parsedPaidReceipts.filter(r =>
+                    r.workerId === w.id &&
+                    r.startIso <= win.endIso &&
+                    r.endIso >= win.startIso
+                );
+                const paidSoFar = Number(matchingReceipts.reduce((s, r) => s + r.amount, 0).toFixed(2));
+                const remainingBalance = Math.max(0, Number((earned - paidSoFar).toFixed(2)));
+
+                let payState = "UNPAID";
+                if (paidSoFar > 0 && remainingBalance <= 0.009) {
+                    payState = "PAID";
+                } else if (paidSoFar > 0 && remainingBalance > 0.009) {
+                    payState = "PARTIAL";
+                } else {
+                    payState = "UNPAID";
+                }
+
+                const dueInfo = computeDueBadge(win.paydayIso, todayIso, payState === "PAID", w.frequency);
+
+                return {
+                    worker: w,
+                    win,
+                    txCount: matchingTx.length,
+                    gross,
+                    earned,
+                    paidSoFar,
+                    remainingBalance,
+                    receipts: matchingReceipts,
+                    payState,
+                    dueInfo
+                };
+            });
+
+            renderAllSections();
+        }
+
+        function renderCardHtml(item) {
+            const w = item.worker;
+            const cardCls = item.payState === "PAID" ? "wc-paid" : (item.payState === "PARTIAL" ? "wc-partial" : "wc-unpaid");
+
+            let stateBadge = `<span class="badge-pill bp-unpaid"><i class="fa-solid fa-clock"></i> Unpaid</span>`;
+            if (item.payState === "PAID") {
+                stateBadge = `<span class="badge-pill bp-paid"><i class="fa-solid fa-circle-check"></i> Paid</span>`;
+            } else if (item.payState === "PARTIAL") {
+                stateBadge = `<span class="badge-pill bp-partial"><i class="fa-solid fa-circle-half-stroke"></i> Partly Paid</span>`;
+            }
+
+            const dueBadge = `<span class="badge-pill ${item.dueInfo.cls}">${escapeHtml(item.dueInfo.label)}</span>`;
+
+            let quickEntryHtml = '';
+            let actionsHtml = '';
+
+            if (item.payState === "PAID") {
+                actionsHtml = `
+                    <button type="button" class="btn-mini btn-m-purple" onclick="quickPrepareMessage('${w.id}', 'PAID_CONFIRM')">
+                        <i class="fa-solid fa-message"></i> Send Paid Notice
+                    </button>
+                `;
+            } else {
+                const defaultAmt = item.remainingBalance > 0 ? item.remainingBalance.toFixed(2) : "";
+                quickEntryHtml = `
+                    <div class="quick-pay-box no-print">
+                        <label>Enter Amount Paying Now (Full: K${item.remainingBalance.toFixed(2)} or Partial):</label>
+                        <div class="quick-pay-row">
+                            <input type="number" step="0.01" min="0.01" id="cardAmt_${w.id}" value="${defaultAmt}" placeholder="K0.00">
+                        </div>
+                    </div>
+                `;
+
+                if (item.payState === "PARTIAL") {
+                    actionsHtml = `
+                        <button type="button" class="btn-mini btn-m-green" onclick="openVerifyFromCard('${w.id}', 'FULL_REMAINING')">
+                            <i class="fa-solid fa-check-double"></i> Pay Bal.
+                        </button>
+                        <button type="button" class="btn-mini btn-m-amber" onclick="openVerifyFromCard('${w.id}', 'PARTIAL')">
+                            <i class="fa-solid fa-coins"></i> Pay Partly
+                        </button>
+                        <button type="button" class="btn-mini btn-m-dark" onclick="quickPrepareMessage('${w.id}', 'PARTIAL_UPDATE')">
+                            <i class="fa-solid fa-envelope"></i> Bal. Msg
+                        </button>
+                    `;
+                } else {
+                    actionsHtml = `
+                        <button type="button" class="btn-mini btn-m-green" onclick="openVerifyFromCard('${w.id}', 'FULL_REMAINING')">
+                            <i class="fa-solid fa-check"></i> Pay Full
+                        </button>
+                        <button type="button" class="btn-mini btn-m-amber" onclick="openVerifyFromCard('${w.id}', 'PARTIAL')">
+                            <i class="fa-solid fa-circle-half-stroke"></i> Pay Partly
+                        </button>
+                        <button type="button" class="btn-mini btn-m-purple" onclick="quickPrepareMessage('${w.id}', 'APOLOGY_UNPAID')">
+                            <i class="fa-solid fa-hand-holding-heart"></i> Apologize
+                        </button>
+                    `;
+                }
+            }
+
+            const targetLine = w.frequency === "WEEKLY"
+                ? (item.gross >= w.weeklyTarget ? '✓ Weekly K500 Target Hit (K150+)' : `Weekly Progress: K${item.gross.toFixed(2)} / K500.00`)
+                : `Monthly 30% Commission (${item.txCount} entries)`;
+
+            return `
+                <div class="worker-card ${cardCls}">
+                    <div>
+                        <div class="wc-top">
+                            <div>
+                                <div class="wc-name">${escapeHtml(w.name)}</div>
+                                <div style="margin-top:3px;">${dueBadge}</div>
+                            </div>
+                            ${stateBadge}
+                        </div>
+                        <div class="wc-window">${escapeHtml(w.cycleLabel)}: <strong>${item.win.startIso}</strong> to <strong>${item.win.endIso}</strong></div>
+
+                        <div class="wc-metrics">
+                            <div><span>Gross Sales</span><strong>K${item.gross.toFixed(2)}</strong></div>
+                            <div><span>30% Commission</span><strong style="color:#00f2fe;">K${item.earned.toFixed(2)}</strong></div>
+                            <div><span>Paid So Far</span><strong style="color:#34d399;">K${item.paidSoFar.toFixed(2)}</strong></div>
+                            <div><span>Remaining Balance</span><strong style="color:${item.remainingBalance > 0 ? '#fca5a5' : '#34d399'};">K${item.remainingBalance.toFixed(2)}</strong></div>
+                        </div>
+                        <div class="wc-note">${targetLine}</div>
+                        ${quickEntryHtml}
+                    </div>
+
+                    <div class="wc-actions no-print">
+                        ${actionsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGroup(containerId, badgeId, items, emptyMsg) {
+            document.getElementById(badgeId).innerText = `${items.length} worker(s)`;
+            const el = document.getElementById(containerId);
+            if (!items.length) {
+                el.innerHTML = `<div class="empty-slot">${escapeHtml(emptyMsg)}</div>`;
+                return;
+            }
+            el.innerHTML = items.map(renderCardHtml).join('');
+        }
+
+        function renderPaydayAlertsBanner() {
+            const listEl = document.getElementById('paydayAlertsList');
+            const alertItems = workerStatuses.filter(x =>
+                x.payState !== "PAID" &&
+                (x.dueInfo.code === "OVERDUE" || x.dueInfo.code === "DUE_TODAY" || x.dueInfo.code === "ALMOST_DUE")
+            );
+
+            if (!alertItems.length) {
+                listEl.innerHTML = `
+                    <div class="alert-pill-card almost-due" style="grid-column:1/-1;">
+                        <strong>All Caught Up:</strong> No weekly (1 day prior / payday) or monthly (3 days prior / payday) unpaid payment alerts are triggered for the selected date.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = alertItems.map(item => {
+                const cls = item.dueInfo.code === "OVERDUE" ? "overdue" : (item.dueInfo.code === "DUE_TODAY" ? "due-today" : "almost-due");
+                return `
+                    <div class="alert-pill-card ${cls}">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                            <strong style="color:#fff;">${escapeHtml(item.worker.name)} (${item.worker.frequency})</strong>
+                            <span class="badge-pill ${item.dueInfo.cls}">${escapeHtml(item.dueInfo.label)}</span>
+                        </div>
+                        <div style="color:#cbd5e1; margin-bottom:6px;">
+                            Period: ${item.win.startIso} to ${item.win.endIso} • Payday: <strong>${item.win.paydayIso}</strong><br>
+                            30% Earned: <strong>K${item.earned.toFixed(2)}</strong> • Balance Due: <strong style="color:#fca5a5;">K${item.remainingBalance.toFixed(2)}</strong>
+                        </div>
+                        <div style="display:flex; gap:6px;" class="no-print">
+                            <button type="button" class="btn-mini btn-m-green" onclick="openVerifyPayment('${item.worker.id}', 'FULL_REMAINING')">Pay Full</button>
+                            <button type="button" class="btn-mini btn-m-amber" onclick="openVerifyPayment('${item.worker.id}', 'PARTIAL')">Pay Partly</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAllSections() {
+            renderPaydayAlertsBanner();
+
+            const paidWeekly = workerStatuses.filter(x => x.payState === "PAID" && x.worker.frequency === "WEEKLY");
+            const paidMonthly = workerStatuses.filter(x => x.payState === "PAID" && x.worker.frequency === "MONTHLY");
+
+            const partialWeekly = workerStatuses.filter(x => x.payState === "PARTIAL" && x.worker.frequency === "WEEKLY");
+            const partialMonthly = workerStatuses.filter(x => x.payState === "PARTIAL" && x.worker.frequency === "MONTHLY");
+
+            const unpaidWeekly = workerStatuses.filter(x => x.payState === "UNPAID" && x.worker.frequency === "WEEKLY");
+            const unpaidMonthly = workerStatuses.filter(x => x.payState === "UNPAID" && x.worker.frequency === "MONTHLY");
+
+            renderGroup("paidWeeklyCards", "paidWeeklyBadge", paidWeekly, "No weekly workers fully paid for this period yet.");
+            renderGroup("paidMonthlyCards", "paidMonthlyBadge", paidMonthly, "No monthly workers fully paid for this period yet.");
+
+            renderGroup("partialWeeklyCards", "partialWeeklyBadge", partialWeekly, "No weekly workers with partial balances.");
+            renderGroup("partialMonthlyCards", "partialMonthlyBadge", partialMonthly, "No monthly workers with partial balances.");
+
+            renderGroup("unpaidWeeklyCards", "unpaidWeeklyBadge", unpaidWeekly, "All weekly workers have received payment.");
+            renderGroup("unpaidMonthlyCards", "unpaidMonthlyBadge", unpaidMonthly, "All monthly workers have received payment.");
+
+            const allPaid = [...paidWeekly, ...paidMonthly];
+            const allPartial = [...partialWeekly, ...partialMonthly];
+            const allUnpaid = [...unpaidWeekly, ...unpaidMonthly];
+
+            const totalPaidAmt = workerStatuses.reduce((s, x) => s + x.paidSoFar, 0);
+            const partialRemAmt = allPartial.reduce((s, x) => s + x.remainingBalance, 0);
+            const unpaidRemAmt = allUnpaid.reduce((s, x) => s + x.remainingBalance, 0);
+            const dueNowCount = workerStatuses.filter(x => x.payState !== "PAID" && (x.dueInfo.code === "OVERDUE" || x.dueInfo.code === "DUE_TODAY" || x.dueInfo.code === "ALMOST_DUE")).length;
+
+            document.getElementById('kpiPaidCount').innerText = allPaid.length;
+            document.getElementById('kpiPaidAmountSub').innerText = `Total Paid Out: K${totalPaidAmt.toFixed(2)}`;
+            document.getElementById('kpiPartialCount').innerText = allPartial.length;
+            document.getElementById('kpiPartialBalSub').innerText = `Partial Balance Due: K${partialRemAmt.toFixed(2)}`;
+            document.getElementById('kpiUnpaidCount').innerText = allUnpaid.length;
+            document.getElementById('kpiUnpaidBalSub').innerText = `Unpaid Balance: K${unpaidRemAmt.toFixed(2)}`;
+            document.getElementById('kpiTotalRemaining').innerText = (partialRemAmt + unpaidRemAmt).toFixed(2);
+            document.getElementById('dueSummaryChip').innerText = `${dueNowCount} Upcoming / Due Payment(s)`;
+
+            renderMasterTable();
+            renderWorkerAttentionInbox();
+            renderSheetLogFeed();
+            prefillAdminWorkerMessage();
+        }
+
+        function renderMasterTable() {
+            const tbody = document.getElementById('masterScheduleBody');
+            tbody.innerHTML = workerStatuses.map(item => {
+                let stHtml = '<span class="badge-pill bp-unpaid">Unpaid</span>';
+                if (item.payState === "PAID") stHtml = '<span class="badge-pill bp-paid">Paid</span>';
+                else if (item.payState === "PARTIAL") stHtml = '<span class="badge-pill bp-partial">Partly Paid</span>';
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(item.worker.name)}</strong></td>
+                        <td>${item.worker.frequency}</td>
+                        <td>${item.win.startIso} → ${item.win.endIso}</td>
+                        <td>${item.win.paydayIso}</td>
+                        <td><span class="badge-pill ${item.dueInfo.cls}">${escapeHtml(item.dueInfo.label)}</span></td>
+                        <td>K${item.gross.toFixed(2)}</td>
+                        <td style="color:#00f2fe; font-weight:700;">K${item.earned.toFixed(2)}</td>
+                        <td style="color:#34d399; font-weight:700;">K${item.paidSoFar.toFixed(2)}</td>
+                        <td style="color:${item.remainingBalance > 0 ? '#fca5a5' : '#34d399'}; font-weight:800;">K${item.remainingBalance.toFixed(2)}</td>
+                        <td>${stHtml}</td>
+                        <td class="no-print" style="white-space:nowrap;">
+                            ${item.payState !== "PAID"
+                                ? `<button type="button" class="btn-action btn-green" style="padding:4px 8px; font-size:0.7rem;" onclick="openVerifyPayment('${item.worker.id}', 'FULL_REMAINING')">Pay Bal.</button>
+                                   <button type="button" class="btn-action btn-amber" style="padding:4px 8px; font-size:0.7rem;" onclick="openVerifyPayment('${item.worker.id}', 'PARTIAL')">Partly</button>`
+                                : `<button type="button" class="btn-action btn-purple" style="padding:4px 8px; font-size:0.7rem;" onclick="quickPrepareMessage('${item.worker.id}', 'PAID_CONFIRM')">Notify</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openVerifyFromCard(workerId, mode) {
+            const cardInput = document.getElementById(`cardAmt_${workerId}`);
+            const customVal = cardInput ? parseFloat(cardInput.value) : NaN;
+            openVerifyPayment(workerId, mode, !isNaN(customVal) && customVal > 0 ? customVal : null);
+        }
+
+        function openVerifyPayment(workerId, mode, overrideAmount) {
+            const item = workerStatuses.find(x => x.worker.id === workerId);
+            if (!item) return;
+
+            activeModalContext = { workerId, mode };
+            const isPartialMode = mode === "PARTIAL";
+            let suggestedAmt = overrideAmount !== null && overrideAmount !== undefined
+                ? overrideAmount
+                : (item.remainingBalance > 0
+                    ? (isPartialMode ? Number((item.remainingBalance / 2).toFixed(2)) : item.remainingBalance)
+                    : item.earned);
+
+            document.getElementById('verifyModalTitle').innerHTML = isPartialMode
+                ? `<i class="fa-solid fa-circle-half-stroke"></i> Verify Partial Payment — ${escapeHtml(item.worker.name)}`
+                : `<i class="fa-solid fa-shield-check"></i> Verify Full / Remaining Balance Payment — ${escapeHtml(item.worker.name)}`;
+
+            document.getElementById('verifyModalSummary').innerHTML = `
+                <strong>Worker:</strong> ${escapeHtml(item.worker.name)} (${item.worker.frequency})<br>
+                <strong>Pay Window:</strong> ${item.win.startIso} to ${item.win.endIso} (Payday: ${item.win.paydayIso})<br>
+                <strong>Total 30% Earned:</strong> K${item.earned.toFixed(2)} | <strong>Already Paid:</strong> K${item.paidSoFar.toFixed(2)}<br>
+                <strong>Current Remaining Balance:</strong> <span style="color:#fca5a5; font-weight:800;">K${item.remainingBalance.toFixed(2)}</span>
+            `;
+
+            document.getElementById('verifyAmountLabel').innerText = isPartialMode
+                ? "Partial Amount Paying Now (ZMW / K)"
+                : "Full / Remaining Balance Paying Now (ZMW / K)";
+            document.getElementById('verifyPayAmountInput').value = suggestedAmt > 0 ? suggestedAmt.toFixed(2) : "";
+            document.getElementById('verifyPayNoteInput').value = isPartialMode
+                ? "Partial commission payout verified by Mr. Katongo"
+                : "Full commission balance settled by Mr. Katongo";
+            document.getElementById('verifyConfirmCodeInput').value = "";
+            updateVerifyLivePreview();
+            document.getElementById('verifyPayModal').classList.add('open');
+        }
+
+        function updateVerifyLivePreview() {
+            if (!activeModalContext) return;
+            const item = workerStatuses.find(x => x.worker.id === activeModalContext.workerId);
+            if (!item) return;
+            const payingNow = parseFloat(document.getElementById('verifyPayAmountInput').value) || 0;
+            const afterBal = Math.max(0, Number((item.remainingBalance - payingNow).toFixed(2)));
+            document.getElementById('verifyRemainingPreview').innerText = afterBal > 0
+                ? `After paying K${payingNow.toFixed(2)}, this worker will be marked PARTLY PAID with K${afterBal.toFixed(2)} balance remaining.`
+                : `After paying K${payingNow.toFixed(2)}, this worker will be marked PAID IN FULL (K0.00 balance remaining).`;
+        }
+
+        function closeVerifyModal() {
+            activeModalContext = null;
+            document.getElementById('verifyPayModal').classList.remove('open');
+        }
+
+        async function submitVerifiedPayment() {
+            if (!activeModalContext) return;
+            const confirmCode = (document.getElementById('verifyConfirmCodeInput').value || '').trim();
+            if (confirmCode !== "PAY") {
+                alert("Verification required: Please type PAY in capital letters to confirm this payment.");
+                return;
+            }
+
+            const payAmt = parseFloat(document.getElementById('verifyPayAmountInput').value);
+            if (isNaN(payAmt) || payAmt <= 0) {
+                alert("Please enter a valid payment amount greater than K0.00.");
+                return;
+            }
+
+            const item = workerStatuses.find(x => x.worker.id === activeModalContext.workerId);
+            if (!item) return;
+
+            const payMethod = document.getElementById('verifyPayMethodInput').value || "Cash";
+            const noteExtra = (document.getElementById('verifyPayNoteInput').value || '').trim();
+            const newRemaining = Math.max(0, Number((item.remainingBalance - payAmt).toFixed(2)));
+            const payType = newRemaining > 0 ? "PARTIAL" : "FULL";
+
+            const btn = document.getElementById('confirmVerifyPayBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Posting to Google Sheets...';
+
+            const payrollPaidLine = `PAYROLL PAID (${item.worker.name}): K${payAmt.toFixed(2)} paid for period ${item.win.startIso} to ${item.win.endIso} (Payday: ${item.win.paydayIso}).${newRemaining > 0 ? ` Remaining balance: K${newRemaining.toFixed(2)}.` : ''} [${payMethod}]${noteExtra ? ' ' + noteExtra : ''}`;
+
+            try {
+                await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "record_payroll_payment",
+                        workerId: item.worker.id,
+                        workerName: item.worker.name,
+                        periodStart: item.win.startIso,
+                        periodEnd: item.win.endIso,
+                        payday: item.win.paydayIso,
+                        grossSales: item.gross,
+                        commissionEarned: item.earned,
+                        amountPaid: payAmt,
+                        remainingBalance: newRemaining,
+                        paymentType: payType,
+                        paymentMethod: payMethod,
+                        note: noteExtra,
+                        paidBy: "Admin (Mr. Katongo)"
+                    })
+                });
+            } catch (_) {}
+
+            allMessages.push({
+                senderName: "Admin (Mr. Katongo)",
+                senderRole: "admin",
+                workerName: item.worker.name,
+                messageType: "Note",
+                message: payrollPaidLine,
+                createdAt: new Date().toLocaleString()
+            });
+            try { localStorage.setItem(MSG_CACHE_KEY, JSON.stringify(allMessages)); } catch (_) {}
+
+            parsedPaidReceipts = extractPayrollPaidReceipts(allMessages);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Confirm &amp; Post Payment';
+            closeVerifyModal();
+            recomputeAllStatuses();
+        }
+
+        function quickPrepareMessage(workerId, purpose) {
+            document.getElementById('msgWorkerSelect').value = workerId;
+            document.getElementById('msgPurposeSelect').value = purpose;
+            prefillAdminWorkerMessage();
+            document.getElementById('adminMsgText').focus();
+            document.getElementById('adminMsgText').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function prefillAdminWorkerMessage() {
+            const wid = document.getElementById('msgWorkerSelect').value;
+            const purpose = document.getElementById('msgPurposeSelect').value;
+            const item = workerStatuses.find(x => x.worker.id === wid);
+            if (!item) return;
+
+            if (purpose === "APOLOGY_UNPAID") {
+                document.getElementById('adminMsgText').value =
+                    `Dear ${item.worker.name}, please accept my sincere apology for the delay in settling your ${item.worker.frequency.toLowerCase()} commission of K${item.remainingBalance.toFixed(2)} for period ${item.win.startIso} to ${item.win.endIso} (Payday: ${item.win.paydayIso}). Payment is prioritized and will be cleared shortly. — Mr. Katongo`;
+            } else if (purpose === "PARTIAL_UPDATE") {
+                document.getElementById('adminMsgText').value =
+                    `Dear ${item.worker.name}, thank you for your patience. K${item.paidSoFar.toFixed(2)} has been paid toward your ${item.win.startIso} to ${item.win.endIso} commission, leaving a remaining balance of K${item.remainingBalance.toFixed(2)} to be cleared soon. — Mr. Katongo`;
+            } else {
+                document.getElementById('adminMsgText').value =
+                    `Dear ${item.worker.name}, your commission of K${item.paidSoFar.toFixed(2)} for period ${item.win.startIso} to ${item.win.endIso} has been paid in full (Remaining Balance: K0.00). Thank you for your hard work! — Mr. Katongo`;
+            }
+        }
+
+        async function sendAdminMessageToWorker() {
+            const wid = document.getElementById('msgWorkerSelect').value;
+            const purpose = document.getElementById('msgPurposeSelect').value;
+            const text = (document.getElementById('adminMsgText').value || '').trim();
+            const item = workerStatuses.find(x => x.worker.id === wid);
+            const btn = document.getElementById('sendMsgBtn');
+            const stEl = document.getElementById('msgSendStatus');
+
+            if (!item || !text) {
+                alert("Please select a worker and enter a message.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+
+            const msgType = purpose === "APOLOGY_UNPAID" ? "Reminder" : "Note";
+
+            try {
+                await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "send_admin_note",
+                        workerKey: item.worker.name,
+                        workerName: item.worker.name,
+                        senderName: "Admin (Mr. Katongo)",
+                        senderRole: "admin",
+                        messageType: msgType,
+                        confidential: true,
+                        message: text
+                    })
+                });
+
+                allMessages.push({
+                    senderName: "Admin (Mr. Katongo)",
+                    senderRole: "admin",
+                    workerName: item.worker.name,
+                    messageType: msgType,
+                    message: text,
+                    createdAt: new Date().toLocaleString()
+                });
+                try { localStorage.setItem(MSG_CACHE_KEY, JSON.stringify(allMessages)); } catch (_) {}
+
+                stEl.style.display = "block";
+                stEl.style.color = "#34d399";
+                stEl.innerText = `Message sent to ${item.worker.name} and saved to Database.`;
+                renderSheetLogFeed();
+            } catch (_) {
+                stEl.style.display = "block";
+                stEl.style.color = "#fca5a5";
+                stEl.innerText = "Network error sending message to Database.";
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Message to Worker';
+            }
+        }
+
+        function renderWorkerAttentionInbox() {
+            const feed = document.getElementById('workerAttentionFeed');
+            const chip = document.getElementById('workerInboxCountChip');
+
+            const workerMsgs = allMessages.filter(m => {
+                const role = String(m.senderRole || '').toLowerCase();
+                const txt = String(m.message || '');
+                const isFromWorker = role === 'worker' || role === 'staff';
+                const isAdminAlert = /ADMIN\s+(PAYROLL\s+ALERT|PAYDAY\s+DUE|OVERDUE\s+PAYROLL)/i.test(txt);
+                return isFromWorker || isAdminAlert;
+            });
+
+            chip.innerText = `${workerMsgs.length} worker/system notice(s)`;
+
+            if (!workerMsgs.length) {
+                feed.innerHTML = '<div class="feed-item worker-msg">No payment reminders or messages from workers yet.</div>';
+                return;
+            }
+
+            feed.innerHTML = [...workerMsgs].reverse().slice(0, 25).map(m => {
+                const sender = m.senderName || m.workerName || 'Worker';
+                const wid = resolveWorkerId(sender) || resolveWorkerId(m.message);
+                const actionBtn = wid
+                    ? `<button type="button" class="btn-action btn-green" style="padding:3px 8px; font-size:0.68rem;" onclick="openVerifyPayment('${wid}', 'FULL_REMAINING')"><i class="fa-solid fa-coins"></i> Pay Worker</button>`
+                    : '';
+
+                return `
+                    <div class="feed-item worker-msg">
+                        <div class="feed-top">
+                            <span><strong style="color:#c4b5fd;">${escapeHtml(sender)}</strong> • ${escapeHtml(m.messageType || 'Message')}</span>
+                            <span>${escapeHtml(m.createdAt || m.timestamp || '')}</span>
+                        </div>
+                        <div style="margin-bottom:6px;">${escapeHtml(m.message || '')}</div>
+                        <div class="no-print">${actionBtn}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSheetLogFeed() {
+            const feed = document.getElementById('sheetLogFeed');
+            const relevant = allMessages.filter(m => {
+                const txt = String(m.message || '');
+                return /PAYROLL\s+PAID|apolog|balance|paid/i.test(txt);
+            });
+
+            if (!relevant.length) {
+                feed.innerHTML = '<div class="feed-item">No PAYROLL PAID or apology messages recorded yet.</div>';
+                return;
+            }
+
+            feed.innerHTML = [...relevant].reverse().slice(0, 30).map(m => {
+                const txt = String(m.message || '');
+                const isPaidReceipt = /PAYROLL\s+PAID/i.test(txt);
+                return `
+                    <div class="feed-item ${isPaidReceipt ? '' : 'apology'}">
+                        <div class="feed-top">
+                            <span><strong>${isPaidReceipt ? 'PAYROLL PAID RECEIPT' : escapeHtml(m.messageType || 'Admin Notice')}</strong></span>
+                            <span>${escapeHtml(m.createdAt || m.timestamp || '')}</span>
+                        </div>
+                        <div>${escapeHtml(txt)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportStatusCsv() {
+            const rows = [['Worker', 'Cycle', 'Start', 'End', 'Payday', 'Due_Status', 'Gross_K', 'Earned_30Pct_K', 'Paid_K', 'Remaining_Balance_K', 'Payment_Status']];
+            workerStatuses.forEach(item => {
+                rows.push([
+                    item.worker.name, item.worker.frequency, item.win.startIso, item.win.endIso,
+                    item.win.paydayIso, item.dueInfo.label, item.gross.toFixed(2),
+                    item.earned.toFixed(2), item.paidSoFar.toFixed(2),
+                    item.remainingBalance.toFixed(2), item.payState
+                ]);
+            });
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `admin-paid-partial-unpaid-${document.getElementById('refDateInput').value || formatIso(new Date())}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function triggerPaydayAlertsNow() {
+            const btn = document.getElementById('triggerAlertsBtn');
+            const refIso = document.getElementById('refDateInput').value || formatIso(new Date());
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking Alerts...';
+
+            try {
+                const resp = await fetch(`${SCRIPT_API_URL}?action=check_payroll_alerts&date=${encodeURIComponent(refIso)}&_t=${Date.now()}`, {
+                    cache: "no-store",
+                    redirect: "follow"
+                });
+                const data = JSON.parse(await resp.text());
+                alert(`Payday alert check completed: ${data.sentCount || 0} new alert(s) dispatched to workers and Admin.`);
+                await syncAllData();
+            } catch (_) {
+                alert("Could not trigger alerts right now. Please check your internet connection.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-bell"></i> Check &amp; Send Due Alerts';
+            }
+        }
+
+        async function syncAllData() {
+            const chip = document.getElementById('syncChip');
+            const statusText = document.getElementById('syncStatusText');
+            const btn = document.getElementById('syncBtn');
+            chip.className = "status-chip chip-warn";
+            statusText.innerText = "Syncing transactions & messages to Database...";
+            btn.disabled = true;
+
+            try {
+                const [txResp, msgResp] = await Promise.all([
+                    fetch(`${SCRIPT_API_URL}?action=fetch_all_transactions&_t=${Date.now()}`, { cache: "no-store", redirect: "follow" }),
+                    fetch(`${SCRIPT_API_URL}?action=fetch_admin_notes&_t=${Date.now()}`, { cache: "no-store", redirect: "follow" })
+                ]);
+
+                const txText = await txResp.text();
+                const msgText = await msgResp.text();
+                const txJson = JSON.parse(txText);
+                const msgJson = JSON.parse(msgText);
+
+                allTransactions = Array.isArray(txJson.data)
+                    ? txJson.data
+                    : (txJson.summary && Array.isArray(txJson.summary.transactions) ? txJson.summary.transactions : []);
+                allMessages = Array.isArray(msgJson.notes)
+                    ? msgJson.notes
+                    : (Array.isArray(msgJson.data) ? msgJson.data : (Array.isArray(msgJson.messages) ? msgJson.messages : []));
+
+                try {
+                    localStorage.setItem(TX_CACHE_KEY, JSON.stringify(allTransactions));
+                    localStorage.setItem(MSG_CACHE_KEY, JSON.stringify(allMessages));
+                } catch (_) {}
+
+                chip.className = "status-chip chip-ok";
+                statusText.innerText = `Live Data Synced to Database • ${allTransactions.length} Tx • ${allMessages.length} Messages`;
+            } catch (err) {
+                allTransactions = JSON.parse(localStorage.getItem(TX_CACHE_KEY) || "[]");
+                allMessages = JSON.parse(localStorage.getItem(MSG_CACHE_KEY) || "[]");
+                chip.className = "status-chip chip-err";
+                statusText.innerText = `Offline / Deployment Check Needed (${allTransactions.length} cached Tx)`;
+            } finally {
+                parsedPaidReceipts = extractPayrollPaidReceipts(allMessages);
+                recomputeAllStatuses();
+                btn.disabled = false;
+            }
+        }
+
+        document.getElementById('refDateInput').value = formatIso(new Date());
+        recomputeAllStatuses();
+        syncAllData();
+    </script>
+</body>
+</html>

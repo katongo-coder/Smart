@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Daily, Weekly & Monthly Target Command Center - SMART-KATZ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #061623;
+            color: #fff;
+            padding: 16px;
+            padding-top: 64px;
+            padding-bottom: 66px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes scrollText {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: #4f46e5;
+            color: #fff;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 60;
+            white-space: nowrap;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+        }
+        .scrolling-text {
+            display: inline-block;
+            animation: scrollText 18s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scrolling-footer {
+            width: 100%;
+            overflow: hidden;
+            background: #0a1118;
+            border-top: 1.5px solid #00f2fe;
+            color: #00f2fe;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 60;
+            white-space: nowrap;
+        }
+        .scrolling-footer .scrolling-text {
+            animation-duration: 20s;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        @keyframes spinBadge {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinning-badge {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px dashed #00f2fe;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.16) 0%, rgba(10, 17, 24, 0.96) 72%);
+            box-shadow: 0 0 18px rgba(0, 242, 254, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6px;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .spinning-badge::before {
+            content: "";
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #f59e0b;
+            border-bottom-color: #00f2fe;
+            animation: spinBadge 8s linear infinite;
+            pointer-events: none;
+        }
+        .badge-sub {
+            font-size: 0.52rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #fbbf24;
+            font-weight: 700;
+        }
+        .badge-main {
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.15;
+            margin-top: 2px;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1280px;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 28px rgba(0, 242, 254, 0.3);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+        .header-left h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #00f2fe;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-left p {
+            color: #94a3b8;
+            font-size: 0.82rem;
+            margin-top: 3px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-size: 0.79rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .btn-cyan {
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+            color: #061623;
+            font-weight: 800;
+            box-shadow: 0 4px 14px rgba(0, 242, 254, 0.25);
+        }
+        .btn-dark {
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid #334155;
+        }
+        .btn-amber {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-red {
+            background: linear-gradient(90deg, #ef4444, #b91c1c);
+            color: #fff;
+            font-weight: 700;
+        }
+        .btn-green {
+            background: linear-gradient(90deg, #10b981, #059669);
+            color: #061623;
+            font-weight: 800;
+        }
+        .btn-purple {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            color: #fff;
+            font-weight: 700;
+        }
+        .btn-action:hover { opacity: 0.92; }
+
+        .sheets-status-bar {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+        }
+        .status-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .status-chip {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 4px 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+        .chip-ok { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; }
+        .chip-warn { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+        .chip-err { border-color: rgba(248, 113, 113, 0.55); color: #fca5a5; }
+
+        .control-toggles {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .date-picker-inline, .filter-select-inline {
+            background: #061623;
+            color: #00f2fe;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+        .mini-toggle {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            padding: 5px 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .mini-toggle.active {
+            background: rgba(0, 242, 254, 0.16);
+            border-color: #00f2fe;
+            color: #00f2fe;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .kpi-card {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        .kpi-card.c-cyan { border-top: 4px solid #00f2fe; }
+        .kpi-card.c-green { border-top: 4px solid #10b981; }
+        .kpi-card.c-purple { border-top: 4px solid #8b5cf6; }
+        .kpi-card.c-amber { border-top: 4px solid #f59e0b; }
+
+        .kpi-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .kpi-val {
+            font-size: 1.65rem;
+            font-weight: 900;
+            margin: 6px 0 4px;
+            color: #fff;
+        }
+        .kpi-sub {
+            font-size: 0.74rem;
+            color: #cbd5e1;
+        }
+
+        .section-panel {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .section-header h2 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #00f2fe;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-note {
+            font-size: 0.76rem;
+            color: #94a3b8;
+        }
+
+        .toolbar-filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-pill-btn {
+            background: #061623;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .filter-pill-btn.active {
+            background: rgba(0, 242, 254, 0.16);
+            border-color: #00f2fe;
+            color: #00f2fe;
+        }
+
+        .fcfs-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(315px, 1fr));
+            gap: 14px;
+        }
+        .worker-fcfs-card {
+            background: #061623;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 15px;
+            position: relative;
+            transition: transform 0.15s ease;
+        }
+        .worker-fcfs-card.hit-target {
+            border-color: #10b981;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.18);
+        }
+        .worker-fcfs-card.behind-target {
+            border-color: rgba(245, 158, 11, 0.65);
+        }
+        .fcfs-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .fcfs-rank-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 242, 254, 0.15);
+            border: 1px solid #00f2fe;
+            color: #00f2fe;
+            font-weight: 800;
+            font-size: 0.72rem;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .fcfs-rank-badge.first-arrival {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            color: #061623;
+            border-color: #fbbf24;
+        }
+        .fcfs-time-tag {
+            font-size: 0.71rem;
+            color: #94a3b8;
+            font-weight: 600;
+            text-align: right;
+        }
+        .fcfs-worker-name {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+        .fcfs-worker-role {
+            font-size: 0.73rem;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+        .fcfs-amounts {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+        .fcfs-big-k {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #fff;
+        }
+        .fcfs-pct {
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+        .progress-track {
+            width: 100%;
+            height: 9px;
+            background: #0f172a;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            margin-bottom: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #0072ff, #00f2fe);
+            transition: width 0.35s ease;
+        }
+        .progress-fill.complete {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .week-strip {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+        .week-day-box {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 6px;
+            padding: 4px 2px;
+            text-align: center;
+            font-size: 0.62rem;
+        }
+        .week-day-box.hit {
+            border-color: rgba(16, 185, 129, 0.55);
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+        }
+        .week-day-box.partial {
+            border-color: rgba(245, 158, 11, 0.45);
+            color: #fcd34d;
+        }
+        .week-day-box span {
+            display: block;
+            font-weight: 700;
+        }
+
+        .fcfs-meta-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding-top: 9px;
+            border-top: 1px solid #1e293b;
+            font-size: 0.72rem;
+        }
+        .fcfs-meta-item span {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.64rem;
+        }
+        .fcfs-meta-item strong {
+            color: #e2e8f0;
+            font-size: 0.8rem;
+        }
+        .fcfs-pace-line {
+            margin-top: 8px;
+            font-size: 0.69rem;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .fcfs-card-actions {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 7px;
+        }
+        .btn-card-remind {
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid #f59e0b;
+            color: #fbbf24;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn-card-remind:hover {
+            background: #f59e0b;
+            color: #061623;
+        }
+        .btn-card-msg {
+            background: rgba(0, 242, 254, 0.14);
+            border: 1px solid #00f2fe;
+            color: #00f2fe;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn-card-msg:hover {
+            background: #00f2fe;
+            color: #061623;
+        }
+        .btn-card-inspect {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            border-radius: 7px;
+            padding: 6px 9px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-card-inspect:hover {
+            border-color: #00f2fe;
+            color: #00f2fe;
+        }
+
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        th, td {
+            padding: 10px 9px;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+        }
+        th {
+            background: rgba(0, 242, 254, 0.08);
+            color: #00f2fe;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .mini-bar-bg {
+            width: 100px;
+            height: 7px;
+            background: #061623;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            margin-top: 4px;
+        }
+        .mini-bar-fill {
+            height: 100%;
+            background: #00f2fe;
+        }
+        .mini-bar-fill.ok { background: #10b981; }
+        .mini-bar-fill.warn { background: #f59e0b; }
+
+        .status-pill-tbl {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.69rem;
+            font-weight: 700;
+        }
+        .st-hit { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .st-behind { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+        .config-inline-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #1e293b;
+            font-size: 0.75rem;
+        }
+        .config-inline-bar label {
+            color: #94a3b8;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .config-inline-bar input {
+            width: 88px;
+            background: #061623;
+            border: 1px solid #334155;
+            color: #00f2fe;
+            border-radius: 6px;
+            padding: 4px 7px;
+            font-weight: 700;
+            font-size: 0.76rem;
+        }
+
+        .reminder-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+        }
+        .template-strip {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .tpl-chip {
+            background: #061623;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tpl-chip:hover {
+            border-color: #00f2fe;
+            color: #00f2fe;
+        }
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .field-group { margin-bottom: 10px; }
+        .field-group label {
+            display: block;
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .field-group input, .field-group select, .field-group textarea {
+            width: 100%;
+            background: #061623;
+            border: 1px solid #44535e;
+            color: #fff;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.82rem;
+            outline: none;
+        }
+        .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
+            border-color: #00f2fe;
+        }
+        .quick-blast-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .feed-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .reminder-feed {
+            max-height: 290px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .reminder-card {
+            background: #061623;
+            border: 1px solid #1e293b;
+            border-left: 3px solid #00f2fe;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 0.79rem;
+        }
+        .reminder-card.urgent { border-left-color: #ef4444; }
+        .reminder-card.target-warn { border-left-color: #f59e0b; }
+        .reminder-card.conf-note { border-left-color: #8b5cf6; }
+        .reminder-card-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.69rem;
+            color: #94a3b8;
+            margin-bottom: 3px;
+        }
+        .conf-badge {
+            display: inline-block;
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.55);
+            color: #c4b5fd;
+            border-radius: 999px;
+            padding: 1px 7px;
+            font-size: 0.63rem;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 8, 15, 0.82);
+            z-index: 90;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            width: 100%;
+            max-width: 720px;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: #0a1118;
+            border: 2px solid #00f2fe;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 0 32px rgba(0, 242, 254, 0.35);
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        .modal-head h3 {
+            font-size: 1.08rem;
+            color: #00f2fe;
+            font-weight: 800;
+        }
+        .modal-summary-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .modal-stat {
+            background: #061623;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.74rem;
+        }
+        .modal-stat span { display: block; color: #94a3b8; font-size: 0.66rem; }
+        .modal-stat strong { font-size: 1rem; color: #fff; }
+
+        @media print {
+            .no-print, .scrolling-container, .scrolling-footer, .modal-backdrop { display: none !important; }
+            body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+            .app-shell { border: none; box-shadow: none; background: #fff; color: #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ ADMIN TARGET COMMAND CENTER • DAILY: K71.43 • WEEKLY: K500.00 • LIVE DAILY, WEEKLY &amp; MONTHLY TELEMETRY • Cell: 0573 999 200</div>
+    </div>
+
+    <div class="app-shell">
+        <div class="top-header">
+            <div class="header-left">
+                <h1><i class="fa-solid fa-crown"></i> Admin Daily, Weekly &amp; Monthly Target Board</h1>
+                <p>Live Database Monitoring • Daily: <strong>K<span id="hdrDailyVal">71.43</span></strong> • Weekly: <strong>K<span id="hdrWeeklyVal">500.00</span></strong> • Monthly: <strong>K<span id="hdrMonthlyVal">2142.86</span></strong> • Split: <strong>30% Staff / 70% Shop</strong></p>
+            </div>
+
+            <div class="header-right no-print">
+                <div class="spinning-badge" title="Supervisor Mode">
+                    <span class="badge-sub">Supervisor</span>
+                    <span class="badge-main" id="adminBadgeName">Mr. Katongo</span>
+                </div>
+                <button type="button" class="btn-action btn-cyan" id="syncBtn" onclick="syncAdminSheetData(true)">
+                    <i class="fa-solid fa-rotate"></i> Sync Live Data 
+                </button>
+                <button type="button" class="btn-action btn-dark" onclick="exportComparisonCsv()">
+                    <i class="fa-solid fa-file-csv"></i> Export Report
+                </button>
+                <button type="button" class="btn-action btn-dark" onclick="window.print()">
+                    <i class="fa-solid fa-print"></i> Print
+                </button>
+                <button type="button" class="btn-action btn-amber" onclick="window.location.href='admin.html'">
+                    <i class="fa-solid fa-house"></i> Portal Menu
+                </button>
+            </div>
+        </div>
+
+        <div class="sheets-status-bar no-print">
+            <div class="status-pills">
+                <span class="status-chip chip-warn" id="sheetConnChip">
+                    <i class="fa-solid fa-table"></i> <span id="sheetConnStatus">Connecting to Database...</span>
+                </span>
+                <span class="status-chip" id="dailySheetTelemetry">
+                    <i class="fa-solid fa-sun" style="color:#00f2fe;"></i> <span id="dailyTelemetryText">Daily Rows: 0</span>
+                </span>
+                <span class="status-chip" id="weeklySheetTelemetry">
+                    <i class="fa-solid fa-calendar-week" style="color:#34d399;"></i> <span id="weeklyTelemetryText">Weekly Rows: 0</span>
+                </span>
+                <span class="status-chip" id="monthlySheetTelemetry">
+                    <i class="fa-solid fa-calendar-days" style="color:#a78bfa;"></i> <span id="monthlyTelemetryText">Monthly Rows: 0</span>
+                </span>
+            </div>
+
+            <div class="control-toggles">
+                <label style="color:#94a3b8; font-weight:600;">Inspect Date:</label>
+                <input type="date" id="targetInspectDate" class="date-picker-inline" onchange="recomputeAndRender()">
+                <button type="button" class="mini-toggle active" id="autoSyncBtn" onclick="toggleAutoSync()">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Auto-Sync: 45s
+                </button>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card c-cyan">
+                <div class="kpi-label">
+                    <span>Daily Total (Active Cards)</span>
+                    <i class="fa-solid fa-coins" style="color:#00f2fe;"></i>
+                </div>
+                <div class="kpi-val">K<span id="kpiShopDaily">0.00</span></div>
+                <div class="kpi-sub" id="kpiShopDailySub">0 worker(s) entered daily target today</div>
+            </div>
+
+            <div class="kpi-card c-green">
+                <div class="kpi-label">
+                    <span>Weekly Total (Current Week)</span>
+                    <i class="fa-solid fa-chart-line" style="color:#10b981;"></i>
+                </div>
+                <div class="kpi-val">K<span id="kpiShopWeekly">0.00</span></div>
+                <div class="kpi-sub" id="kpiShopWeeklySub">Target: K500.00 / worker / week</div>
+            </div>
+
+            <div class="kpi-card c-purple">
+                <div class="kpi-label">
+                    <span>Monthly Total (Current Month)</span>
+                    <i class="fa-solid fa-calendar-check" style="color:#a78bfa;"></i>
+                </div>
+                <div class="kpi-val">K<span id="kpiShopMonthly">0.00</span></div>
+                <div class="kpi-sub" id="kpiShopMonthlySub">Target: K2142.86 / worker / month</div>
+            </div>
+
+            <div class="kpi-card c-amber">
+                <div class="kpi-label">
+                    <span>Daily Target Hits</span>
+                    <i class="fa-solid fa-bullseye" style="color:#f59e0b;"></i>
+                </div>
+                <div class="kpi-val"><span id="kpiDailyHitCount">0</span> / <span id="kpiActiveCount">0</span></div>
+                <div class="kpi-sub" id="kpiBehindSub">0 active worker(s) below daily target</div>
+            </div>
+
+            <div class="kpi-card c-green">
+                <div class="kpi-label">
+                    <span>Weekly Shop Share (70%)</span>
+                    <i class="fa-solid fa-building-columns" style="color:#34d399;"></i>
+                </div>
+                <div class="kpi-val">K<span id="kpiShopNetWeekly">0.00</span></div>
+                <div class="kpi-sub" id="kpiStaffCommWeeklySub">30% Staff Pool: K0.00</div>
+            </div>
+        </div>
+
+        <div class="section-panel">
+            <div class="section-header">
+                <div>
+                    <h2><i class="fa-solid fa-stopwatch"></i> Daily Target Worker Cards (First-Come-First-Serve Order)</h2>
+                    <div class="section-note">Only workers who have entered daily transactions appear #1 first entry, #2 second entry, and so on.</div>
+                </div>
+                <div class="toolbar-filters no-print">
+                    <button type="button" class="filter-pill-btn active" data-card-filter="ALL" onclick="setCardFilter('ALL', this)">All Active</button>
+                    <button type="button" class="filter-pill-btn" data-card-filter="HIT" onclick="setCardFilter('HIT', this)">Hit Daily</button>
+                    <button type="button" class="filter-pill-btn" data-card-filter="BEHIND" onclick="setCardFilter('BEHIND', this)">Behind Daily</button>
+                    <select id="deptFilterSelect" class="filter-select-inline" onchange="recomputeAndRender()">
+                        <option value="ALL">All Units / Depts</option>
+                        <option value="BARBER">Barber Shop</option>
+                        <option value="COMPUTER">Computer Services</option>
+                    </select>
+                    <span class="status-chip chip-ok" id="fcfsBadgeCount">0 Active Cards</span>
+                </div>
+            </div>
+
+            <div class="fcfs-cards-grid" id="fcfsCardsContainer">
+                <div style="color:#94a3b8; font-size:0.85rem; padding:12px;">Reading live Data from Database to build First-Come-First-Serve worker cards...</div>
+            </div>
+        </div>
+
+        <div class="section-panel">
+            <div class="section-header">
+                <div>
+                    <h2><i class="fa-solid fa-scale-balanced"></i> Daily, Weekly &amp; Monthly Target Supervision</h2>
+                    <div class="section-note">Tracks recorded workers across daily, weekly, and monthly targets, remaining gaps, and 30% commission.</div>
+                </div>
+                <div class="no-print" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input type="text" id="workerSearchInput" oninput="recomputeAndRender()" placeholder="Search worker..." style="background:#061623; color:#fff; border:1px solid #334155; border-radius:7px; padding:6px 10px; font-size:0.76rem; width:145px;">
+                    <select id="comparisonSortSelect" onchange="recomputeAndRender()" style="background:#061623; color:#fff; border:1px solid #334155; border-radius:7px; padding:6px 10px; font-size:0.76rem;">
+                        <option value="FCFS">Order: First-Come-First-Serve (Daily)</option>
+                        <option value="MONTHLY_DESC">Order: Highest Monthly Total</option>
+                        <option value="WEEKLY_DESC">Order: Highest Weekly Total</option>
+                        <option value="DAILY_DESC">Order: Highest Daily Total</option>
+                        <option value="GAP_DESC">Order: Largest Weekly Gap</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>FCFS / Arrival</th>
+                            <th>Worker</th>
+                            <th>Daily</th>
+                            <th>Daily Gap</th>
+                            <th>Weekly</th>
+                            <th>Weekly Gap</th>
+                            <th>Monthly</th>
+                            <th>Monthly Gap</th>
+                            <th>30% Comm. (Wk/Mo)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonTableBody">
+                        <tr><td colspan="10" style="text-align:center; color:#94a3b8;">Loading data on target from Database...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="config-inline-bar no-print">
+                <strong style="color:#00f2fe;"><i class="fa-solid fa-sliders"></i> Target Thresholds:</strong>
+                <label>Daily (K): <input type="number" step="0.01" id="cfgDailyInput" value="71.43"></label>
+                <label>Weekly (K): <input type="number" step="0.01" id="cfgWeeklyInput" value="500.00"></label>
+                <label>Monthly (K): <input type="number" step="0.01" id="cfgMonthlyInput" value="2142.86"></label>
+                <button type="button" class="btn-action btn-dark" style="padding:5px 10px; font-size:0.74rem;" onclick="saveTargetThresholds()">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Targets to Sheet
+                </button>
+            </div>
+        </div>
+
+        <div class="section-panel">
+            <div class="section-header">
+                <div>
+                    <h2><i class="fa-solid fa-paper-plane"></i> Admin Reminders, Target Alerts &amp; Confidential Notes</h2>
+                    <div class="section-note">Send reminders to specific workers or all workers not hitting daily, weekly, or monthly targets. Private <strong>Notes</strong> are marked confidential.</div>
+                </div>
+            </div>
+
+            <div class="quick-blast-row no-print">
+                <button type="button" class="btn-action btn-amber" onclick="blastBehindPeriod('daily')">
+                    <i class="fa-solid fa-fire"></i> Remind Workers Behind Daily Target
+                </button>
+                <button type="button" class="btn-action btn-cyan" onclick="blastBehindPeriod('weekly')">
+                    <i class="fa-solid fa-calendar-check"></i> Remind Workers Behind Weekly Target
+                </button>
+                <button type="button" class="btn-action btn-purple" onclick="blastBehindPeriod('monthly')">
+                    <i class="fa-solid fa-calendar-days"></i> Remind Workers Behind Monthly Target
+                </button>
+            </div>
+
+            <div class="reminder-grid">
+                <div>
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label>Recipient Worker</label>
+                            <select id="adminReminderWorkerSelect" onchange="applyAdminPreset()">
+                                <option value="ALL">All Workers (Broadcast)</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label>Message Type / Category</label>
+                            <select id="adminReminderCategory" onchange="applyAdminPreset()">
+                                <option value="DAILY_TARGET">Reminder: Behind Daily Target</option>
+                                <option value="WEEKLY_TARGET">Reminder: Behind Weekly Target</option>
+                                <option value="MONTHLY_TARGET">Reminder: Behind Monthly Target</option>
+                                <option value="CONFIDENTIAL_NOTE">Confidential Note</option>
+                                <option value="CUSTOM">Custom Message / Greeting</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="template-strip no-print">
+                        <button type="button" class="tpl-chip" onclick="useQuickTemplate('PRAISE')"><i class="fa-solid fa-award"></i> Target Hit Praise</button>
+                        <button type="button" class="tpl-chip" onclick="useQuickTemplate('CLOSEOUT')"><i class="fa-solid fa-check-double"></i> End-of-Day Closeout</button>
+                        <button type="button" class="tpl-chip" onclick="useQuickTemplate('EQUIPMENT')"><i class="fa-solid fa-screwdriver-wrench"></i> Equipment Check</button>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Message Text (Entered to Database)</label>
+                        <textarea id="adminReminderMessage" rows="3" placeholder="Write reminder, greeting, or confidential note..."></textarea>
+                    </div>
+
+                    <button type="button" class="btn-action btn-green" id="sendSingleReminderBtn" onclick="sendSingleAdminReminder()">
+                        <i class="fa-solid fa-paper-plane"></i> Send Message / Reminder
+                    </button>
+                </div>
+
+                <div>
+                    <div class="feed-header-bar">
+                        <span style="font-size:0.78rem; font-weight:700; color:#94a3b8;">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Reminders &amp; Messages Log (Database)
+                        </span>
+                        <select id="feedFilterSelect" class="filter-select-inline no-print" onchange="renderAdminRemindersFeed()">
+                            <option value="ALL">All Messages</option>
+                            <option value="REMINDER">Reminders Only</option>
+                            <option value="NOTE">Confidential Notes Only</option>
+                        </select>
+                    </div>
+                    <div class="reminder-feed" id="adminRemindersFeed">
+                        <div class="reminder-card">Loading reminders &amp; messages from Database...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="workerDetailModal" onclick="if(event.target===this) closeWorkerModal()">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="modalWorkerTitle"><i class="fa-solid fa-user-check"></i> Worker Activity Inspector</h3>
+                <button type="button" class="btn-action btn-dark" onclick="closeWorkerModal()">
+                    <i class="fa-solid fa-xmark"></i> Close
+                </button>
+            </div>
+            <div class="modal-summary-strip" id="modalWorkerStats"></div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time / Entry</th>
+                            <th>Service / Dept</th>
+                            <th>Amount</th>
+                            <th>30% Comm.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalWorkerTxBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="scrolling-footer no-print">
+        <div class="scrolling-text">Designed by Mr. Katongo • SMART-KATZ BARBER SHOP &amp; COMPUTER SERVICES • Admin Daily, Weekly &amp; Monthly Target Command Center • Created by Mr. Katongo</div>
+    </div>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+        const TX_CACHE_KEY = "worker_sheet_transactions_cache_v1";
+        const NOTES_CACHE_KEY = "worker_sheet_notes_cache_v1";
+
+        let targetsConfig = {
+            daily: 71.43,
+            weekly: 500.00,
+            monthly: 2142.86
+        };
+
+        let allSheetTransactions = [];
+        let allSheetNotes = [];
+        let workerStatsList = [];
+        let activeCardFilter = "ALL";
+        let lastSyncTimeStr = "";
+        let lastFailureDetail = "";
+        let autoSyncEnabled = true;
+        let autoSyncInterval = null;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatLocalIso(dateObj) {
+            return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+        }
+
+        function getTodayIso() {
+            return formatLocalIso(new Date());
+        }
+
+        function normalizeDateIso(rawDate) {
+            if (!rawDate) return '';
+            if (rawDate instanceof Date && !isNaN(rawDate.getTime())) {
+                return formatLocalIso(rawDate);
+            }
+            const str = String(rawDate).trim();
+            if (!str) return '';
+
+            const isoPrefix = str.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s]|$)/);
+            if (isoPrefix) return isoPrefix[1];
+
+            const slashMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (slashMatch) {
+                const p1 = Number(slashMatch[1]);
+                const p2 = Number(slashMatch[2]);
+                const yr = Number(slashMatch[3]);
+                let month = p1, day = p2;
+                if (p1 > 12 && p2 <= 12) { day = p1; month = p2; }
+                return `${yr}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            }
+
+            const parsed = new Date(str);
+            if (!isNaN(parsed.getTime())) {
+                return formatLocalIso(parsed);
+            }
+            return str.slice(0, 10);
+        }
+
+        function pickFirstValue(obj, keys) {
+            if (!obj || typeof obj !== 'object') return undefined;
+            for (const k of keys) {
+                if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+                    return obj[k];
+                }
+            }
+            return undefined;
+        }
+
+        function extractEntryTimestampMs(item, fallbackIndex) {
+            const c = pickFirstValue(item, [
+                'timestamp', 'createdAt', 'created_at', 'submittedAt',
+                'time', 'entryTime', 'dateTime', 'datetime'
+            ]);
+            if (c !== undefined) {
+                if (typeof c === 'number' && !isNaN(c)) return c;
+                const s = String(c).trim();
+                const numMatch = s.match(/(\d{10,13})/);
+                if (numMatch) {
+                    const n = Number(numMatch[1]);
+                    return numMatch[1].length === 10 ? n * 1000 : n;
+                }
+                const parsed = Date.parse(s);
+                if (!isNaN(parsed)) return parsed;
+            }
+            return fallbackIndex;
+        }
+
+        function formatArrivalClock(item, fallbackIndex) {
+            const ts = extractEntryTimestampMs(item, fallbackIndex);
+            if (ts > 100000000000) {
+                const d = new Date(ts);
+                if (!isNaN(d.getTime())) {
+                    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+            }
+            return `Entry #${fallbackIndex + 1}`;
+        }
+
+        function getWeekDatesForIso(anchorIso) {
+            const base = anchorIso ? new Date(anchorIso + "T12:00:00") : new Date();
+            const dayOfWeek = base.getDay();
+            const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            const monday = new Date(base);
+            monday.setDate(base.getDate() + diffToMonday);
+
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                days.push(formatLocalIso(d));
+            }
+            return days;
+        }
+
+        function parseAmount(item) {
+            const raw = pickFirstValue(item, [
+                'amount', 'gross', 'grossAmount', 'total', 'price', 'value'
+            ]) ?? 0;
+            const cleaned = String(raw).replace(/[^0-9.-]/g, '');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function normalizeWorkerName(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+            if (s.toLowerCase().includes('kalalwa')) return 'Rueben Kalilwa';
+            return s.replace(/^barber_|^admin_/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function updateHeaderTargetLabels() {
+            document.getElementById('hdrDailyVal').innerText = Number(targetsConfig.daily).toFixed(2);
+            document.getElementById('hdrWeeklyVal').innerText = Number(targetsConfig.weekly).toFixed(2);
+            document.getElementById('hdrMonthlyVal').innerText = Number(targetsConfig.monthly).toFixed(2);
+            document.getElementById('cfgDailyInput').value = Number(targetsConfig.daily).toFixed(2);
+            document.getElementById('cfgWeeklyInput').value = Number(targetsConfig.weekly).toFixed(2);
+            document.getElementById('cfgMonthlyInput').value = Number(targetsConfig.monthly).toFixed(2);
+        }
+
+        function setCardFilter(mode, btnEl) {
+            activeCardFilter = mode;
+            document.querySelectorAll('.filter-pill-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            recomputeAndRender();
+        }
+
+        async function saveTargetThresholds() {
+            const dVal = parseFloat(document.getElementById('cfgDailyInput').value);
+            const wVal = parseFloat(document.getElementById('cfgWeeklyInput').value);
+            const mVal = parseFloat(document.getElementById('cfgMonthlyInput').value);
+            if ([dVal, wVal, mVal].some(v => isNaN(v) || v <= 0)) {
+                alert("Please enter valid positive numbers for Daily, Weekly, and Monthly targets.");
+                return;
+            }
+            targetsConfig = { daily: dVal, weekly: wVal, monthly: mVal };
+            updateHeaderTargetLabels();
+            recomputeAndRender();
+
+            try {
+                await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "update_targets_config",
+                        dailyTarget: dVal,
+                        weeklyTarget: wVal,
+                        monthlyTarget: mVal
+                    })
+                });
+            } catch (err) {
+                console.error("Target config save error:", err);
+            }
+        }
+
+        function toggleAutoSync() {
+            autoSyncEnabled = !autoSyncEnabled;
+            const btn = document.getElementById('autoSyncBtn');
+            btn.classList.toggle('active', autoSyncEnabled);
+            btn.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> Auto-Sync: ${autoSyncEnabled ? '45s' : 'Off'}`;
+            setupAutoSync();
+        }
+
+        function setupAutoSync() {
+            if (autoSyncInterval) {
+                clearInterval(autoSyncInterval);
+                autoSyncInterval = null;
+            }
+            if (autoSyncEnabled) {
+                autoSyncInterval = setInterval(() => syncAdminSheetData(false), 45000);
+            }
+        }
+
+        function recomputeAndRender() {
+            const inspectDate = document.getElementById('targetInspectDate').value || getTodayIso();
+            const weekDates = getWeekDatesForIso(inspectDate);
+            const weekSet = new Set(weekDates);
+            const monthPrefix = inspectDate.slice(0, 7);
+            const deptFilter = document.getElementById('deptFilterSelect').value;
+            const searchQuery = (document.getElementById('workerSearchInput').value || '').trim().toLowerCase();
+
+            const dTarget = Number(targetsConfig.daily) || 71.43;
+            const wTarget = Number(targetsConfig.weekly) || 500.00;
+            const mTarget = Number(targetsConfig.monthly) || 2142.86;
+
+            const workerMap = new Map();
+            let totalDailySheetRows = 0;
+            let totalWeeklySheetRows = 0;
+            let totalMonthlySheetRows = 0;
+
+            allSheetTransactions.forEach((tx, idx) => {
+                if (!tx || typeof tx !== 'object') return;
+                const rawWorker = pickFirstValue(tx, [
+                    'workerName', 'worker', 'workerKey', 'username', 'staff', 'employee'
+                ]) || '';
+                const normName = normalizeWorkerName(rawWorker);
+                if (!normName) return;
+
+                const mapKey = normName.toLowerCase();
+                if (!workerMap.has(mapKey)) {
+                    workerMap.set(mapKey, {
+                        name: normName,
+                        key: pickFirstValue(tx, ['workerKey']) || normName,
+                        dept: pickFirstValue(tx, ['department', 'dept', 'shop', 'session', 'service']) || 'Staff',
+                        dailyAmt: 0,
+                        dailyCount: 0,
+                        firstDailyTs: Infinity,
+                        firstArrivalLabel: '',
+                        weeklyAmt: 0,
+                        weeklyCount: 0,
+                        monthlyAmt: 0,
+                        monthlyCount: 0,
+                        dayTotalsMap: {},
+                        entries: []
+                    });
+                }
+
+                const rec = workerMap.get(mapKey);
+                const txIso = normalizeDateIso(pickFirstValue(tx, ['date', 'entryDate', 'txDate', 'timestamp', 'createdAt']));
+                const amt = parseAmount(tx);
+                const ts = extractEntryTimestampMs(tx, idx);
+                const serviceLabel = pickFirstValue(tx, ['service', 'item', 'description', 'department', 'dept']) || rec.dept;
+
+                rec.entries.push({
+                    date: txIso || inspectDate,
+                    timeLabel: formatArrivalClock(tx, idx),
+                    service: String(serviceLabel),
+                    amount: amt,
+                    ts
+                });
+
+                if (txIso === inspectDate) {
+                    totalDailySheetRows++;
+                    rec.dailyAmt += amt;
+                    rec.dailyCount += 1;
+                    if (ts < rec.firstDailyTs) {
+                        rec.firstDailyTs = ts;
+                        rec.firstArrivalLabel = formatArrivalClock(tx, idx);
+                    }
+                }
+
+                if (weekSet.has(txIso)) {
+                    totalWeeklySheetRows++;
+                    rec.weeklyAmt += amt;
+                    rec.weeklyCount += 1;
+                    rec.dayTotalsMap[txIso] = (rec.dayTotalsMap[txIso] || 0) + amt;
+                }
+
+                if (txIso.startsWith(monthPrefix)) {
+                    totalMonthlySheetRows++;
+                    rec.monthlyAmt += amt;
+                    rec.monthlyCount += 1;
+                }
+            });
+
+            const elapsedDaysInWeek = Math.max(1, weekDates.indexOf(inspectDate) + 1);
+            const dayOfMonthNum = Math.max(1, Number(inspectDate.slice(8, 10)) || 1);
+
+            const allRecordedWorkers = Array.from(workerMap.values()).map(w => {
+                const daysHitCount = Object.values(w.dayTotalsMap).filter(v => v >= dTarget - 0.005).length;
+                const projectedWeekly = (w.weeklyAmt / elapsedDaysInWeek) * 7;
+                const projectedMonthly = (w.monthlyAmt / dayOfMonthNum) * 30;
+                return {
+                    ...w,
+                    hasDailyEntry: w.dailyCount > 0,
+                    dailyPct: (w.dailyAmt / dTarget) * 100,
+                    dailyGap: Math.max(0, dTarget - w.dailyAmt),
+                    weeklyPct: (w.weeklyAmt / wTarget) * 100,
+                    weeklyGap: Math.max(0, wTarget - w.weeklyAmt),
+                    monthlyPct: (w.monthlyAmt / mTarget) * 100,
+                    monthlyGap: Math.max(0, mTarget - w.monthlyAmt),
+                    daysHitCount,
+                    projectedWeekly,
+                    projectedMonthly,
+                    weeklyComm: w.weeklyAmt * 0.30,
+                    monthlyComm: w.monthlyAmt * 0.30
+                };
+            });
+
+            const activeDailyWorkers = allRecordedWorkers
+                .filter(w => w.hasDailyEntry)
+                .sort((a, b) => a.firstDailyTs - b.firstDailyTs);
+
+            activeDailyWorkers.forEach((w, i) => {
+                w.fcfsRank = i + 1;
+            });
+
+            const otherRecordedWorkers = allRecordedWorkers.filter(w => !w.hasDailyEntry);
+            workerStatsList = [...activeDailyWorkers, ...otherRecordedWorkers];
+
+            const filteredCards = activeDailyWorkers.filter(w => {
+                const hit = w.dailyAmt >= dTarget - 0.005;
+                if (activeCardFilter === 'HIT' && !hit) return false;
+                if (activeCardFilter === 'BEHIND' && hit) return false;
+                if (deptFilter !== 'ALL') {
+                    const combined = `${w.dept} ${w.entries.map(e => e.service).join(' ')}`.toUpperCase();
+                    if (deptFilter === 'BARBER' && !combined.includes('BARBER') && !combined.includes('SHAV') && !combined.includes('HAIR')) return false;
+                    if (deptFilter === 'COMPUTER' && !combined.includes('COMP') && !combined.includes('MOVIE') && !combined.includes('FILE')) return false;
+                }
+                return true;
+            });
+
+            const filteredTableWorkers = workerStatsList.filter(w => {
+                if (searchQuery && !w.name.toLowerCase().includes(searchQuery)) return false;
+                if (deptFilter !== 'ALL') {
+                    const combined = `${w.dept} ${w.entries.map(e => e.service).join(' ')}`.toUpperCase();
+                    if (deptFilter === 'BARBER' && !combined.includes('BARBER') && !combined.includes('SHAV') && !combined.includes('HAIR')) return false;
+                    if (deptFilter === 'COMPUTER' && !combined.includes('COMP') && !combined.includes('MOVIE') && !combined.includes('FILE')) return false;
+                }
+                return true;
+            });
+
+            const timeSuffix = lastSyncTimeStr ? ` • ${lastSyncTimeStr}` : '';
+            document.getElementById('dailyTelemetryText').innerText = `Daily Rows (${inspectDate}): ${totalDailySheetRows}${timeSuffix}`;
+            document.getElementById('weeklyTelemetryText').innerText = `Weekly Rows: ${totalWeeklySheetRows}${timeSuffix}`;
+            document.getElementById('monthlyTelemetryText').innerText = `Monthly Rows (${monthPrefix}): ${totalMonthlySheetRows}${timeSuffix}`;
+
+            const shopDailyTotal = activeDailyWorkers.reduce((s, w) => s + w.dailyAmt, 0);
+            const shopWeeklyTotal = allRecordedWorkers.reduce((s, w) => s + w.weeklyAmt, 0);
+            const shopMonthlyTotal = allRecordedWorkers.reduce((s, w) => s + w.monthlyAmt, 0);
+            const dailyHitWorkers = activeDailyWorkers.filter(w => w.dailyAmt >= dTarget - 0.005).length;
+            const behindDailyActive = activeDailyWorkers.length - dailyHitWorkers;
+            const staffWeeklyPool = shopWeeklyTotal * 0.30;
+            const shopWeeklyNet = shopWeeklyTotal * 0.70;
+
+            document.getElementById('kpiShopDaily').innerText = shopDailyTotal.toFixed(2);
+            document.getElementById('kpiShopDailySub').innerText = `${activeDailyWorkers.length} worker card(s) entered on ${inspectDate}`;
+            document.getElementById('kpiShopWeekly').innerText = shopWeeklyTotal.toFixed(2);
+            document.getElementById('kpiShopWeeklySub').innerText = `Target: K${wTarget.toFixed(2)} / worker / week`;
+            document.getElementById('kpiShopMonthly').innerText = shopMonthlyTotal.toFixed(2);
+            document.getElementById('kpiShopMonthlySub').innerText = `Target: K${mTarget.toFixed(2)} / worker / month`;
+            document.getElementById('kpiDailyHitCount').innerText = dailyHitWorkers;
+            document.getElementById('kpiActiveCount').innerText = activeDailyWorkers.length;
+            document.getElementById('kpiBehindSub').innerText = `${behindDailyActive} active card(s) below K${dTarget.toFixed(2)}`;
+            document.getElementById('kpiShopNetWeekly').innerText = shopWeeklyNet.toFixed(2);
+            document.getElementById('kpiStaffCommWeeklySub').innerText = `30% Staff Pool: K${staffWeeklyPool.toFixed(2)}`;
+
+            renderFcfsCards(filteredCards, activeDailyWorkers.length, weekDates, dTarget, wTarget, mTarget);
+            renderComparisonTable(filteredTableWorkers, dTarget, wTarget, mTarget);
+            populateWorkerSelect(allRecordedWorkers);
+        }
+
+        function renderFcfsCards(cardsToShow, totalActiveCount, weekDates, dTarget, wTarget, mTarget) {
+            const container = document.getElementById('fcfsCardsContainer');
+            document.getElementById('fcfsBadgeCount').innerText = `${cardsToShow.length} / ${totalActiveCount} Card(s)`;
+
+            if (cardsToShow.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column:1/-1; background:#061623; border:1px dashed #334155; border-radius:10px; padding:16px; color:#94a3b8; font-size:0.84rem;">
+                        <i class="fa-solid fa-hourglass-half" style="color:#fbbf24;"></i> No active daily worker Today, yet. Workers  appear in order as daily entries are recorded.
+                    </div>
+                `;
+                return;
+            }
+
+            const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+            container.innerHTML = cardsToShow.map(w => {
+                const isHit = w.dailyAmt >= dTarget - 0.005;
+                const isFirst = w.fcfsRank === 1;
+                const weekStripHtml = weekDates.map((iso, i) => {
+                    const val = w.dayTotalsMap[iso] || 0;
+                    const dayHit = val >= dTarget - 0.005;
+                    const cls = dayHit ? 'hit' : (val > 0 ? 'partial' : '');
+                    const icon = dayHit ? '✓' : (val > 0 ? `K${Math.round(val)}` : '·');
+                    return `<div class="week-day-box ${cls}"><span>${dayLabels[i]}</span>${icon}</div>`;
+                }).join('');
+
+                return `
+                    <div class="worker-fcfs-card ${isHit ? 'hit-target' : 'behind-target'}">
+                        <div class="fcfs-top">
+                            <span class="fcfs-rank-badge ${isFirst ? 'first-arrival' : ''}">
+                                <i class="fa-solid ${isFirst ? 'fa-bolt' : 'fa-hashtag'}"></i> #${w.fcfsRank} ${isFirst ? 'First Entry' : 'In Order'}
+                            </span>
+                            <span class="fcfs-time-tag">
+                                <i class="fa-regular fa-clock"></i> ${escapeHtml(w.firstArrivalLabel)}<br>
+                                <span style="color:#6ee7b7; font-size:0.65rem;">Live Data from Database</span>
+                            </span>
+                        </div>
+
+                        <div class="fcfs-worker-name">${escapeHtml(w.name)}</div>
+                        <div class="fcfs-worker-role">${escapeHtml(w.dept)} • ${w.dailyCount} daily entr${w.dailyCount === 1 ? 'y' : 'ies'} • ${w.daysHitCount}/7 days hit</div>
+
+                        <div class="fcfs-amounts">
+                            <div class="fcfs-big-k">K${w.dailyAmt.toFixed(2)}</div>
+                            <div class="fcfs-pct" style="color:${isHit ? '#34d399' : '#fbbf24'};">
+                                ${w.dailyPct.toFixed(1)}% of K${dTarget.toFixed(2)}
+                            </div>
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill ${isHit ? 'complete' : ''}" style="width:${Math.min(100, w.dailyPct).toFixed(1)}%;"></div>
+                        </div>
+
+                        <div class="week-strip">${weekStripHtml}</div>
+
+                        <div class="fcfs-meta-row">
+                            <div class="fcfs-meta-item">
+                                <span>Daily Gap</span>
+                                <strong style="color:${isHit ? '#34d399' : '#fbbf24'};">${isHit ? 'K0.00' : 'K' + w.dailyGap.toFixed(2)}</strong>
+                            </div>
+                            <div class="fcfs-meta-item">
+                                <span>Weekly (K${wTarget.toFixed(0)})</span>
+                                <strong style="color:#00f2fe;">K${w.weeklyAmt.toFixed(2)}</strong>
+                            </div>
+                            <div class="fcfs-meta-item">
+                                <span>Monthly (K${mTarget.toFixed(0)})</span>
+                                <strong style="color:#c4b5fd;">K${w.monthlyAmt.toFixed(2)}</strong>
+                            </div>
+                        </div>
+
+                        <div class="fcfs-pace-line">
+                            <span>Est. Wk: <strong>K${w.projectedWeekly.toFixed(0)}</strong></span>
+                            <span>Est. Mo: <strong>K${w.projectedMonthly.toFixed(0)}</strong></span>
+                            <span>Wk Comm: <strong style="color:#34d399;">K${w.weeklyComm.toFixed(2)}</strong></span>
+                        </div>
+
+                        <div class="fcfs-card-actions no-print">
+                            <button type="button" class="btn-card-remind" onclick="prefillWorkerReminder('${escapeHtml(w.name)}', '${isHit ? 'WEEKLY_TARGET' : 'DAILY_TARGET'}')">
+                                <i class="fa-solid fa-bell"></i> ${isHit ? 'Weekly Push' : 'Remind K' + w.dailyGap.toFixed(2)}
+                            </button>
+                            <button type="button" class="btn-card-msg" onclick="prefillWorkerReminder('${escapeHtml(w.name)}', 'CONFIDENTIAL_NOTE')">
+                                <i class="fa-solid fa-lock"></i> Note / Msg
+                            </button>
+                            <button type="button" class="btn-card-inspect" title="Inspect Entries" onclick="openWorkerModal('${escapeHtml(w.name)}')">
+                                <i class="fa-solid fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderComparisonTable(workers, dTarget, wTarget, mTarget) {
+            const sortMode = document.getElementById('comparisonSortSelect').value;
+            const list = [...workers];
+
+            if (sortMode === 'MONTHLY_DESC') {
+                list.sort((a, b) => b.monthlyAmt - a.monthlyAmt);
+            } else if (sortMode === 'WEEKLY_DESC') {
+                list.sort((a, b) => b.weeklyAmt - a.weeklyAmt);
+            } else if (sortMode === 'DAILY_DESC') {
+                list.sort((a, b) => b.dailyAmt - a.dailyAmt);
+            } else if (sortMode === 'GAP_DESC') {
+                list.sort((a, b) => b.weeklyGap - a.weeklyGap);
+            }
+
+            const tbody = document.getElementById('comparisonTableBody');
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#94a3b8;">No matching recorded transactions found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map(w => {
+                const dailyHit = w.dailyAmt >= dTarget - 0.005;
+                const weeklyHit = w.weeklyAmt >= wTarget - 0.005;
+                const monthlyHit = w.monthlyAmt >= mTarget - 0.005;
+
+                const fcfsCell = w.hasDailyEntry
+                    ? `<strong style="color:#00f2fe;">#${w.fcfsRank}</strong> <span style="font-size:0.7rem; color:#94a3b8;">(${escapeHtml(w.firstArrivalLabel)})</span>`
+                    : `<span style="font-size:0.7rem; color:#94a3b8;">Weekly/Monthly</span>`;
+
+                const remindCat = !dailyHit ? 'DAILY_TARGET' : (!weeklyHit ? 'WEEKLY_TARGET' : 'MONTHLY_TARGET');
+
+                return `
+                    <tr>
+                        <td>${fcfsCell}</td>
+                        <td><strong>${escapeHtml(w.name)}</strong></td>
+                        <td>
+                            <strong>K${w.dailyAmt.toFixed(2)}</strong> <span style="font-size:0.7rem; color:#94a3b8;">(${w.dailyPct.toFixed(0)}%)</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill ${dailyHit ? 'ok' : 'warn'}" style="width:${Math.min(100, w.dailyPct).toFixed(0)}%;"></div>
+                            </div>
+                        </td>
+                        <td>
+                            ${dailyHit
+                                ? '<span class="status-pill-tbl st-hit">Hit</span>'
+                                : `<span class="status-pill-tbl st-behind">K${w.dailyGap.toFixed(2)}</span>`}
+                        </td>
+                        <td>
+                            <strong>K${w.weeklyAmt.toFixed(2)}</strong> <span style="font-size:0.7rem; color:#94a3b8;">(${w.weeklyPct.toFixed(0)}%)</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill ${weeklyHit ? 'ok' : ''}" style="width:${Math.min(100, w.weeklyPct).toFixed(0)}%;"></div>
+                            </div>
+                        </td>
+                        <td style="color:${weeklyHit ? '#34d399' : '#fbbf24'}; font-weight:700;">
+                            ${weeklyHit ? 'Hit' : 'K' + w.weeklyGap.toFixed(2)}
+                        </td>
+                        <td>
+                            <strong>K${w.monthlyAmt.toFixed(2)}</strong> <span style="font-size:0.7rem; color:#94a3b8;">(${w.monthlyPct.toFixed(0)}%)</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill ${monthlyHit ? 'ok' : ''}" style="width:${Math.min(100, w.monthlyPct).toFixed(0)}%;"></div>
+                            </div>
+                        </td>
+                        <td style="color:${monthlyHit ? '#34d399' : '#c4b5fd'}; font-weight:700;">
+                            ${monthlyHit ? 'Hit' : 'K' + w.monthlyGap.toFixed(2)}
+                        </td>
+                        <td style="color:#34d399; font-weight:700;">
+                            K${w.weeklyComm.toFixed(2)} <span style="color:#94a3b8; font-weight:400;">/ K${w.monthlyComm.toFixed(2)}</span>
+                        </td>
+                        <td class="no-print" style="white-space:nowrap;">
+                            <button type="button" class="btn-action btn-dark" style="padding:5px 8px; font-size:0.7rem;" onclick="prefillWorkerReminder('${escapeHtml(w.name)}', '${remindCat}')">
+                                <i class="fa-solid fa-bell"></i> Remind
+                            </button>
+                            <button type="button" class="btn-action btn-dark" style="padding:5px 8px; font-size:0.7rem;" onclick="openWorkerModal('${escapeHtml(w.name)}')">
+                                <i class="fa-solid fa-list"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openWorkerModal(workerName) {
+            const w = workerStatsList.find(x => x.name.toLowerCase() === String(workerName).toLowerCase());
+            if (!w) return;
+
+            document.getElementById('modalWorkerTitle').innerHTML = `<i class="fa-solid fa-user-check"></i> ${escapeHtml(w.name)} — Activity Log`;
+            document.getElementById('modalWorkerStats').innerHTML = `
+                <div class="modal-stat"><span>Daily Total</span><strong>K${w.dailyAmt.toFixed(2)}</strong></div>
+                <div class="modal-stat"><span>Weekly Total</span><strong>K${w.weeklyAmt.toFixed(2)}</strong></div>
+                <div class="modal-stat"><span>Monthly Total</span><strong>K${w.monthlyAmt.toFixed(2)}</strong></div>
+                <div class="modal-stat"><span>30% Comm. (Wk)</span><strong style="color:#34d399;">K${w.weeklyComm.toFixed(2)}</strong></div>
+                <div class="modal-stat"><span>70% Shop (Wk)</span><strong style="color:#00f2fe;">K${(w.weeklyAmt * 0.70).toFixed(2)}</strong></div>
+            `;
+
+            const sortedEntries = [...w.entries].sort((a, b) => b.ts - a.ts).slice(0, 30);
+            document.getElementById('modalWorkerTxBody').innerHTML = sortedEntries.length
+                ? sortedEntries.map(e => `
+                    <tr>
+                        <td>${escapeHtml(e.date)}</td>
+                        <td>${escapeHtml(e.timeLabel)}</td>
+                        <td>${escapeHtml(e.service)}</td>
+                        <td><strong>K${e.amount.toFixed(2)}</strong></td>
+                        <td style="color:#34d399;">K${(e.amount * 0.30).toFixed(2)}</td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">No entries recorded for this worker.</td></tr>';
+
+            document.getElementById('workerDetailModal').classList.add('open');
+        }
+
+        function closeWorkerModal() {
+            document.getElementById('workerDetailModal').classList.remove('open');
+        }
+
+        function populateWorkerSelect(workers) {
+            const sel = document.getElementById('adminReminderWorkerSelect');
+            const currentVal = sel.value;
+            const opts = ['<option value="ALL">All Workers (Broadcast)</option>'];
+            workers.forEach(w => {
+                opts.push(`<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)} (D: K${w.dailyAmt.toFixed(0)} | W: K${w.weeklyAmt.toFixed(0)} | M: K${w.monthlyAmt.toFixed(0)})</option>`);
+            });
+            sel.innerHTML = opts.join('');
+            if ([...sel.options].some(o => o.value === currentVal)) {
+                sel.value = currentVal;
+            }
+        }
+
+        function buildReminderText(workerName, category) {
+            const w = workerStatsList.find(x => x.name.toLowerCase() === String(workerName).toLowerCase());
+            if (category === 'DAILY_TARGET') {
+                const rem = w ? w.dailyGap.toFixed(2) : Number(targetsConfig.daily).toFixed(2);
+                const cur = w ? w.dailyAmt.toFixed(2) : '0.00';
+                return `ADMIN DAILY TARGET REMINDER (${workerName}): Current daily total is K${cur} — K${rem} left to reach K${Number(targetsConfig.daily).toFixed(2)}.`;
+            }
+            if (category === 'WEEKLY_TARGET') {
+                const wkRem = w ? w.weeklyGap.toFixed(2) : Number(targetsConfig.weekly).toFixed(2);
+                const wkCur = w ? w.weeklyAmt.toFixed(2) : '0.00';
+                return `ADMIN WEEKLY TARGET REMINDER (${workerName}): Current weekly total is K${wkCur} — K${wkRem} left to reach K${Number(targetsConfig.weekly).toFixed(2)}.`;
+            }
+            if (category === 'MONTHLY_TARGET') {
+                const moRem = w ? w.monthlyGap.toFixed(2) : Number(targetsConfig.monthly).toFixed(2);
+                const moCur = w ? w.monthlyAmt.toFixed(2) : '0.00';
+                return `ADMIN MONTHLY TARGET REMINDER (${workerName}): Current monthly total is K${moCur} — K${moRem} left to reach K${Number(targetsConfig.monthly).toFixed(2)}.`;
+            }
+            if (category === 'CONFIDENTIAL_NOTE') {
+                return `CONFIDENTIAL NOTE FOR ${workerName}: `;
+            }
+            return '';
+        }
+
+        function useQuickTemplate(tplKey) {
+            const worker = document.getElementById('adminReminderWorkerSelect').value;
+            const targetName = worker === 'ALL' ? 'Team' : worker;
+            document.getElementById('adminReminderCategory').value = 'CUSTOM';
+            if (tplKey === 'PRAISE') {
+                document.getElementById('adminReminderMessage').value = `Great work, ${targetName}! Target achieved! and Congratulations.`;
+            } else if (tplKey === 'CLOSEOUT') {
+                document.getElementById('adminReminderMessage').value = `End-of-day check for ${targetName}: please confirm all transactions are entered and sent before closing.`;
+            } else if (tplKey === 'EQUIPMENT') {
+                document.getElementById('adminReminderMessage').value = `Equipment check for ${targetName}: please ensure machines, cables and station items are clean, safe, and accounted for.`;
+            }
+            document.getElementById('adminReminderMessage').focus();
+        }
+
+        function applyAdminPreset() {
+            const worker = document.getElementById('adminReminderWorkerSelect').value;
+            const cat = document.getElementById('adminReminderCategory').value;
+            if (cat !== 'CUSTOM') {
+                document.getElementById('adminReminderMessage').value = buildReminderText(worker === 'ALL' ? 'All Staff' : worker, cat);
+            }
+        }
+
+        function prefillWorkerReminder(workerName, category) {
+            const sel = document.getElementById('adminReminderWorkerSelect');
+            if ([...sel.options].some(o => o.value.toLowerCase() === String(workerName).toLowerCase())) {
+                sel.value = workerName;
+            }
+            document.getElementById('adminReminderCategory').value = category;
+            document.getElementById('adminReminderMessage').value = buildReminderText(workerName, category);
+            document.getElementById('adminReminderMessage').focus();
+        }
+
+        async function postAdminMessageToSheet(workerKey, message, messageType, confidential) {
+            const payload = {
+                action: 'send_admin_note',
+                workerKey: workerKey,
+                workerName: workerKey,
+                senderName: 'Admin (Mr. Katongo)',
+                senderRole: 'admin',
+                messageType: messageType,
+                message: message,
+                confidential: Boolean(confidential)
+            };
+            try {
+                await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {
+                console.error("Failed posting message:", err);
+            }
+            allSheetNotes.push({
+                senderName: 'Admin (Mr. Katongo)',
+                senderRole: 'admin',
+                workerKey: workerKey,
+                messageType: messageType,
+                message: message,
+                confidential: Boolean(confidential),
+                createdAt: new Date().toLocaleString()
+            });
+            try {
+                localStorage.setItem(NOTES_CACHE_KEY, JSON.stringify(allSheetNotes));
+            } catch (_) {}
+        }
+
+        async function sendSingleAdminReminder() {
+            const workerKey = document.getElementById('adminReminderWorkerSelect').value;
+            const cat = document.getElementById('adminReminderCategory').value;
+            const message = document.getElementById('adminReminderMessage').value.trim();
+            if (!message) {
+                alert("Please enter a message or reminder.");
+                return;
+            }
+            const isNote = cat === 'CONFIDENTIAL_NOTE';
+            const msgType = isNote ? 'Note' : 'Reminder';
+
+            const btn = document.getElementById('sendSingleReminderBtn');
+            btn.disabled = true;
+            await postAdminMessageToSheet(workerKey, message, msgType, isNote);
+            document.getElementById('adminReminderMessage').value = '';
+            renderAdminRemindersFeed();
+            btn.disabled = false;
+            alert(`${msgType} sent to ${workerKey}!`);
+        }
+
+        async function blastBehindPeriod(period) {
+            const dTarget = Number(targetsConfig.daily) || 71.43;
+            const wTarget = Number(targetsConfig.weekly) || 500.00;
+            const mTarget = Number(targetsConfig.monthly) || 2142.86;
+
+            const targetsList = workerStatsList.filter(w => {
+                if (period === 'weekly') return w.weeklyAmt < wTarget - 0.005;
+                if (period === 'monthly') return w.monthlyAmt < mTarget - 0.005;
+                return w.dailyAmt < dTarget - 0.005;
+            });
+
+            if (targetsList.length === 0) {
+                alert(`All tracked workers have already hit their ${period} target!`);
+                return;
+            }
+
+            const catKey = period === 'weekly' ? 'WEEKLY_TARGET' : (period === 'monthly' ? 'MONTHLY_TARGET' : 'DAILY_TARGET');
+            for (const w of targetsList) {
+                await postAdminMessageToSheet(w.name, buildReminderText(w.name, catKey), 'Reminder', false);
+            }
+            renderAdminRemindersFeed();
+            alert(`Sent ${period} target reminders to ${targetsList.length} worker(s)!`);
+        }
+
+        function renderAdminRemindersFeed() {
+            const feed = document.getElementById('adminRemindersFeed');
+            const mode = document.getElementById('feedFilterSelect') ? document.getElementById('feedFilterSelect').value : 'ALL';
+            const filtered = (allSheetNotes || []).filter(n => {
+                const isConf = Boolean(n.confidential) || String(n.messageType || '').toLowerCase() === 'note';
+                if (mode === 'NOTE') return isConf;
+                if (mode === 'REMINDER') return !isConf;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                feed.innerHTML = '<div class="reminder-card">No matching reminders or notes logged, yet.</div>';
+                return;
+            }
+            feed.innerHTML = [...filtered].reverse().slice(0, 35).map(n => {
+                const msg = String(n.message || '');
+                const isConf = Boolean(n.confidential) || String(n.messageType || '').toLowerCase() === 'note';
+                const isTarget = msg.toLowerCase().includes('target');
+                return `
+                    <div class="reminder-card ${isConf ? 'conf-note' : (isTarget ? 'target-warn' : '')}">
+                        <div class="reminder-card-top">
+                            <span>
+                                <strong>${escapeHtml(n.senderName || 'Admin')}</strong> → <strong>${escapeHtml(n.workerKey || 'ALL')}</strong>
+                                ${isConf ? '<span class="conf-badge"><i class="fa-solid fa-lock"></i> Confidential Note</span>' : ''}
+                            </span>
+                            <span>${escapeHtml(n.createdAt || '')}</span>
+                        </div>
+                        <div>${escapeHtml(msg)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportComparisonCsv() {
+            const inspectDate = document.getElementById('targetInspectDate').value || getTodayIso();
+            const rows = [[
+                'FCFS_Rank', 'First_Arrival', 'Worker',
+                'Daily_Achieved_K', 'Daily_Target_K', 'Daily_Gap_K',
+                'Weekly_Achieved_K', 'Weekly_Target_K', 'Weekly_Gap_K',
+                'Monthly_Achieved_K', 'Monthly_Target_K', 'Monthly_Gap_K',
+                'Weekly_Comm_30Pct_K', 'Weekly_Shop_70Pct_K', 'Monthly_Comm_30Pct_K'
+            ]];
+            workerStatsList.forEach(w => {
+                rows.push([
+                    w.hasDailyEntry ? w.fcfsRank : '-',
+                    w.hasDailyEntry ? w.firstArrivalLabel : '-',
+                    w.name,
+                    w.dailyAmt.toFixed(2), Number(targetsConfig.daily).toFixed(2), w.dailyGap.toFixed(2),
+                    w.weeklyAmt.toFixed(2), Number(targetsConfig.weekly).toFixed(2), w.weeklyGap.toFixed(2),
+                    w.monthlyAmt.toFixed(2), Number(targetsConfig.monthly).toFixed(2), w.monthlyGap.toFixed(2),
+                    w.weeklyComm.toFixed(2), (w.weeklyAmt * 0.70).toFixed(2), w.monthlyComm.toFixed(2)
+                ]);
+            });
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `admin-targets-${inspectDate}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function extractRowsFromPayload(data) {
+            if (!data) return null;
+            if (Array.isArray(data)) return data;
+            if (typeof data === 'object') {
+                for (const key of ['data', 'rows', 'transactions', 'entries', 'items', 'records', 'notes']) {
+                    if (Array.isArray(data[key])) return data[key];
+                }
+                if (data.data && typeof data.data === 'object') {
+                    for (const key of ['rows', 'transactions', 'entries', 'items', 'records', 'notes']) {
+                        if (Array.isArray(data.data[key])) return data.data[key];
+                    }
+                }
+            }
+            return null;
+        }
+
+        async function fetchSheetPayload(url) {
+            try {
+                const resp = await fetch(url, { cache: "no-store", redirect: "follow" });
+                if (!resp.ok) return { ok: false, raw: null, rows: [], reason: `HTTP ${resp.status}` };
+                const text = await resp.text();
+                let parsed = null;
+                try {
+                    parsed = JSON.parse(text);
+                } catch (_) {
+                    const m = text.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\);?\s*$/);
+                    if (m && m[1]) {
+                        try { parsed = JSON.parse(m[1]); } catch (__) {}
+                    }
+                }
+                const rows = extractRowsFromPayload(parsed);
+                if (Array.isArray(rows)) {
+                    return { ok: true, raw: parsed, rows };
+                }
+                return { ok: false, raw: parsed, rows: [], reason: "Unexpected response shape" };
+            } catch (err) {
+                return { ok: false, raw: null, rows: [], reason: (err && err.message) ? err.message : "Network error" };
+            }
+        }
+
+        async function syncAdminSheetData() {
+            const chip = document.getElementById('sheetConnChip');
+            const statusText = document.getElementById('sheetConnStatus');
+            const syncBtn = document.getElementById('syncBtn');
+            const inspectDate = document.getElementById('targetInspectDate').value || getTodayIso();
+
+            chip.className = "status-chip chip-warn";
+            statusText.innerText = "Reading Live Data from Database...";
+            syncBtn.disabled = true;
+
+            try {
+                const ts = Date.now();
+                const [summaryRes, noteRes] = await Promise.all([
+                    fetchSheetPayload(`${SCRIPT_API_URL}?action=fetch_targets_summary&date=${encodeURIComponent(inspectDate)}&_t=${ts}`),
+                    fetchSheetPayload(`${SCRIPT_API_URL}?action=fetch_admin_notes&_t=${ts}`)
+                ]);
+
+                lastSyncTimeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                if (summaryRes.ok && summaryRes.raw && summaryRes.raw.summary) {
+                    const sum = summaryRes.raw.summary;
+                    if (sum.targets) {
+                        targetsConfig = {
+                            daily: Number(sum.targets.daily) || targetsConfig.daily,
+                            weekly: Number(sum.targets.weekly) || targetsConfig.weekly,
+                            monthly: Number(sum.targets.monthly) || targetsConfig.monthly
+                        };
+                        updateHeaderTargetLabels();
+                    }
+                    allSheetTransactions = Array.isArray(sum.transactions) ? sum.transactions : summaryRes.rows;
+                    lastFailureDetail = "";
+                    try { localStorage.setItem(TX_CACHE_KEY, JSON.stringify(allSheetTransactions)); } catch (_) {}
+                    chip.className = "status-chip chip-ok";
+                    statusText.innerText = `Live Data Connected • ${allSheetTransactions.length} Row(s)`;
+                } else {
+                    lastFailureDetail = summaryRes.reason || "Connection failed";
+                    const cached = JSON.parse(localStorage.getItem(TX_CACHE_KEY) || "[]");
+                    allSheetTransactions = Array.isArray(cached) ? cached : [];
+                    chip.className = "status-chip chip-err";
+                    statusText.innerText = allSheetTransactions.length > 0
+                        ? `Sheet Fetch Issue (${lastFailureDetail}) • ${allSheetTransactions.length} Cached Row(s)`
+                        : `Sheet Error: ${lastFailureDetail}`;
+                }
+
+                if (noteRes.ok) {
+                    allSheetNotes = noteRes.rows;
+                    try { localStorage.setItem(NOTES_CACHE_KEY, JSON.stringify(allSheetNotes)); } catch (_) {}
+                }
+
+                recomputeAndRender();
+                renderAdminRemindersFeed();
+                applyAdminPreset();
+            } finally {
+                syncBtn.disabled = false;
+            }
+        }
+
+        document.getElementById('targetInspectDate').value = getTodayIso();
+        updateHeaderTargetLabels();
+        recomputeAndRender();
+        syncAdminSheetData();
+        setupAutoSync();
+    </script>
+</body>
+</html>

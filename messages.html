@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART-KATZ Barber Shop - Greetings &amp; Reminders Board</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            background-color: #061623;
+            color: #ffffff;
+            padding: 20px;
+            padding-top: 68px;
+            padding-bottom: 40px;
+            min-height: 100vh;
+        }
+
+        /* Scrolling Header Banner */
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: #4f46e5;
+            color: white;
+            padding: 12px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .scrolling-text {
+            display: inline-block;
+            animation: scrollText 15s linear infinite;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Rotating Footer Badge */
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section { display: flex; justify-content: center; margin-top: 2.5rem; margin-bottom: 1.5rem; }
+        .rotating-text {
+            display: inline-block;
+            animation: rotateTitle 15s linear infinite;
+            transform-origin: center;
+            background: #ffffff;
+            color: #4338ca;
+            padding: 16px 32px;
+            border-radius: 9999px;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.45);
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1120px;
+            margin: auto;
+            background: #0a1118;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 25px #00f2fe;
+            border: 2px solid #00f2fe;
+        }
+
+        .header-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 2px solid #44535e;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+        }
+        .header-tools h2 { color: #00f2fe; font-size: 1.6rem; }
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .sync-meta-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.45);
+            color: #00f2fe;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2ecc71;
+            box-shadow: 0 0 8px #2ecc71;
+        }
+        .sync-dot.syncing { background: #f39c12; box-shadow: 0 0 8px #f39c12; }
+        .sync-dot.offline { background: #e74c3c; box-shadow: 0 0 8px #e74c3c; }
+
+        /* Buttons */
+        .btn {
+            padding: 9px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13.5px;
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+        .btn:disabled { background: #44535e !important; cursor: not-allowed; transform: none; }
+        .btn-refresh { background: #0072ff; }
+        .btn-autosync { background: #1e293b; border: 1px solid #44535e; }
+        .btn-autosync.active { background: #0f766e; border-color: #00f2fe; }
+        .btn-print { background: #8e44ad; }
+        .btn-dash { background: #34495e; }
+        .btn-read { background: #27ae60; padding: 6px 12px; font-size: 12.5px; }
+
+        /* Privacy Notice Banner */
+        .privacy-note {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            border-left: 5px solid #10b981;
+            color: #a7f3d0;
+            padding: 11px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* KPI Summary Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .kpi-card {
+            background: rgba(0, 242, 254, 0.06);
+            border: 1px solid #44535e;
+            border-left: 5px solid #00f2fe;
+            border-radius: 10px;
+            padding: 16px;
+        }
+        .kpi-card.greeting-card { border-left-color: #2ecc71; }
+        .kpi-card.reminder-card { border-left-color: #f39c12; }
+        .kpi-card.unread-card { border-left-color: #e74c3c; }
+        .kpi-card small {
+            color: #8c9fae;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .kpi-card .val { font-size: 1.6rem; font-weight: 700; color: #fff; }
+        .kpi-card .sub { font-size: 12px; color: #00f2fe; margin-top: 3px; }
+
+        /* Featured Latest Broadcast Highlight */
+        .spotlight-box {
+            background: linear-gradient(135deg, rgba(0, 114, 255, 0.16), rgba(0, 242, 254, 0.08));
+            border: 1px solid #00f2fe;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+        }
+        .spotlight-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #00f2fe;
+            letter-spacing: 0.6px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        #latestNoticeParagraph {
+            font-size: 0.96rem;
+            color: #f8fafc;
+            line-height: 1.5;
+        }
+
+        /* Filter Bar */
+        .filter-box {
+            background: rgba(0, 242, 254, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #44535e;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+        }
+        .filter-group { display: flex; align-items: center; gap: 8px; }
+        .filter-group label { color: #8c9fae; font-size: 13px; white-space: nowrap; }
+        .filter-box select, .filter-box input {
+            padding: 8px 10px;
+            border-radius: 6px;
+            background: #061623;
+            color: white;
+            border: 1px solid #44535e;
+            outline: none;
+            font-size: 13px;
+        }
+        .filter-box select:focus, .filter-box input:focus { border-color: #00f2fe; }
+
+        /* Message Cards Feed */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .msg-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #44535e;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: 0.2s;
+        }
+        .msg-card:hover {
+            border-color: #00f2fe;
+            background: rgba(0, 242, 254, 0.05);
+        }
+        .msg-card.type-greeting { border-left: 5px solid #2ecc71; }
+        .msg-card.type-reminder { border-left: 5px solid #f39c12; }
+
+        .msg-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .type-pill {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .pill-greeting {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+            border: 1px solid #2ecc71;
+        }
+        .pill-reminder {
+            background: rgba(243, 156, 18, 0.2);
+            color: #f39c12;
+            border: 1px solid #f39c12;
+        }
+        .recipient-tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: #00f2fe;
+            background: rgba(0, 242, 254, 0.1);
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
+        .msg-body {
+            font-size: 0.93rem;
+            color: #f1f5f9;
+            line-height: 1.55;
+            white-space: pre-wrap;
+        }
+        .msg-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 10px;
+            font-size: 12px;
+            color: #8c9fae;
+        }
+
+        /* Status Pills */
+        .status-pill { padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600; display: inline-block; }
+        .status-unread { background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+        .status-read { background: rgba(39, 174, 96, 0.2); color: #2ecc71; border: 1px solid #27ae60; }
+
+        /* Table View Toggle */
+        .table-wrap { overflow-x: auto; margin-top: 12px; }
+        table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.02); }
+        th, td { border: 1px solid #44535e; padding: 11px 10px; text-align: center; font-size: 13.5px; }
+        th { background: #0072ff; color: white; font-weight: 600; white-space: nowrap; }
+        tr:nth-child(even) { background-color: rgba(255,255,255,0.02); }
+        tr:hover { background-color: rgba(0, 242, 254, 0.06); }
+
+        #statusBanner { display: none; padding: 11px 15px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; text-align: center; font-size: 13.5px; }
+        .banner-success { background: rgba(39, 174, 96, 0.2); border: 1px solid #27ae60; color: #2ecc71; }
+        .banner-error { background: rgba(231, 76, 60, 0.2); border: 1px solid #e74c3c; color: #e74c3c; }
+        .banner-info { background: rgba(0, 242, 254, 0.15); border: 1px solid #00f2fe; color: #00f2fe; }
+        #loading { color: #00f2fe; font-weight: bold; text-align: center; padding: 26px; font-size: 15px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; padding: 0 !important; }
+            .container { box-shadow: none !important; border: 1px solid #ccc !important; background: white !important; color: black !important; }
+            th { background: #eee !important; color: black !important; }
+            td, th { border: 1px solid #ccc !important; color: black !important; }
+            .msg-card { border: 1px solid #ccc !important; color: black !important; break-inside: avoid; }
+            .msg-body { color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed and Created By Mr. Katongo • SMART-KATZ BARBER SHOP • Cell: 0573 999 200 • Designed and Created By Mr. Katongo</div>
+    </div>
+
+    <div class="container">
+        <div class="header-tools">
+            <div>
+                <h2><i class="fa-solid fa-bullhorn"></i> Staff Greetings &amp; Reminders Board</h2>
+                <small style="color: #8c9fae; display: block;" id="viewerSubtitle">Public Staff Noticeboard • Greetings &amp; Reminders Only</small>
+                <div class="sync-meta-bar">
+                    <span class="sync-badge">
+                        <span class="sync-dot" id="syncStatusDot"></span>
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="lastSyncedText">Last Synced: Not yet synced</span>
+                    </span>
+                    <span class="sync-badge" style="color: #8c9fae; border-color: #44535e;">
+                        <i class="fa-solid fa-filter"></i>
+                        <span id="visibleCountBadge">0 public messages</span>
+                    </span>
+                </div>
+            </div>
+            <div class="header-actions no-print">
+                <button class="btn btn-refresh" id="syncBtn" onclick="loadPublicMessages()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                <button class="btn btn-autosync" id="autoSyncBtn" onclick="toggleAutoSync()"><i class="fa-solid fa-stopwatch"></i> Auto-Sync: OFF</button>
+                <button class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+                <a href="index.html" class="btn btn-dash"><i class="fa-solid fa-arrow-left"></i> Staff Portal</a>
+            </div>
+        </div>
+
+        <div id="statusBanner"></div>
+
+        <div class="privacy-note">
+            <i class="fa-solid fa-shield-halved" style="font-size: 1.15rem; color: #10b981;"></i>
+            <span>
+                <strong>Confidentiality Filter Active:</strong> Only rows from Database where <strong>Message Type</strong> is <strong>Greeting</strong> or <strong>Reminder</strong> are displayed here. Confidential <strong>Note</strong> messages are automatically excluded from this page.
+            </span>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <small>Total Greetings &amp; Reminders</small>
+                <div class="val" id="kpiTotalPublic">0</div>
+                <div class="sub">Visible to all workers</div>
+            </div>
+            <div class="kpi-card greeting-card">
+                <small>Greetings </small>
+                <div class="val" id="kpiGreetingsCount">0</div>
+                <div class="sub">Team greetings &amp; appreciation</div>
+            </div>
+            <div class="kpi-card reminder-card">
+                <small>Reminders </small>
+                <div class="val" id="kpiRemindersCount">0</div>
+                <div class="sub">Operational &amp; shift reminders</div>
+            </div>
+            <div class="kpi-card unread-card">
+                <small>Unread Messages</small>
+                <div class="val" id="kpiUnreadCount">0</div>
+                <div class="sub">Awaiting acknowledgement</div>
+            </div>
+        </div>
+
+        <!-- Latest Highlight Paragraph -->
+        <div class="spotlight-box">
+            <div class="spotlight-label">
+                <i class="fa-solid fa-star"></i> Latest Greeting / Reminder Notice
+            </div>
+            <p id="latestNoticeParagraph">Loading latest greeting or reminder from Database...</p>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-box no-print">
+            <div class="filter-group">
+                <label><i class="fa-solid fa-user"></i> Filter by Worker:</label>
+                <select id="filterWorker" onchange="renderMessages()">
+                    <option value="ALL_WORKERS_VIEW">All Workers (Show Everything)</option>
+                    <option value="BROADCAST_ONLY">Broadcasts Only (ALL)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fa-solid fa-tag"></i> Message Type (Col F):</label>
+                <select id="filterType" onchange="renderMessages()">
+                    <option value="ALL">Greetings &amp; Reminders</option>
+                    <option value="greeting">Greeting Only</option>
+                    <option value="reminder">Reminder Only</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fa-solid fa-envelope-open"></i> Status:</label>
+                <select id="filterReadStatus" onchange="renderMessages()">
+                    <option value="ALL">All Statuses</option>
+                    <option value="unread">Unread Only</option>
+                    <option value="read">Read Only</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fa-solid fa-calendar"></i> Date:</label>
+                <input type="date" id="filterDate" onchange="renderMessages()">
+            </div>
+            <div class="filter-group">
+                <label><i class="fa-solid fa-magnifying-glass"></i> Search:</label>
+                <input type="text" id="filterSearch" placeholder="Keyword, worker, sender..." oninput="renderMessages()">
+            </div>
+            <button class="btn btn-dash" style="padding: 8px 12px; font-size: 12px;" onclick="resetFilters()">Clear Filters</button>
+        </div>
+
+        <div id="loading">Connecting to Database &amp; filtering Greeting / Reminder messages...</div>
+
+        <!-- Card Feed Display -->
+        <div class="cards-grid" id="messagesCardsGrid"></div>
+
+        <!-- Structured Ledger Table Display -->
+        <div style="margin-top: 10px;">
+            <h3 style="color: #00f2fe; font-size: 1.05rem; margin-bottom: 10px;">
+                <i class="fa-solid fa-table-list"></i> Greetings &amp; Reminders Ledger Table
+            </h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date / Time</th>
+                            <th>Target Worker</th>
+                            <th>Sender</th>
+                            <th>MessageType (Col F)</th>
+                            <th>Message</th>
+                            <th>Status</th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="messagesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer class="rotating-section no-print">
+        <div class="rotating-text">Prepared By Mr. Katongo</div>
+    </footer>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzEI81ol3r9Qf_3HsT2M888Vcg6Z8qPuSe54P9y-Yz43TymJelWrXYxVbkK1Z3AUyuYnA/exec";
+        const LAST_SYNC_KEY = "smartkatz_public_msgs_last_sync";
+
+        let publicMessages = [];
+        let autoSyncTimer = null;
+
+        window.onload = function () {
+            const savedSync = localStorage.getItem(LAST_SYNC_KEY);
+            if (savedSync) {
+                document.getElementById('lastSyncedText').innerText = `Last Synced: ${savedSync}`;
+            }
+
+            const loggedInName = sessionStorage.getItem('current_worker_name');
+            if (loggedInName) {
+                document.getElementById('viewerSubtitle').innerText =
+                    `Logged in as ${loggedInName} • Public Greetings & Reminders Board (Confidential Notes Hidden)`;
+            }
+
+            loadPublicMessages();
+        };
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatSyncDateTime(dateObj) {
+            const d = dateObj.toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: '2-digit' });
+            const t = dateObj.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            return `${d} at ${t}`;
+        }
+
+        function setSyncState(state) {
+            const dot = document.getElementById('syncStatusDot');
+            const textEl = document.getElementById('lastSyncedText');
+            dot.classList.remove('syncing', 'offline');
+            if (state === 'syncing') {
+                dot.classList.add('syncing');
+                textEl.innerText = "Syncing with Database...";
+            } else if (state === 'offline') {
+                dot.classList.add('offline');
+                const saved = localStorage.getItem(LAST_SYNC_KEY);
+                textEl.innerText = saved ? `Sync failed • Last Synced: ${saved}` : "Sync failed";
+            } else {
+                const nowStr = formatSyncDateTime(new Date());
+                localStorage.setItem(LAST_SYNC_KEY, nowStr);
+                textEl.innerText = `Last Synced: ${nowStr}`;
+            }
+        }
+
+        function toggleAutoSync() {
+            const btn = document.getElementById('autoSyncBtn');
+            if (autoSyncTimer) {
+                clearInterval(autoSyncTimer);
+                autoSyncTimer = null;
+                btn.classList.remove('active');
+                btn.innerHTML = `<i class="fa-solid fa-stopwatch"></i> Auto-Sync: OFF`;
+                showBanner("Auto-Sync turned OFF.", "info");
+            } else {
+                autoSyncTimer = setInterval(() => loadPublicMessages(true), 60000);
+                btn.classList.add('active');
+                btn.innerHTML = `<i class="fa-solid fa-stopwatch"></i> Auto-Sync: ON (60s)`;
+                showBanner("Auto-Sync enabled: refreshing Greetings & Reminders every 60 seconds.", "success");
+            }
+        }
+
+        // Strict Column F (messageType) gate: ONLY allow 'greeting' or 'reminder' (and plural forms),
+        // strictly blocking 'note' / 'notes' or any other confidential type.
+        function isAllowedPublicMessageType(rawType) {
+            const normalized = String(rawType || '').trim().toLowerCase();
+            return normalized === 'greeting' ||
+                   normalized === 'greetings' ||
+                   normalized === 'reminder' ||
+                   normalized === 'reminders';
+        }
+
+        function normalizeMessageTypeLabel(rawType) {
+            const normalized = String(rawType || '').trim().toLowerCase();
+            if (normalized.startsWith('greeting')) return 'Greeting';
+            if (normalized.startsWith('reminder')) return 'Reminder';
+            return String(rawType || '').trim();
+        }
+
+        async function loadPublicMessages(isSilent = false) {
+            const loader = document.getElementById('loading');
+            const syncBtn = document.getElementById('syncBtn');
+            if (!isSilent) {
+                loader.style.display = 'block';
+                loader.innerText = "Fetching Greetings & Reminders from Database...";
+            }
+            syncBtn.disabled = true;
+            setSyncState('syncing');
+
+            try {
+                // Fetch all message rows from Google Sheets and strictly filter Column F (messageType)
+                // to Greeting and Reminder only (excluding confidential Note entries).
+                const url = `${SCRIPT_API_URL}?action=fetch_admin_notes&_t=${Date.now()}`;
+                const resp = await fetch(url, { cache: "no-store" });
+                const res = await resp.json();
+
+                if (res.status === "success" && Array.isArray(res.data)) {
+                    publicMessages = res.data
+                        .filter(row => isAllowedPublicMessageType(row.messageType))
+                        .map(row => ({
+                            ...row,
+                            cleanType: normalizeMessageTypeLabel(row.messageType),
+                            workerKey: String(row.workerKey || 'ALL').trim(),
+                            workerName: String(row.workerName || row.workerKey || 'All Workers').trim(),
+                            senderName: String(row.senderName || 'Admin').trim(),
+                            readStatus: String(row.readStatus || 'Unread').trim()
+                        }));
+
+                    populateWorkerFilterDropdown();
+                    renderMessages();
+                    loader.style.display = 'none';
+                    setSyncState('synced');
+                } else {
+                    loader.innerText = "Google Sheets notice: " + (res.message || "Unable to load messages.");
+                    setSyncState('offline');
+                }
+            } catch (err) {
+                loader.innerText = "Network fault while reading Greetings & Reminders from Google Sheets.";
+                setSyncState('offline');
+                console.error(err);
+            } finally {
+                syncBtn.disabled = false;
+            }
+        }
+
+        function populateWorkerFilterDropdown() {
+            const select = document.getElementById('filterWorker');
+            const currentVal = select.value;
+            const workerMap = new Map();
+
+            publicMessages.forEach(m => {
+                if (m.workerKey && m.workerKey.toUpperCase() !== 'ALL') {
+                    workerMap.set(m.workerKey, m.workerName || m.workerKey);
+                }
+            });
+
+            // Also include currently logged-in worker if not yet in list
+            const activeKey = sessionStorage.getItem('current_worker_key');
+            const activeName = sessionStorage.getItem('current_worker_name');
+            if (activeKey && !workerMap.has(activeKey)) {
+                workerMap.set(activeKey, activeName || activeKey);
+            }
+
+            let html = `
+                <option value="ALL_WORKERS_VIEW">All Workers (Show Everything)</option>
+                <option value="BROADCAST_ONLY">All Workers Broadcasts Only (ALL)</option>
+            `;
+            workerMap.forEach((name, key) => {
+                html += `<option value="${escapeHtml(key)}">${escapeHtml(name)} (+ General Broadcasts)</option>`;
+            });
+
+            select.innerHTML = html;
+
+            if (currentVal && ([...workerMap.keys()].includes(currentVal) || currentVal === 'ALL_WORKERS_VIEW' || currentVal === 'BROADCAST_ONLY')) {
+                select.value = currentVal;
+            } else if (activeKey && workerMap.has(activeKey)) {
+                // Default to showing the logged-in worker's specific messages + broadcasts, while keeping all workers accessible
+                select.value = activeKey;
+            }
+        }
+
+        function getFilteredPublicMessages() {
+            const workerFilter = document.getElementById('filterWorker').value;
+            const typeFilter = document.getElementById('filterType').value;
+            const readFilter = document.getElementById('filterReadStatus').value;
+            const dateFilter = document.getElementById('filterDate').value;
+            const searchQuery = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+            return publicMessages.filter(m => {
+                // Double-check confidentiality guard
+                if (!isAllowedPublicMessageType(m.cleanType)) return false;
+
+                if (workerFilter === 'BROADCAST_ONLY') {
+                    if (m.workerKey.toUpperCase() !== 'ALL') return false;
+                } else if (workerFilter !== 'ALL_WORKERS_VIEW') {
+                    // Show messages addressed specifically to the chosen worker OR broadcast to ALL
+                    if (m.workerKey !== workerFilter && m.workerKey.toUpperCase() !== 'ALL') return false;
+                }
+
+                if (typeFilter !== 'ALL' && m.cleanType.toLowerCase() !== typeFilter) return false;
+
+                const isRead = m.readStatus.toLowerCase() === 'read';
+                if (readFilter === 'unread' && isRead) return false;
+                if (readFilter === 'read' && !isRead) return false;
+
+                if (dateFilter && !String(m.createdAt || '').startsWith(dateFilter)) return false;
+
+                if (searchQuery) {
+                    const hay = `${m.workerName} ${m.workerKey} ${m.senderName} ${m.cleanType} ${m.message} ${m.createdAt}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return false;
+                }
+
+                return true;
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('filterWorker').value = 'ALL_WORKERS_VIEW';
+            document.getElementById('filterType').value = 'ALL';
+            document.getElementById('filterReadStatus').value = 'ALL';
+            document.getElementById('filterDate').value = '';
+            document.getElementById('filterSearch').value = '';
+            renderMessages();
+        }
+
+        function renderMessages() {
+            const filtered = getFilteredPublicMessages();
+
+            // Update KPI counts across all allowed public messages
+            const totalGreetings = publicMessages.filter(m => m.cleanType === 'Greeting').length;
+            const totalReminders = publicMessages.filter(m => m.cleanType === 'Reminder').length;
+            const totalUnread = publicMessages.filter(m => m.readStatus.toLowerCase() !== 'read').length;
+
+            document.getElementById('kpiTotalPublic').innerText = publicMessages.length;
+            document.getElementById('kpiGreetingsCount').innerText = totalGreetings;
+            document.getElementById('kpiRemindersCount').innerText = totalReminders;
+            document.getElementById('kpiUnreadCount').innerText = totalUnread;
+            document.getElementById('visibleCountBadge').innerText = `${filtered.length} shown`;
+
+            // Update Latest Spotlight Paragraph
+            const latestP = document.getElementById('latestNoticeParagraph');
+            if (filtered.length > 0) {
+                const latest = filtered[filtered.length - 1];
+                const targetLabel = latest.workerKey.toUpperCase() === 'ALL' ? 'All Workers' : latest.workerName;
+                latestP.innerHTML = `<strong style="color:#00f2fe;">[${escapeHtml(latest.cleanType)}]</strong> For <strong>${escapeHtml(targetLabel)}</strong> • From ${escapeHtml(latest.senderName)} (${escapeHtml(latest.createdAt || 'Recent')}):<br>${escapeHtml(latest.message)}`;
+            } else {
+                latestP.innerText = "No Greeting or Reminder messages match your current filter.";
+            }
+
+            // Render Card Grid
+            const cardsGrid = document.getElementById('messagesCardsGrid');
+            const tbody = document.getElementById('messagesTableBody');
+
+            if (filtered.length === 0) {
+                cardsGrid.innerHTML = `
+                    <div class="msg-card" style="grid-column: 1 / -1; text-align: center; color: #8c9fae; padding: 26px;">
+                        No Greeting or Reminder messages found for the selected worker or filter.
+                    </div>
+                `;
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="color: #8c9fae; padding: 20px;">No Greeting or Reminder records match the current filters.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const ordered = [...filtered].reverse();
+
+            cardsGrid.innerHTML = ordered.map(m => {
+                const isGreeting = m.cleanType === 'Greeting';
+                const cardClass = isGreeting ? 'type-greeting' : 'type-reminder';
+                const pillClass = isGreeting ? 'pill-greeting' : 'pill-reminder';
+                const icon = isGreeting ? 'fa-hand-sparkles' : 'fa-bell';
+                const isUnread = m.readStatus.toLowerCase() !== 'read';
+                const targetLabel = m.workerKey.toUpperCase() === 'ALL' ? 'All Workers' : m.workerName;
+
+                return `
+                    <div class="msg-card ${cardClass}">
+                        <div>
+                            <div class="msg-card-top">
+                                <span class="type-pill ${pillClass}"><i class="fa-solid ${icon}"></i> ${escapeHtml(m.cleanType)}</span>
+                                <span class="recipient-tag"><i class="fa-solid fa-user-check"></i> To: ${escapeHtml(targetLabel)}</span>
+                            </div>
+                            <div class="msg-body" style="margin-top: 12px;">${escapeHtml(m.message)}</div>
+                        </div>
+                        <div class="msg-footer">
+                            <span>From <strong>${escapeHtml(m.senderName)}</strong> • ${escapeHtml(m.createdAt || '-')}</span>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                ${isUnread
+                                    ? `<span class="status-pill status-unread">Unread</span>
+                                       <button class="btn btn-read no-print" onclick="acknowledgeMessage('${escapeHtml(m.id)}')"><i class="fa-solid fa-check"></i> Acknowledge</button>`
+                                    : `<span class="status-pill status-read">Read</span>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            tbody.innerHTML = ordered.map(m => {
+                const isGreeting = m.cleanType === 'Greeting';
+                const pillClass = isGreeting ? 'pill-greeting' : 'pill-reminder';
+                const isUnread = m.readStatus.toLowerCase() !== 'read';
+                const targetLabel = m.workerKey.toUpperCase() === 'ALL' ? 'All Workers' : m.workerName;
+
+                return `
+                    <tr>
+                        <td>${escapeHtml(m.createdAt || '-')}</td>
+                        <td style="font-weight: 600; color: #00f2fe;">${escapeHtml(targetLabel)}</td>
+                        <td>${escapeHtml(m.senderName)}</td>
+                        <td><span class="type-pill ${pillClass}">${escapeHtml(m.cleanType)}</span></td>
+                        <td style="text-align: left;">${escapeHtml(m.message)}</td>
+                        <td>${isUnread ? '<span class="status-pill status-unread">Unread</span>' : '<span class="status-pill status-read">Read</span>'}</td>
+                        <td class="no-print">
+                            ${isUnread
+                                ? `<button class="btn btn-read" onclick="acknowledgeMessage('${escapeHtml(m.id)}')">Mark Read</button>`
+                                : '<span style="color:#8c9fae;">✓ Done</span>'
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function acknowledgeMessage(msgId) {
+            if (!msgId) return;
+            showBanner("Marking message as Read in Database...", "info");
+            try {
+                const resp = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "mark_note_read",
+                        id: msgId,
+                        readStatus: "Read"
+                    })
+                });
+                const res = await resp.json();
+                if (res.status === "success") {
+                    const target = publicMessages.find(m => m.id === msgId);
+                    if (target) target.readStatus = "Read";
+                    renderMessages();
+                    showBanner("✅ Greeting / Reminder acknowledged and marked as Read.", "success");
+                } else {
+                    showBanner("❌ Could not update status: " + (res.message || "Error"), "error");
+                }
+            } catch (err) {
+                showBanner("⚠️ Network fault updating read status.", "error");
+                console.error(err);
+            }
+        }
+
+        function showBanner(msg, type) {
+            const banner = document.getElementById('statusBanner');
+            banner.className = "";
+            banner.classList.add(type === "success" ? "banner-success" : type === "error" ? "banner-error" : "banner-info");
+            banner.innerText = msg;
+            banner.style.display = "block";
+            if (type === "success") {
+                setTimeout(() => { banner.style.display = "none"; }, 3200);
+            }
+        }
+    </script>
+</body>
+</html>
